@@ -301,16 +301,20 @@ for(const rotated of [false,true])for(const n of [0,3]){
  const center={pointerId:700,clientX:50,clientY:50};
  const down={pointerId:700,clientX:rotated?23:50,clientY:rotated?50:77};
  stick.onpointerdown(center);stick.onpointermove(down);tick(3);
- assert(stickDown&&!dir&&canDrop()&&!hero.crouch);
+ assert(stickDown&&!dir&&canDrop()&&hero.crouch);
  tap('jump');stick.onpointerup(down);assert(!stickDown);tick(1);
  assert(!hero.floor&&hero.ignoreDeck&&hero.vy<0);tick(65);assert(!hero.floor&&!hero.y);
- stick.onpointerdown(down);tap('jump');tick(2);assert(hero.vy>0);
+ stick.onpointerdown(down);tick(2);assert(hero.crouch);
+ stick.onpointermove(center);tick(2);assert(!hero.crouch);
+ stick.onpointermove(down);tick(2);assert(hero.crouch);
+ stick.onpointercancel(down);tick(2);assert(!hero.crouch);
+ stick.onpointerdown(down);tap('jump');tick(2);assert(hero.vy>0&&!hero.crouch);
  stick.onpointercancel(down);assert(!stickDown);
  hero.floor=deckHeight;hero.y=hero.vy=0;
  stick.onpointerdown(down);stick.onpointermove(center);tap('jump');tick(2);
  assert(hero.floor&&hero.vy>0);stick.onlostpointercapture(center)
 }
-console.log('V8.1 joystick drop, rotated controls, neutral and ground jumps PASS')
+console.log('V8.8 joystick crouch, release, cancel, drop, rotated controls, neutral and ground jumps PASS')
 
 const antiSetup=(n,deck=true)=>{
  setup(Math.min(3,n),112);if(n===4)phase=2;

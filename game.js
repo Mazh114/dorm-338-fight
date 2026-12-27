@@ -43,7 +43,8 @@ function goHome(){contact=null;root.classList.remove('entering');level=0;invento
 $('#homeBtn').onclick=goHome;
 function help(){
  let paused=mode==='pause';setMode('help');
- panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 沿移动方向闪避，静止时后撤，冷却 2 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。S 下蹲。二段跳登上床铺或云台。下推摇杆再点起跳，或按下蹲＋起跳，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　装备不同武器会改变普通拳脚。拳脚可混接三段，连续命中同一目标，第三击使其倒地。可连点三次脚踢，打空或受击会中断。<br><b>下推或蹲＋踢</b> 扫堂腿　<b>下推或蹲＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。大招会追踪，移动能避开部分伤害。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，在攻击将要命中时点按格挡。近战震晕 1.5 秒，飞行物半伤反弹。提前按住仅减伤，大招不可招架。「无量空处」从赵逢奥向外扩散，只有逃出宇宙边界才能避开，格挡和无敌道具无效。「冰冰冰」无法格挡，锁定后及时移开。雪花命中会冻结 3 秒。鱼钩命中后会强制追击两次。「轻松绷住」覆盖所有高度，需横向移开。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。攻击命中可打断双方大招，敌人有概率闪避。大招不显示预警区。标题消失 0.3 秒后锁定位置，首击前移出范围即可避开。倒地后起身短暂无敌。<br><b>武器</b>　战前选择，开战后锁定。主键盘或小键盘 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。左右移动＋拳脚仍为普通攻击。</div>'+moveList()+'<div class="roster"></div>',paused?'返回暂停':'知道了',paused?pause:goHome);
+ panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 沿移动方向闪避，静止时后撤，冷却 2 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。下推摇杆或按住 S / ↓ 下蹲，松开站起。二段跳登上床铺或云台。下推摇杆再点起跳，或按 S ＋ W，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　装备不同武器会改变普通拳脚。拳脚可混接三段，连续命中同一目标，第三击使其倒地。可连点三次脚踢，打空或受击会中断。<br><b>下推＋踢</b> 扫堂腿　<b>下推＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。大招会追踪，移动能避开部分伤害。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，在攻击将要命中时点按格挡。近战震晕 1.5 秒，飞行物半伤反弹。提前按住仅减伤，大招不可招架。「无量空处」从赵逢奥向外扩散，只有逃出宇宙边界才能避开，格挡和无敌道具无效。「冰冰冰」无法格挡，锁定后及时移开。雪花命中会冻结 3 秒。鱼钩命中后会强制追击两次。「轻松绷住」覆盖所有高度，需横向移开。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。攻击命中可打断双方大招，敌人有概率闪避。大招不显示预警区。标题消失 0.3 秒后锁定位置，首击前移出范围即可避开。倒地后起身短暂无敌。<br><b>武器</b>　战前选择，开战后锁定。主键盘或小键盘 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。左右移动＋拳脚仍为普通攻击。</div>'+moveList()+'<div class="roster"></div>','退出说明',paused?pause:goHome);
+ $('#box').scrollTop=$('#details').scrollTop=0;
  if(ready)enemies.forEach(([name],i)=>{let b=document.createElement('span'),c=surface(64,64);portrait(c,i+1,true);b.append(c,name);$('.roster').append(b)})
 }
 $('#how').onclick=help;
@@ -97,7 +98,8 @@ function clearCounter(){
  hero.counters=null;hero.parry=0
 }
 let stickSide=0,stickDown=false,stickUp=false;
-function canDrop(){return hero.floor&&!hero.y&&(stickDown||has('duck'))}
+function duckHeld(){return stickDown||has('duck')}
+function canDrop(){return hero.floor&&!hero.y&&duckHeld()}
 function directionInput(side){
  if(side&&superMove?.f&&superMove.f!==hero&&!superMove.count)hero.face=side
 }
@@ -117,7 +119,7 @@ function dodgeStep(f,dt){
  f.walk=f.stepDir;f.x+=f.stepDir*(290+235*Math.sin(f.evade/.24*Math.PI))*dt
 }
 function motion(){return (Number(has('right'))-Number(has('left')))||dir}
-function aimInput(){return stickDown||has('duck')?1:stickUp||has('up')?-1:0}
+function aimInput(){return duckHeld()?1:stickUp||has('up')?-1:0}
 function press(id,a){
  if(mode!=='play'||held.has(id))return;
  held.set(id,a);light();
@@ -152,7 +154,7 @@ function press(id,a){
   if(!superMove)pop(hero.x,altitude(hero)+118,hero.skillCD?'冷却中':'需要 30 能量',aqua,13);
   return
  }
- if(['jump','kick','punch','ult','skill'].includes(a))queue={a,ttl:.24,duck:has('duck'),drop:a==='jump'&&canDrop(),jumpTap:queue?.a==='jump',aim:aimInput()}
+ if(['jump','kick','punch','ult','skill'].includes(a))queue={a,ttl:.24,duck:duckHeld(),drop:a==='jump'&&canDrop(),jumpTap:queue?.a==='jump',aim:aimInput()}
 }
 function light(){all('#keys button').forEach(b=>b.classList.toggle('down',has(b.dataset.a)))}
 function release(id){
@@ -177,7 +179,7 @@ window.addEventListener('keydown',e=>{
  if(keyMap[e.code]&&mode==='play'){e.preventDefault();if(!e.repeat)press(e.code,keyMap[e.code])}
 });
 window.addEventListener('keyup',e=>release(e.code));
-for(let [a,title,k,cls] of [['guard','格挡','L','guard'],['jump','起跳','W',''],['ult','大招','U','ult'],['duck','下蹲','S',''],['punch','拳打','J','power'],['kick','脚踢','K','heavy'],['dash','闪避','Shift','dodge'],['skill','特殊','I','skill']]){
+for(let [a,title,k,cls] of [['guard','格挡','L','guard'],['jump','起跳','W',''],['ult','大招','U','ult'],['punch','拳打','J','power'],['kick','脚踢','K','heavy'],['dash','闪避','Shift','dodge'],['skill','特殊','I','skill']]){
  let b=document.createElement('button');b.dataset.a=a;b.className=cls;b.innerHTML='<kbd>'+k+'</kbd><span>'+title+'</span>';
  b.onpointerdown=e=>{e.preventDefault();press(e.pointerId,a);if(b.hasPointerCapture?.(e.pointerId)===false&&e.isTrusted)b.setPointerCapture(e.pointerId)};
  b.onlostpointercapture=e=>release(e.pointerId);$('#keys').append(b)
@@ -849,7 +851,7 @@ function command(dt){
    else if(aimInput()>0){h.crouch=true;playerAttack(kick,t);h.attack.t=elapsed}
  }
  if(!h.stun&&!h.down&&!h.attack&&!h.parry){
-   h.crouch=has('duck')&&!h.y;h.guard=has('guard')&&!h.y;
+   h.crouch=duckHeld()&&!h.y;h.guard=has('guard')&&!h.y;
    const a=queue?.a;
    if(a==='ult'&&h.energy>=100){if(beginSuper(h))return}
    else if(a==='jump'){
