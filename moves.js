@@ -157,6 +157,12 @@ function drawReturns(){
 function actionPose(a){
  if(!a)return 6;
  const wind=sat(a.t/a.wind),p=sat((a.t-a.wind)/a.recovery);
+ if(a.step&&a.frame===2){
+  if(wind<.5||p>.68)return 3;
+  if(a.step===3)return wind<.8||p>.44?6:8;
+  if(a.step===2)return 4;
+  return a.type==='低'?5:wind<.8?3:4
+ }
  if(a.air)return wind<.36||p>.78?6:a.frame===1?7:8;
  if(a.frame===1)return wind<.68?0:p<.36?1:2;
  if(a.type==='低')return wind<.6||p>.7?3:5;
@@ -192,6 +198,25 @@ function directionalArt(f,a,x,y){
  if(a.fired){
   ctx.globalAlpha=fade;
   sweepArc(dx,end,12+(1-fade)*50,0,6.284,c,4*fade+.1)
+ }
+ ctx.restore()
+}
+
+function kickTrail(f,a,x,y){
+ const u=sat(a.t/a.wind),p=sat((a.t-a.wind)/a.recovery);
+ if(u<.44||p>.55)return;
+ const progress=ease(sat((u-.44)/.56)),power=a.step===3,c=a.gear?weapons[a.gear][6]:gold;
+ const r=a.reach-a.dash-13,low=a.type==='低';
+ ctx.save();ctx.translate(x,-y-(low?20:46));ctx.scale(f.face,1);
+ ctx.globalAlpha=progress*(1-p/.55);
+ if(a.step===1){
+  for(let j=-1;j<=1;j++)ray(32,j*6,32+(r-32)*progress,2,j?c:white)
+ }else{
+  ctx.scale(1,power?.83:.47);
+  for(let i=0;i<(power?4:2);i++){
+   const length=progress*(power?1.64:1.2);
+   sweepArc(0,0,r-i*5,power?-1.24:.3-length,length,i%2?white:c,power?5-i:3-i)
+  }
  }
  ctx.restore()
 }

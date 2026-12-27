@@ -147,3 +147,8 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 @media(max-aspect-ratio:17/10) and (min-aspect-ratio:10/17){
  #keys .skill{right:calc(1.18 * var(--key));bottom:calc(2.36 * var(--key))}
 }
+
+@media (pointer:fine){
+ #items button{position:relative}
+ #items button::before{content:attr(data-shortcut);position:absolute;left:50%;top:-1.6em;transform:translateX(-50%);font:700 12px monospace;border:1px solid currentColor;background:#191936;padding:0 .36em;border-radius:3px}
+}

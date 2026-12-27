@@ -98,7 +98,7 @@ function itemUI(){
   const active=i===0?shield:i===1?haste:0;
   if(!items[i]&&!active)return;
   const b=document.createElement('button');b.title=name+' · '+desc+' · '+(i+1);b.textContent=active?Math.ceil(active)+'s':name;b.setAttribute('aria-label',b.title);
-  b.disabled=!!active;b.dataset.index=i;b.onclick=()=>useItem(i);bar.append(b)
+  b.disabled=!!active;b.dataset.index=i;b.dataset.shortcut=i+1;b.setAttribute('aria-keyshortcuts',String(i+1));b.onclick=()=>useItem(i);bar.append(b)
  })
 }
 

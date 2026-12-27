@@ -99,23 +99,23 @@ const beforeWins=honors.wins;
 function winBoss(takeHit=false){
  setup(3);
  if(takeHit){loseHP(hero,3);hero.hp=hero.max}
- foe.hp=0;resolve();assert.equal(phase,2);foe.hp=80;resolve();assert.equal(phase,3);foe.hp=0;resolve();assert(mode==='play'&&reinforcements.every(f=>f.hp>0));for(const ally of reinforcements){ally.hp=0;resolve()}tick(180);assert(mode==='result'&&won)
+ foe.hp=434;resolve();assert.equal(phase,2);foe.hp=80;resolve();assert.equal(phase,3);foe.hp=0;resolve();assert(mode==='play'&&reinforcements.every(f=>f.hp>0));for(const ally of reinforcements){ally.hp=0;resolve()}tick(180);assert(mode==='result'&&won)
 }
 winBoss(true);assert.equal(honors.wins,beforeWins);
 winBoss();assert.equal(honors.wins,beforeWins+1);
 winBoss(true);assert.equal(honors.wins,beforeWins+1);
 setup(3);hero.face=1;hero.guard=true;strike(foe,hero,{fx:'jab',frame:1,dmg:10,type:'中',reach:110,dash:0});assert.equal(bossLoss,2);
 console.log('Boss medal: no damage / healing / assist / retry / chip PASS')
-for(const [n,hp] of [570,690,810,1240].entries()){
+for(const [n,hp] of [570,690,810,868].entries()){
  setup(n);assert.equal(hero.max,105);assert.equal(foe.max,hp);assert.equal(foe.hp,hp)
 }
-hero.hp=61;foe.hp=0;resolve();assert.equal(phase,2);assert.equal(foe.hp,1240);
-assert.equal(hero.hp,61);hero.hp=22;foe.hp=497;resolve();assert.equal(phase,2);foe.hp=496;resolve();
-assert.equal(phase,3);assert.equal(foe.hp,496);assert.equal(hero.hp,22);assert.deepEqual(reinforcements.map(e=>[e.id,e.hp]),[[3,216],[1,152],[2,184]]);assert.equal(hero.max,105);
+hero.hp=61;foe.hp=435;resolve();assert.equal(phase,1);foe.hp=434;resolve();assert.equal(phase,2);assert.equal(foe.hp,434);
+assert.equal(hero.hp,61);hero.hp=22;foe.hp=218;resolve();assert.equal(phase,2);foe.hp=217;resolve();
+assert.equal(phase,3);assert.equal(foe.hp,434);assert.equal(hero.hp,22);assert.deepEqual(reinforcements.map(e=>[e.id,e.hp]),[[3,216],[1,152],[2,184]]);assert.equal(hero.max,105);
 console.log('Enemy health, phase thresholds and summon PASS')
 for(const mobile of [true,false])for(const face of [-1,1])for(const form of [1,2,3])for(const corner of [true,false])for(const turn of [true,false]){
  W=mobile?390:720;H=mobile?844:360;scale=1;portraitMode=mobile;setup(3);
- if(form>1){foe.hp=0;resolve()}
+ if(form>1){foe.hp=434;resolve()}
  if(form>2){foe.hp=80;resolve()}
  intro=0;
  const lo=mobile?48:span*.187,hi=mobile?span-48:span*.735;
@@ -135,7 +135,7 @@ for(const mobile of [true,false])for(const face of [-1,1])for(const form of [1,2
 console.log('Boss piano / rush from behind / turns / both corners / both layouts PASS')
 for(const summoned of [true,false]){
  setup(summoned?3:0);
- if(summoned){foe.hp=0;resolve();foe.hp=80;resolve()}
+ if(summoned){foe.hp=434;resolve();foe.hp=80;resolve()}
  const z=summoned?reinforcements[1]:foe;
  hero.x=310;hero.face=1;z.x=455;z.delay=0;z.cool=2;
  for(let n=0;n<120;n++){const before=z.x;ai(z,1/120);assert(Math.abs(z.x-before)<2.4)}
@@ -147,9 +147,9 @@ assert.equal(inventory.length,6);
 for(const id of [2,3]){
  setup(3,175);attack(foe,pianoMoves[id],hero);foe.attack.t=foe.attack.wind-.05;
  press(101,'guard');release(101);tick(10);assert(returns.length&&hero.hp===105&&!foe.stun);
- tick(74);assert.equal(foe.hp,1240-Math.round(pianoMoves[id][2]/2))
+ tick(74);assert.equal(foe.hp,868-Math.round(pianoMoves[id][2]/2))
 }
-setup(3);foe.hp=0;resolve();assert.equal(phase,2);tick(380);assert(intro>0&&clock===0);tick(65);assert.equal(intro,0);assert.equal(bossLoss,0);
+setup(3);foe.hp=434;resolve();assert.equal(phase,2);tick(380);assert(intro>0&&clock===0);tick(65);assert.equal(intro,0);assert.equal(bossLoss,0);
 console.log('Piano exclusivity, note reflection and transition clock PASS')
 for(const delay of [3,34,45,69]){
  setup(0,140);press(1,'jump');tick(delay);assert(!hero.airSpent);release(1);
@@ -188,7 +188,7 @@ for(const defense of ['guard','parry','safe','armor']){
  if(defense==='armor')foe.attack={wind:.5,t:.48};else foe[defense]=1;
  strike(hero,foe,hit);
  assert(!foe.down);
- assert.equal(foe.hp,1240-(defense==='armor'?14:defense==='guard'?3:0));
+ assert.equal(foe.hp,868-(defense==='armor'?14:defense==='guard'?3:0));
 }
 setup(0);weapon=0;hero.energy=60;press(1,'punch');tick(3);press(2,'left');tick(1);assert.equal(hero.attack.fx,'jab');
 setup(0);weapon=0;press(2,'left');press(1,'kick');tick(1);assert.equal(hero.attack.fx,'kick');
@@ -486,3 +486,30 @@ for(const g of playerGear){
 }
 setup(1,70);weapon=0;tap('punch');tick(1);while(!hero.attack.fired)tick(1);assert.equal(foe.stun,.18)
 console.log('300 ms lock on both sides, 75% charging, kick recovery and hitstun PASS')
+for(const prefix of ['Digit','Numpad']){
+ setup();items=[true,true,true];hero.hp=22;
+ for(const i of [1,2,3]){
+  const key={code:prefix+i,repeat:true,preventDefault:()=>{}};
+  window.keydown(key);assert(items[i-1]);key.repeat=false;window.keydown(key);assert(!items[i-1])
+ }
+ assert.equal(shield,5);assert.equal(haste,10);assert.equal(hero.hp,75)
+}
+for(const g of playerGear)for(const frames of [0,10,25]){
+ setup(1,64);weapon=g;hero.x=span*.41;foe.x=hero.x+64;
+ tap('kick');tick(frames);tap('kick');tick(frames);tap('kick');
+ const steps=new Set();
+ for(let n=0;n<300&&!foe.down;n++){
+  tick(1);if(hero.attack)steps.add(hero.attack.step)
+ }
+ assert.deepEqual([...steps],[1,2,3]);assert(foe.down&&foe.fall&&foe.fall.distance===57)
+}
+setup(1,200);weapon=0;tap('kick');tap('kick');tap('kick');tick(90);assert(!queue&&!hero.attack&&foe.hp===foe.max);
+setup(1,70);tap('kick');tap('kick');tap('kick');tick(7);interruptHit(hero,-1,.3);tick(90);assert(!hero.attack&&foe.hp===foe.max);
+setup(3);hero.hp=32;foe.hp=429;resolve();assert(phase===2&&foe.hp===429&&hero.hp===32);
+foe.hp=204;resolve();assert(phase===3&&foe.hp===434&&hero.hp===32);
+for(const form of [1,2,3]){
+ setup(3);phase=form;beginSuper(foe);const s=superMove;
+ hero.x=s.zone.x+150;assert.equal(insideSuperZone(s,hero),form===1);
+ hero.x=s.zone.x+161;assert(!insideSuperZone(s,hero))
+}
+console.log('V8.5: quick triple kicks, drop on miss or stun, 868 / 434 / 217 / 434, piano range, Digit and Numpad PASS')
