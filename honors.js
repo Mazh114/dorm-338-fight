@@ -8,9 +8,18 @@ try{
  if(data&&Number.isSafeInteger(data.wins)&&data.wins>0&&Number.isSafeInteger(data.best))honors=data
 }catch{canSave=false}
 function loseHP(f,n,minimum=0){
+ if(f===hero&&sequence?.kind==='slaps')return;
  const after=Math.max(minimum,f.hp-n);
+ if(f===hero&&after<f.hp&&!mirrorFight)runHurt=true;
  if(level===3&&f===hero)bossLoss+=f.hp-after;
- f.hp=after
+ const loss=f.hp-after;f.hp=after;
+ if(sequence?.kind!=='slaps'&&f.id===3&&f.prism>0&&loss>0&&hero.hp&&!shield&&!hero.safe&&!hero.evade){
+  interruptHit(hero,Math.sign(hero.x-f.x),.14);hero.lastAttacker=f;
+  loseHP(hero,loss);hero.flash=.08;shake=4;
+  burstFX(hero.x,altitude(hero)+56,violet,-f.face,1.25);
+  pop(hero.x,altitude(hero)+115,'反弹 −'+loss,violet,15);
+  if(!hero.hp)knock(hero,-f.face)
+ }
 }
 function honorUI(){
  const earned=honors.wins>0;
@@ -23,7 +32,7 @@ function honorUI(){
  $('#honorSave').textContent=canSave?'荣誉保存在当前浏览器':'仅本次打开期间保留荣誉'
 }
 function awardBoss(){
- if(!won||level!==3||phase!==3||reinforcements.length!==3||squad.some(e=>e.hp))return;
+ if(!won||level!==3||phase!==3||completed||reinforcements.length!==3||squad.some(e=>e.hp))return;
  const card=document.createElement('div');card.className='earnedCard';
  if(bossLoss>0){
    card.textContent='本场损失 '+bossLoss+' 点体力，零损失可获得「无伤查寝」勋章。'
@@ -34,8 +43,8 @@ function awardBoss(){
    honorUI();
    card.innerHTML=insignia+'<div><strong>'+(honors.wins===1?'荣誉解锁':'再次无伤')+' · 无伤查寝</strong><br>称号「'+titleReward+'」已佩戴'+(canSave?'':'<br>浏览器未能保存荣誉')+'</div>'
  }
- $('#details').prepend(card)
+ $('#details').prepend(card);recordClear()
 }
-$('#honorsOpen').onclick=()=>{honorUI();$('#honors').showModal()};
+$('#honorsOpen').onclick=()=>{readMerit();honorUI();$('#examStatus').textContent=examStatus()+' · 累计通关 '+merit.clears+' 次';$('#honors').showModal()};
 $('#honorsClose').onclick=()=>$('#honors').close();
 honorUI();

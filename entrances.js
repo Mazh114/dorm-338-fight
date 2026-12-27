@@ -44,6 +44,10 @@ function entrance(){
   }
  }else if(phase===2){
   summitTransfer(p);
+  if(p>.68)for(const e of reinforcements)if(e.hp){
+   const k=ease(sat((p-.68)/.22));
+   ctx.save();ctx.globalAlpha=k;drawFighter(e.id,k<.9?4:0,e.x,-90*(1-k),e.face,110);ctx.restore()
+  }
  }else{
   const settle=ease(sat((p-.12)/.5)),actor=h+(castFrom.h-h)*(1-settle),boss=x+(castFrom.x-x)*(1-settle);
   ctx.fillStyle='rgba(19,10,37,'+(.4*Math.sin(p*Math.PI))+')';ctx.fillRect(0,-ground/unit,span,H/unit);
@@ -51,8 +55,9 @@ function entrance(){
   shadow(boss,0,58);
    drawFighter(5,p<.6?1:0,boss,0,-1,139);
    reinforcements.forEach((e,i)=>{
+    if(!e.hp)return;
     const summon=sat((p-.19-i*.14)/.28);if(!summon)return;
-    const col=[gold,violet,aqua][i],height=[106,110,111][i];
+    const col=hues[e.id],height=e.id===3?106:110;
     if(summon<1)flareRing(e.x,0,summon,col,64);
     ctx.save();ctx.globalAlpha=summon;shadow(e.x,0,42);
     const y=94*(1-ease(summon));
@@ -62,7 +67,7 @@ function entrance(){
    })
 
  }
- const textY=-ground/unit*(portraitMode?.68:.72);
+ const textY=-ground/unit*(phase>1?.59:portraitMode?.68:.72);
  if(phase===2&&p<.735){ctx.restore();return}
  if(intro>.34){
   const title=stageText;

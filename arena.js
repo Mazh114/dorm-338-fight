@@ -25,15 +25,29 @@ function changeFloor(e,dt){
  if(!e.y&&Math.abs(dx)<82){e.vy=540;e.y=1}
  return true
 }
+// Render the pixel platform once per size / scene. Only its bob and sparks animate.
+let deckCache;
 function drawDeck(){
- const l=round(span*.29),r=round(span*.64),w=r-l;
- ctx.save();ctx.translate(l,-deckHeight);
+ const cloud=level===3&&phase>=2;
+ const x=round(span*.29),w=round(span*.64)-x;
+ if(!deckCache||deckCache.w!==w||deckCache.cloud!==cloud){
+  const image=surface(w+64,108),g=image.getContext('2d');
+  g.translate(32,38);paintDeck(g,w,cloud);deckCache={w,cloud,image}
+ }
+ const bob=cloud?Math.sin(time*1.45)*1.6:0;
+ ctx.drawImage(deckCache.image,x-32,-deckHeight-38+round(bob));
+ if(cloud){
+  ctx.fillStyle='#fee4ebbd';
+  for(let i=0;i<9;i++)ctx.fillRect(round(x+(i*59+time*14)%w),round(-deckHeight+24+Math.cos(i)*6),11+i%4,2)
+ }
+}
+function paintDeck(ctx,w,cloud){
  const box=(x,y,a,b,c)=>{ctx.fillStyle=c;ctx.fillRect(round(x),round(y),round(a),round(b))};
- if(level===3&&phase>=2){
+ if(cloud){
   const puffs=Math.ceil(w/29);
   for(let layer=0;layer<3;layer++){
    for(let i=0;i<=puffs;i++){
-    const x=w*i/puffs,bob=Math.sin(time*1.45+i*.83)*1.6;
+    const x=w*i/puffs,bob=Math.sin(i*.83)*1.6;
     const y=5+4*Math.cos(i*2.2)+bob+layer*3;
     const radius=13+6*Math.sin(i*1.6)+5*Math.cos(i*.77);
     const col=['#524e86','#a8b6ed','#fff1e8'][layer];
@@ -44,7 +58,7 @@ function drawDeck(){
    }
   }
   box(0,0,w,6,'#fff6df');box(7,4,w-14,2,'#ffce9d');
-  for(let i=0;i<9;i++)box((i*59+time*14)%w,24+Math.cos(i)*6,11+i%4,2,'#fee4ebbd')
+
  }else{
   // Blue dorm bunks, chrome rails and a folded quilt.
   for(const side of [0,w-58]){
@@ -59,10 +73,16 @@ function drawDeck(){
   for(const x of [5,32]){box(x,12,5,53,ink);box(x+1,14,2,49,'#9facca')}
   for(const x of [6,w-11]){box(x,13,5,17,ink);box(x+1,15,2,12,'#9baec7')}
  }
- ctx.restore()
 }
 function drawAtFloor(f){
- ctx.save();ctx.translate(0,-f.floor);drawActor(f);ctx.restore()
+ ctx.save();ctx.translate(0,-f.floor);
+ if(f.prism>0&&f.hp){paintPrism(f);ctx.filter='hue-rotate('+round((time*490)%360)+'deg) saturate(2.1)'}
+ if(f.assemble>0){
+  const u=1-f.assemble/.19;
+  pixelMask(f.x,-f.y,u,true)
+ }
+ if(f.mirror)ctx.filter='hue-rotate(185deg) saturate(1.25)';
+ drawActor(f);ctx.restore()
 }
 function upperAttack(kick,t){
  const h=hero;
@@ -75,7 +95,7 @@ function upperAttack(kick,t){
 function interruptHit(t,dir,stun,power=1){
  if(armoredCast(t))return;
  if(superMove?.f===t)breakCast(superMove);
- t.attack=null;t.guard=t.crouch=false;
+ t.lastAttacker=null;t.leap=null;t.attack=null;t.guard=t.crouch=false;
  t.prep=t.parry=t.pass=t.brace=t.evade=t.walk=t.dizzy=0;
  t.impactDir=dir||-t.face;t.impactPower=power;t.impactTime=.19;
  t.stun=Math.max(t.stun,stun);
@@ -106,7 +126,7 @@ function lunge(f,a){
 const aerialCounters=[
  ['紫星升空',10,184,.40,'violetRise'],
  ['双星螺旋',12,218,.38,'twinRise'],
- ['飞鱼破浪',14,238,.36,'fishRise'],
+ ['飞爪破空',14,238,.36,'clawRise'],
  ['高音跃奏',16,264,.34,'noteRise'],
  ['破云光矛',18,288,.32,'skyLance']
 ];
@@ -116,7 +136,7 @@ function tryAntiAir(e,gap){
  if(height<=0||height<30&&hero.vy<=0)return false;
  const [name,power,reach,start,fx]=aerialCounters[e.id===4&&phase>1?4:e.id-1];
  if(gap>reach)return false;
- const wind=start+(e.summoned?.09:0);
+ const wind=(start+(e.summoned?.09:0))/flightRate;
  const projected=hero.y?height+hero.vy*wind-525*wind*wind:height;
  // Ignore a player about to land below the shot, but allow a landing on the deck.
  const landing=Math.max(0,hero.floor-e.floor);

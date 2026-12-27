@@ -2,7 +2,7 @@
 // A travelling special with its own cooldown, independent of the ultimate meter.
 function tryPurple(e,gap){
  if(e.delay||e.y||hero.y||hero.safe||clock<e.purpleAt||gap<115||gap>337)return false;
- const wind=.26+(gap-30)/286+(e.summoned?.12:0);
+ const wind=.26+(gap-30)/(286*flightRate)+(e.summoned?.12:0);
  attack(e,['虚式·茈',1,e.summoned?12:16,337,wind,'中',0,'purple',.38],hero);
  const a=e.attack;
  a.fixed=true;a.flight=wind;a.origin=e.x+e.face*30;
@@ -40,7 +40,7 @@ function drawPurple(a){
 // Use fighter midpoints and the same world-space radius for collision and paint.
 function voidReach(){
  const width=portraitMode?span-96:span*(.735-.187);
- return Math.min(240,width*.46)
+ return Math.min(279,width*.515)
 }
 function voidProgress(s){
  const elapsed=s.t-castStart;
@@ -134,4 +134,19 @@ function drawVoidActor(s,f){
  ctx.beginPath();ctx.moveTo(-27,0);
  for(let i=-5;i<=5;i++)ctx.lineTo(i*5,i%2*12*pulse);
  ctx.stroke();ctx.restore()
+}
+
+// Check the swept interval as well as the final frame, including a fast crossing
+// between floors or the last fractional frame of expansion.
+function sweptVoid(s,t){
+ const x=t.x-s.zone.x,y=altitude(t)-s.zone.floor,r=voidRadius(s);
+ const last=s.edge;
+ s.edge={x,y,r};
+ if(x*x+y*y<=r*r)return true;
+ if(!last)return false;
+ const dx=x-last.x,dy=y-last.y,dr=r-last.r;
+ const den=dx*dx+dy*dy-dr*dr;
+ if(den<=0)return false;
+ const u=sat((last.r*dr-last.x*dx-last.y*dy)/den);
+ return (last.x+dx*u)**2+(last.y+dy*u)**2<=(last.r+dr*u)**2
 }

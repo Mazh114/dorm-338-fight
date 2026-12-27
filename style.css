@@ -152,3 +152,11 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 @media(orientation:portrait){[data-mode=help] #details,[data-mode=help] #details *{touch-action:pan-x pan-y}}
 
 #keys .guard.cooling{background:#263653;color:#bdd3e2;border-color:#849ab5}
+
+#keys .skill.counterReady{background:linear-gradient(#82fff8,#00b8b5);border-color:#fffbd1;color:#0b2335;text-shadow:none;box-shadow:0 0 0 3px #151326,0 0 14px #8afff4}
+.cinema #hud,.cinema header,.cinema #controls{display:none!important}
+#examStatus,.examReward{color:#ffda72;font-size:clamp(12px,3.4dvmin,16px);margin:.32em 0}
+#box.auroraEnd{background:#101c3aeb;border-color:#5382aa;box-shadow:0 0 0 3px #203757,inset 0 0 0 2px #85e5db}
+.auroraEnd .eyebrow,.auroraEnd h1{color:#8bf6dc}
+.endingLine{font-size:clamp(15px,4.1dvmin,23px);color:#f1faff;line-height:1.85;text-wrap:balance}
+#catalog button:last-child:disabled{opacity:.7;color:#ffe69a}

@@ -139,11 +139,21 @@ function concertArt(s,a,x){
  const px=s.f.x+d*20,py=s.zone.floor-s.f.floor-44+6*show;
  poseGear(2,px,py,0,1.04+show*.28,d);
  const from=px+d*16;
+ if(s.count){
+  ctx.save();ctx.globalAlpha=show*.6;
+  const pulse=1-sat((a-s.beats[s.count-1])/.16);
+  for(let lane=-2;lane<=2;lane++){
+   ray(0,-53+lane*10,span,lane?1:3,lane%2?gold:aqua)
+  }
+  ctx.globalAlpha=show*(.32+.62*pulse);
+  for(let i=0;i<10;i++)musicGlyph((i*span/10+a*147)%span,-55+Math.sin(i*3+a*14)*22,i%2?white:gold,a*4+i,.78);
+  ctx.restore()
+ }
  for(let j=0;j<6;j++){
-  const u=(a-s.beats[j]+.53)/.53;
+  const u=(a-s.beats[j]+s.travel)/s.travel;
   if(u<0||u>1.23)continue;
   const c=j%2?aqua:gold,h=28+(j%3)*19;
-  const tx=x-(s.blocked.has(hero)?d*25:0),ty=-53-(j%3)*6;
+  const tx=hero.x-(s.blocked.has(hero)?d*25:0),ty=-53-(j%3)*6;
   if(u>=1){
    const k=(u-1)/.23;ctx.save();ctx.globalAlpha=1-k;
    sweepArc(tx,ty,8+32*k,0,6.283,c,3);ctx.restore();continue
@@ -202,7 +212,7 @@ function rushArt(s,a){
  if(!s.launch)return;
  ctx.translate(f.x,-64);ctx.scale(d,1);
  const fade=1-ease(sat((a-s.beats[5])/.22));
- const speed=sat((a-.39)/.24);
+ const speed=sat((a-.10)/.22);
  ctx.globalAlpha=fade;
  for(let i=0;i<13;i++){
   const k=(a*4+i*.317)%1;
@@ -250,9 +260,10 @@ function drawAntiAir(e){
   for(const d of [-1,1])orb(x+d*14*Math.cos(v*9),y+d*11*Math.sin(v*9),r*.78,d===1?coral:aqua,v*7)
  }else if(e.id===3){
   ctx.translate(x,y);ctx.rotate(Math.atan2(ty-oy,tx-ox));
-  ctx.fillStyle=aqua;ctx.fillRect(-20,-7,34,14);ctx.fillRect(-24,-11,7,22);
-  ctx.fillStyle='#ff9c35';ctx.fillRect(-10,-8,23,16);ctx.fillRect(-16,-5,6,10);
-  ctx.fillStyle=white;ctx.fillRect(-5,3,16,4);ctx.fillStyle=ink;ctx.fillRect(6,-4,4,4)
+  for(let k=-1;k<=1;k++){
+   ctx.fillStyle='#f68d39';ctx.fillRect(-14,k*9-3,28,6);
+   ctx.fillStyle=white;ctx.fillRect(-12,k*9-2,32,3)
+  }
  }else if(a.fx==='noteRise')musicGlyph(x,y,gold,v*6,1.25);
  else orb(x,y,r,c,u*7);
  ctx.restore()
@@ -300,7 +311,7 @@ function drawSnow(s,elapsed,p,after){
  const d=s.f.face,q=sat((p-.28)/.72),travel=flightCurve(q);
  const origin=s.f.x+d*35,dx=s.zone.x-origin,dy=s.zone.floor-s.f.floor;
  const x=origin+dx*travel,y=-55+dy*(1-travel)-Math.sin(q*Math.PI)*24;
- const radius=56*ease(sat(p/.28)),breakup=sat(after/.34);
+ const radius=73*ease(sat(p/.28)),breakup=sat(after/.34);
  ctx.save();ctx.translate(x,y);
  if(!s.count)for(let i=1;i<=14;i++){
   const v=flightCurve(sat(q-i*.017));

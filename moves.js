@@ -8,7 +8,8 @@ const moveset=[
  [['回旋咸鱼',1,9,212,.32,'中',0,'returnFish',.48],['浪涛摆尾',2,13,139,.25,'低',0,'tide',.41]],
  [['流星穿刺',1,14,224,.24,'中',74,'spear',.41],['旋枪横踢',2,12,147,.22,'中',0,'pinwheel',.4]],
  [['镜闪背刺',1,13,208,.2,'中',0,'mirror',.38],['双影连踢',2,9,149,.19,'中',36,'echo',.43]],
- [['落雷重斩',1,17,185,.36,'中',0,'bolt',.53],['震地雷踏',2,14,126,.26,'低',0,'quake',.45]]
+ [['落雷重斩',1,17,185,.36,'中',0,'bolt',.53],['震地雷踏',2,14,126,.26,'低',0,'quake',.45]],
+ [['六连掌掴',1,6,137,.18,'中',43,'examSlap',.29],['俯身批卷',1,6,124,.19,'低',0,'examSlap',.29]]
 ];
 const wideHits=new Set(['laser','sweep','fish','low','slam','blink','whirl','tide','pinwheel','mirror','quake']);
 const throwsAtMark=new Set(['ice','slam','grand','burstIce','returnFish','bolt','twins','blueOrb','redOrb','treble','bassNote']);
@@ -19,13 +20,13 @@ function setFlight(f,a){
  a.mark=f.x+f.face*Math.min(a.reach,Math.abs(a.target.x-f.x));
  a.fixed=throwsAtMark.has(a.fx);
  if(a.fx==='burstIce'){
-  a.bottle=true;a.releaseAt=.105;a.speed=545;a.distance=31;
+  a.bottle=true;a.releaseAt=.105;a.speed=545*flightRate;a.distance=31;
   a.wind=a.releaseAt+(a.reach-a.distance)/a.speed;
   a.mark=a.source+a.dir*a.distance;
   a.shotFloor=altitude(f);
   return
  }
- if(a.fixed&&['ice','returnFish'].includes(a.fx))a.wind=Math.max(a.wind,.15+Math.abs(a.mark-f.x)/995)
+ if(a.fixed&&['ice','returnFish'].includes(a.fx))a.wind=Math.max(a.wind,.15+Math.abs(a.mark-f.x)/995)/flightRate
 }
 function flightCurve(t){return t*(.64+t*(1.08-.72*t))}
 function bottleHeight(a,d){
@@ -171,12 +172,12 @@ function specialArt(f,a,x,y){
  ctx.restore()
 }
 function moveList(){
- return '<div class="moveList"><b>装备</b><b>特殊</b><b>↑ 特殊</b><b>↓ 特殊</b>'+playerGear.map(i=>[weapons[i][0],moveset[i][0][0],skyNames[i],moveset[i][1][0]].map(name=>'<span>'+name+'</span>').join('')).join('')+'</div>'
+ return '<div class="moveList"><b>装备</b><b>特殊</b><b>↑ 特殊</b><b>↓ 特殊</b>'+catalogGear.map(i=>[weapons[i][0],moveset[i][0][0],skyNames[i],moveset[i][1][0]].map(name=>'<span>'+name+'</span>').join('')).join('')+'</div>'
 }
 let returns=[];
 function reflectShot(f,t,a){
  const dist=Math.abs(f.x-t.x);
- returns.push({x:t.x,to:f.x,base:a.antiAir?f.floor:t.floor,origin:altitude(t),from:t,target:f,fx:a.fx,id:a.gear,t:0,duration:.18+dist/650,dmg:Math.max(1,round(a.dmg*.5))})
+ returns.push({x:t.x,to:f.x,base:a.antiAir?f.floor:t.floor,origin:altitude(t),from:t,target:f,fx:a.fx,id:a.gear,t:0,duration:(.18+dist/650)/flightRate,dmg:Math.max(1,round(a.dmg*.5))})
 }
 function updateReturns(dt){
  for(let j=returns.length-1;j>=0;j--){
@@ -184,7 +185,7 @@ function updateReturns(dt){
   if(r.t<r.duration)continue;
   returns.splice(j,1);const f=r.target;
   if(f.floor!==r.base||!f.hp||f.down||f.safe||f.evade||f===hero&&shield||Math.abs(f.x-r.to)>53)continue;
-  interruptHit(f,Math.sign(f.x-r.x),.18);loseHP(f,r.dmg);f.flash=.055;
+  interruptHit(f,Math.sign(f.x-r.x),.18);if(f===hero)hero.lastAttacker=r.from;loseHP(f,r.dmg);f.flash=.055;
   pop(f.x,f.floor+115,'−'+r.dmg,aqua);sparks(f.x,f.floor+56,aqua);tone(440,190);
   hud();resolve();if(mode!=='play'||intro>0)return
  }
@@ -216,14 +217,15 @@ function actionPose(a){
  return wind<.65||p>.62?3:4
 }
 
-const skyNames=['破空拳','扫帚卷云','高音升阶','冰泉喷发','跃浪飞鱼','挑星枪','映月斩','引雷升刃'];
+const skyNames=['破空拳','扫帚卷云','高音升阶','冰泉喷发','跃浪飞鱼','挑星枪','映月斩','引雷升刃','挑卷上击'];
 function useSkill(t,aim){
  const h=hero;
  if(h.skillCD||h.energy<specialCost)return;
  let m=moveset[weapon][aim>0?1:0];
  if(aim<0)m=[skyNames[weapon],1,13+(weapon%3),134,.22,'高',0,weapon===3?'frost':'rising',.38];
  if(aim>0)m=[m[0],2,m[2],Math.max(131,m[3]-m[6]),m[4],'低',0,m[7],m[8]];
- if(weapon){m=m.slice();m[2]=round(m[2]*1.1)}
+ if(weapon===exam)m=[aim<0?skyNames[exam]:m[0],1,6,aim?132:137,.18,aim>0?'低':'中',aim?0:43,'examSlap',.29];
+ else if(weapon){m=m.slice();m[2]=round(m[2]*1.1)}
  resetChain();h.crouch=false;
  attack(h,m,t);const a=h.attack;
  a.aim=aim;a.special=true;a.step=0;

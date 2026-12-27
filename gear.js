@@ -8,16 +8,19 @@ const weapons=[
  ['咸鱼','两面拍击，叠加失衡',10,115,.12,.26,'#a4e3f9','fish'],
  ['流霞双刃枪','双头贯穿，向前突进',11,179,.19,.29,'#fc7961','lance'],
  ['琉光镜剑','闪到对手身后斩击',10,188,.15,.33,'#78f9df','blink'],
- ['暮雷阔剑','紫电重斩，消耗 2 点体力',15,140,.22,.34,'#d09aff','thunder']
+ ['暮雷阔剑','紫电重斩，消耗 2 点体力',15,140,.22,.34,'#d09aff','thunder'],
+ ['优绩主义','挥卷命中后无敌连扇六次，必杀会撕碎试卷',9,119,.115,.22,'#ffce80','paper']
 ];
 // Slot 2 is reserved for Liang's piano sprite.
-const playerGear=weapons.map((_,i)=>i).filter(i=>i!==2);
+const playerGear=weapons.map((_,i)=>i).filter(i=>i!==2&&i!==8);
+const catalogGear=[...playerGear,8];
 let inventory=[],weapon=0;
 const gearIcons=[];
 function gearShape(g,id){
  const rect=(x,y,w,h,c)=>{g.fillStyle=c;g.fillRect(x,y,w,h)};
  function poly(c,...v){g.beginPath();g.moveTo(v[0],v[1]);for(let i=2;i<v.length;i+=2)g.lineTo(v[i],v[i+1]);g.closePath();g.strokeStyle=ink;g.lineWidth=2;g.stroke();g.fillStyle=c;g.fill()}
  const c=weapons[id][6];
+ if(id===8){examPaper(g);return}
  if(id===1){
   rect(-15,-3,56,6,ink);rect(-14,-1,55,2,'#d18042');
   poly(c,34,-5,59,-12,59,12,34,5);rect(36,-6,4,12,'#e95137');
@@ -66,21 +69,23 @@ function selectWeapon(){
  const catalog=$('#catalog');catalog.textContent='';
  function pick(id){
   selection=id;
-  all('#catalog button').forEach((b,i)=>b.setAttribute('aria-pressed',playerGear[i]===id?'true':'false'));
+  all('#catalog button').forEach((b,i)=>b.setAttribute('aria-pressed',catalogGear[i]===id?'true':'false'));
   const [a,b]=moveset[id];
   $('#preview').innerHTML='<strong>'+weapons[id][0]+'</strong> · '+weapons[id][1]+'<br>前 '+a[0]+'　↑ '+skyNames[id]+'　↓ '+b[0]+'<br>消耗 30 能量 · 冷却 1.5 秒 · 必杀技 '+arts[id][0]
  }
- playerGear.forEach(i=>{
+ readMerit();
+ if(weapon===exam&&!merit.owned)weapon=0;
+ catalogGear.forEach(i=>{
    const name=weapons[i][0];
-   const b=document.createElement('button');b.disabled=!!(i&&mode!=='home'&&!inventory.includes(i));
-   b.append(icon(i),name);b.onclick=()=>pick(i);catalog.append(b)
+   const b=document.createElement('button');b.disabled=i===exam?!merit.owned:!!(i&&mode!=='home'&&!inventory.includes(i));
+   b.append(icon(i),i===exam&&!merit.owned?(merit.spent?'无伤取回':'优绩主义 '+merit.clears+'/3'):name);b.onclick=()=>pick(i);catalog.append(b)
  });
  pick(weapon);$('#arsenal').showModal()
 }
 $('#selectGear').onclick=selectWeapon;
-$('#confirm').onclick=()=>{weapon=selection;equipUI();$('#arsenal').close()};
+$('#confirm').onclick=()=>{readMerit();weapon=selection===exam&&!merit.owned?0:selection;equipUI();$('#arsenal').close()};
 function useItem(i){
- if(mode!=='play'||intro>0||isHooked()||!items[i]||!hero.hp||superMove)return;
+ if(mode!=='play'||sequence||intro>0||isHooked()||!items[i]||!hero.hp||superMove)return;
  if(i===2&&hero.hp===hero.max){pop(hero.x,136,'体力已满',gold);return}
  items[i]=false;
  if(i===0)shield=5;
@@ -104,6 +109,7 @@ function itemUI(){
 
 // Each pair shares the three-hit counter, but uses its own tempo and reach.
 const weaponBasics={
+ 8:[['卷边点刺','反手批改','满绩重拍'],['夹卷前踢','抽卷侧踢','落笔回旋踢'],11,126,.153,'中',24,'examKick',.27],
  1:[['扫帚横抡','反手扫','大回旋'],['扫帚绊脚','低身回扫','卷尘踢'],10,144,.16,'低',27,'brushKick',.28],
  3:[['瓶身直击','反手横敲','高压喷击'],['汽水弹踢','瓶盖连射','高压爆踢'],9,162,.13,'中',24,'fizzKick',.23],
  4:[['咸鱼拍击','反手鱼拍','巨浪重拍'],['鱼尾踢','浪花踢','浪涌翻踢'],11,128,.17,'中',26,'tailKick',.28],
@@ -122,7 +128,7 @@ function armedBasic(id,kick,step,base){
 }
 function weaponImpact(a,x,y,dir,color){
  const id=a.gear,heavy=a.step===3,kick=a.frame===2;
- const pitch=[0,360,260,1080,205,785,1260,475][id]*(kick?.79:1)*(heavy?.73:1);
+ const pitch=[0,360,260,1080,205,785,1260,475,815][id]*(kick?.79:1)*(heavy?.73:1);
  tone(pitch,pitch*.29,.106,id===4?'sine':'triangle',.077);
  tone(pitch*1.56,75,heavy?.19:.112,id===3||id===6?'sine':'square',.028,.024);
  stop=Math.max(stop,heavy?.084:kick?.058:.048);
@@ -135,6 +141,9 @@ function weaponImpact(a,x,y,dir,color){
 // Local coordinates use the supporting foot as ground. Each pose sets the hand,
 // shaft angle, weight transfer, hip drop and leading ankle. The off-hand follows the shaft.
 const stances={
+ 8:{grip:[20,-45,-.18,1,0,24,-6],two:0,scale:.96,load:-1.7,
+    fist:[[45,-60,-.11,12,2],[42,-62,.32,7,1],[49,-49,.54,16,8]],
+    boot:[[5,-59,-.34,-5,4,58,-29],[3,-44,-1.02,-8,2,67,-43],[8,-66,-.71,-6,-4,67,-58]],cast:[48,-65,.08,12,3]},
  1:{grip:[12,-44,-1.04,2,1,29,-6],two:18,scale:1.18,load:-1.63,
     fist:[[35,-50,.05,11,4],[28,-43,-.46,6,6],[39,-33,.22,15,8]],
     boot:[[10,-48,-1.43,-4,5,61,-14],[2,-49,-1.85,-7,9,65,-20],[13,-56,-1.56,-8,3,68,-30]],cast:[25,-46,.16,8,6]},
@@ -221,6 +230,11 @@ function armedPose(f,a,id){
   v[2]+=load*((back&&!kick?.72:spec.load)-spec.grip[2]);
   v[3]-=load*(heavy?10:6);v[4]+=load*(heavy?8:4);
   if(kick){v[5]-=load*9;v[6]-=load*22;rear+=drive*14}
+  if(a.flow){
+   const mix=1-ease(sat(u/.78));
+   v[0]+=mix*(a.flow===2?-7:11);v[1]-=mix*5;v[3]+=mix*(a.flow===2?-4:6);
+   if(a.flow===2){v[6]-=mix*13;v[5]+=mix*8}
+  }
   if(a.fx==='whirl')v[2]-=Math.PI*2*ease(sat((u+p*.65)/1.42));
   if(a.fx==='bolt')v[2]-=.66*load;
   if(a.bottle)v[0]-=10*drive
@@ -299,6 +313,12 @@ function drawEquipped(f,a,id){
   if(id===5){
    jointLine([-27,0,41,0],4,gold);
    ctx.translate(25,0);ctx.scale(.65,.78)
+  }
+  if(id===8){
+   // Flex about the grip during a swing. Flip the stamp back for left-facing poses.
+   const bend=(load*.34-drive*.19)*(a?.step===2?-1:1);
+   ctx.transform(1,bend,0,1,0,0);
+   if(f.face<0){ctx.translate(34,0);ctx.scale(-1,1)}
   }
   gearShape(ctx,id);
   if(id===7){ctx.fillStyle='#6f43ab';ctx.fillRect(15,3,26,5);ctx.fillStyle='#fff3fe';ctx.fillRect(17,-7,23,2)}
