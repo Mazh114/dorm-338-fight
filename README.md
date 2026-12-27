@@ -1,6 +1,6 @@
 # 暴打338 · 宿管阿姨出击
 
-[在线游玩](https://dorm-338-fight.royaljuice64.chatgpt.site/)
+[在线游玩](https://mazh114.github.io/dorm-338-fight/)
 
 一款用 HTML Canvas 和 JavaScript 制作的横版像素格斗游戏。从 338 宿舍打到山巅，挑战四名对手和三阶段首领。荣誉和无伤通关记录保存在当前浏览器。
 
