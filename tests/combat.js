@@ -106,7 +106,7 @@ winBoss();assert.equal(honors.wins,beforeWins+1);
 winBoss(true);assert.equal(honors.wins,beforeWins+1);
 setup(3);hero.face=1;hero.guard=true;strike(foe,hero,{fx:'jab',frame:1,dmg:10,type:'中',reach:110,dash:0});assert.equal(bossLoss,2);
 console.log('Boss medal: no damage / healing / assist / retry / chip PASS')
-for(const [n,hp] of [380,460,540,1240].entries()){
+for(const [n,hp] of [570,690,810,1240].entries()){
  setup(n);assert.equal(hero.max,105);assert.equal(foe.max,hp);assert.equal(foe.hp,hp)
 }
 hero.hp=61;foe.hp=0;resolve();assert.equal(phase,2);assert.equal(foe.hp,1240);
