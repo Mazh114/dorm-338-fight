@@ -696,12 +696,21 @@ function accent(f,a){
  }
  ctx.restore()
 }
+// A lethal beat stops damage immediately. Keep its target on screen until
+// the finisher resolves, without reviving a previous KO in a two-enemy fight.
+function inFinisher(f){return !!superMove?.targets.includes(f)}
+function visibleOpponent(f){return f.hp>0||mode==='ko'||inFinisher(f)}
 function drawActor(f){
  const a=f.attack,wind=a&&!a.fired,active=a?.fired,hit=f.stun>.04,strong=f.id===4&&phase>=2,id=strong?5:f.id;
  let frame=f.guard||f.crouch||f.parry?3:f.y>0?4:0;
  let x=f.x,y=f.y,angle=0;
  const size=[110,110,111,106,125,139][id];
  if(superMove?.f===f&&f.id===3&&superMove.t>=1.03)return;
+ if(!f.hp&&inFinisher(f)&&superMove.count<superMove.beats.length){
+   const recoil=sat(f.flash/.08);
+   drawFighter(id,3,x-f.face*5*recoil,-y,f.face,size,-.06-.09*recoil,f.flash>0,f.ice>0);
+   return
+ }
  if(!f.hp||f.down){
    if(f.hp)ctx.globalAlpha=.62+.36*Math.cos((.83-f.down)*Math.PI*5);
    drawFighter(id,3,x+f.face*37,-32,f.face,size*.85,-1.45,false,f.ice>0);
@@ -826,9 +835,9 @@ function cutIn(s){
 function fightScene(){
  if(intro>0){entrance();return}
  ctx.save();ctx.translate(0,ground);ctx.scale(unit,unit);
- for(let f of squad)if(f.hp&&!(superMove?.f===f&&f.id===3&&superMove.t>=1.03))shadow(f.x,0,51);
+ for(let f of squad)if(visibleOpponent(f)&&!(superMove?.f===f&&f.id===3&&superMove.t>=1.03))shadow(f.x,0,51);
  shadow(hero.x,0,Math.max(33,51-hero.y*.14));
- for(let f of squad)if(f.hp||mode==='ko')drawActor(f);
+ for(let f of squad)if(visibleOpponent(f))drawActor(f);
  drawActor(hero);drawReturns();
  for(let s of effects){
    ctx.globalAlpha=Math.min(1,s.life*7);

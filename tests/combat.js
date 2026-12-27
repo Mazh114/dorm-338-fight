@@ -193,3 +193,34 @@ for(const defense of ['guard','parry','safe','armor']){
 setup(0);weapon=0;press(1,'punch');tick(3);press(2,'left');tick(1);assert.equal(hero.attack.fx,'heavyPunch');
 setup(0);weapon=0;press(2,'left');press(1,'kick');tick(1);assert.equal(hero.attack.fx,'kick');
 console.log('Heavy punch, both inputs, armor, guard, parry, wakeup PASS')
+
+// Render the actual lethal frames, not just the HP changes.
+{
+ const calls=[];
+ globalThis.ctx={globalAlpha:1};
+ globalThis.drawFighter=(...args)=>calls.push(args);
+ for(const attacker of ['hero','enemy'])for(const lethalBeat of [1,3,6]){
+  setup(0,100);weapon=0;
+  const [caster,target]=attacker==='hero'?[hero,foe]:[foe,hero];
+  target.hp=1+(lethalBeat-1)*(caster===hero?6:3);
+  beginSuper(caster);superMove.plans.set(target,'stay');
+  while(superMove&&target.hp)tick(1);
+  assert(superMove&&superMove.count===lethalBeat);
+  while(superMove){
+   assert.equal(target.hp,0);assert(visibleOpponent(target));
+   calls.length=0;drawActor(target);assert.equal(calls.length,1);
+   assert.equal(calls[0][0],target.id);
+   assert.equal(calls[0][6]===-1.45,superMove.count===6);
+   tick(1)
+  }
+  assert.equal(mode,'ko');assert(visibleOpponent(target))
+ }
+ setup(3);nextPhase(3);intro=0;assist.hp=1;weapon=0;
+ beginSuper(hero);superMove.plans.set(assist,'stay');
+ while(!superMove.count)tick(1);
+ assert(!assist.hp&&visibleOpponent(assist));
+ while(superMove)tick(1);
+ assert(!visibleOpponent(assist)&&foe.hp);
+ beginSuper(hero);assert(!visibleOpponent(assist));
+ console.log('Lethal finisher sprite, either side, first/middle/last beat and summon PASS')
+}
