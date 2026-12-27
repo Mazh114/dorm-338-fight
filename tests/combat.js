@@ -217,7 +217,7 @@ console.log('Heavy punch, both inputs, armor, guard, parry, wakeup PASS')
   assert.equal(mode,'ko');assert(visibleOpponent(target))
  }
  setup(3);nextPhase(3);intro=0;const assist=reinforcements[1];assist.hp=1;weapon=0;
- assist.x=hero.x+46;beginSuper(hero);superMove.plans.set(assist,'stay');
+ assist.x=hero.x+46;beginSuper(hero);for(const t of squad)superMove.plans.set(t,'stay');
  while(!superMove.count)tick(1);
  assert(!assist.hp&&visibleOpponent(assist));
  while(superMove)tick(1);
@@ -333,7 +333,7 @@ for(let n=0;n<5;n++){
  setup(Math.min(n,3));foe.delay=0;tick(1);assert(!foe.attack?.antiAir)
 }
 console.log('Anti-air: 5 moves / jump / deck / dodge / drop / reflect / interruption PASS')
-for(const n of [0,1,2,3,4]){
+for(const n of [1,2,3,4]){
  for(const exit of ['left','right','drop','double']){
   setup(Math.min(n,3));if(n===4)phase=2;
   hero.x=span*.46;foe.x=hero.x+126;
@@ -471,7 +471,7 @@ for(const [n,form,moves] of [[0,1,enemies[0][3]],[1,1,jiaMelee],[2,1,enemies[2][
 }
 console.log('Two-hit rivals, three-hit boss, misses and parry interruption PASS')
 for(const enemy of [false,true]){
- setup(0);const f=enemy?foe:hero;
+ setup(1);const f=enemy?foe:hero;
  for(let i=0;i<4;i++)charge(f,7);assert.equal(f.energy,21);
  charge(f,120);assert.equal(f.energy,100);assert.equal(f.partialEnergy,0);
  beginSuper(f);const s=superMove;const t=s.focus;
@@ -545,3 +545,77 @@ for(const h of [-119,0,78,119,195,10000]){
  }
 }
 console.log('V8.6: Ma hook, two forced hits, pre-contact defenses and full-height X limits PASS')
+for(const side of [-1,1])for(const action of ['escape','guard','shield','idle','toward']){
+ setup(0);hero.x=span*.46;foe.x=hero.x+side*141;
+ if(action==='shield')shield=5;
+ if(action==='guard')press(900,'guard');
+ beginSuper(foe);const s=superMove;
+ while(!s.locked)tick(1);
+ assert.equal(s.zone.x,foe.x);assert.equal(s.travel,.46);
+ if(action==='escape'||action==='toward')press(901,(action==='escape'?side:-side)===1?'left':'right');
+ let previous=0;
+ while(!s.escaped&&!s.caught.has(hero)&&s.t<castStart+.49){
+  tick(1);assert.equal(s.zone.x,foe.x);assert(voidRadius(s)>=previous-.1);previous=voidRadius(s)
+ }
+ if(action==='escape')assert(s.escaped&&Math.abs(hero.x-foe.x)>s.zone.radius);
+ else{
+  assert(s.caught.has(hero)&&!s.count&&insideSuperZone(s,hero));
+  const hitX=hero.x;tap('dash');press(902,'right');tick(10);assert.equal(hero.x,hitX)
+ }
+ while(superMove)tick(1);
+ assert.equal(hero.hp,action==='escape'?105:82);
+ assert.equal(voidRadius(s),0)
+}
+setup(0);foe.floor=deckHeight;foe.x=span*.42;beginSuper(foe);
+{
+ const s=superMove;s.t=castStart+s.travel/2;
+ const r=voidRadius(s);assert(Math.abs(r-s.zone.radius/2)<1e-6);
+ hero.floor=foe.floor;hero.x=foe.x+r-.1;assert(insideSuperZone(s,hero));
+ hero.y=20;assert(!insideSuperZone(s,hero));
+ hero.x=foe.x;hero.y=r+1;assert(!insideSuperZone(s,hero));
+ const arcs=[];globalThis.ctx=new Proxy({createRadialGradient:()=>({addColorStop:()=>{}}),arc:(...args)=>arcs.push(args)},{get:(o,key)=>o[key]||(()=>{})});
+ globalThis.ground=300;drawCosmos(s);
+ assert.equal(arcs[0][0],0);assert.equal(arcs[0][2],r*unit);
+ assert(arcs.some(([x,y,rad])=>x===foe.x*unit&&y===ground-(deckHeight+55)*unit&&rad===r*unit))
+}
+setup(0);hero.x=span*.46;foe.x=hero.x+105;beginSuper(foe);
+while(superMove.t<castTitle)tick(1);tap('dash');assert(hero.evade&&hero.dashCD===2);
+press(910,'left');while(superMove)tick(1);assert.equal(hero.hp,105);
+setup(0);tap('dash');assert.equal(hero.dashCD,2);tick(239);tap('dash');assert(!hero.evade);
+tick(1);assert.equal(hero.dashCD,0);tap('dash');assert(hero.evade);
+console.log('V8.7: caster-centered expanding circle, live collision, escape, shield, dash and exact 2 s cooldown PASS')
+for(const n of [0,1,2,3]){
+ for(const a of ['punch','kick','skill']){
+  setup(n,68);weapon=0;hero.energy=65;foe.energy=100;
+  beginSuper(foe);tick(70);tap(a);tick(36);
+  assert(!superMove&&foe.hp<foe.max&&hero.hp===105,'hero interrupt '+n+' '+a);
+  assert(foe.energy<100&&!hero.down&&!hero.frozen)
+ }
+ setup(n,72);foe.delay=0;hero.energy=100;weapon=0;
+ const old=Math.random;Math.random=()=>superDodgeChance[n+1]+.05;
+ beginSuper(hero);Math.random=old;
+ assert.equal(superMove.plans.get(foe),'attack');
+ tick(150);assert(!superMove&&hero.hp<105&&foe.hp===foe.max&&hero.energy<100);
+ for(const shouldDodge of [true,false]){
+  setup(n,73);hero.x=span*.38;foe.x=hero.x+73;
+  Math.random=()=>superDodgeChance[n+1]+(shouldDodge?-.001:.001);beginSuper(hero);Math.random=old;
+  const s=superMove;assert.equal(s.plans.get(foe)==='dash',shouldDodge);
+  tick(119);assert.equal(foe.evade>0,shouldDodge);
+  while(superMove)tick(1);
+  assert.equal(foe.hp===foe.max,shouldDodge,'dodge '+n)
+ }
+ setup(n,70);foe.dashCD=1;Math.random=()=>0;beginSuper(hero);Math.random=old;
+ assert.notEqual(superMove.plans.get(foe),'dash')
+}
+setup(0,180);weapon=0;beginSuper(foe);tick(70);tap('punch');tick(48);assert(superMove&&foe.hp===foe.max);
+while(superMove)tick(1);assert(hero.hp===82);
+setup(1,110);weapon=0;attack(foe,enemies[1][3][0],hero);beginSuper(hero);tick(140);
+assert(!superMove&&hero.hp===95&&foe.hp===foe.max);
+setup(3);nextPhase(3);intro=0;weapon=0;
+hero.x=span*.39;foe.x=hero.x+68;const outside=reinforcements[1];outside.x=hero.x-85;
+beginSuper(hero);for(const t of squad)superMove.plans.set(t,'stay');
+while(!superMove.count)tick(1);
+assert(superMove.caught.has(foe)&&!superMove.caught.has(outside));
+const firstHP=foe.hp;attack(outside,enemies[0][3][0],hero);outside.attack.t=.47;tick(3);
+assert(!superMove&&foe.stun<=.16&&hero.hp===97);tick(28);assert.equal(foe.hp,firstHP);
+console.log('V8.7: two-way interruption, projectile, miss, late interrupt, dodge thresholds and cooldown PASS')

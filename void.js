@@ -37,9 +37,17 @@ function drawPurple(a){
  orb(x,y,(18+2*Math.sin(time*16))*p,'#a440ff',time*6);
  orb(x,y,9*p,'#edcaff',-time*5);ctx.restore()
 }
-function voidProgress(s){
- return ease(sat((s.t-.25)/.75))*(1-ease(sat((s.t-castStart-s.beats[5]-.11)/.7)))
+// Use fighter midpoints and the same world-space radius for collision and paint.
+function voidReach(){
+ const width=portraitMode?span-96:span*(.735-.187);
+ return Math.min(240,width*.46)
 }
+function voidProgress(s){
+ const elapsed=s.t-castStart;
+ const close=s.escaped?s.travel:s.beats[5]+.11;
+ return sat(elapsed/s.travel)*(1-ease(sat((elapsed-close)/(s.escaped?.33:.7))))
+}
+function voidRadius(s){return s.zone.radius*voidProgress(s)}
 // Pixel hand: closed palm, dark sleeve and two separately animated fingers.
 function drawSeal(x,y,k,p){
  ctx.save();ctx.translate(round(x),round(y));ctx.scale(k,k);
@@ -62,8 +70,9 @@ function drawSeal(x,y,k,p){
 const voidStars=Array.from({length:155},(_,i)=>[Math.cos(i*2.39996),Math.sin(i*2.39996),i*.75487766%1,1+i%3]);
 function drawCosmos(s){
  const open=voidProgress(s);if(open<=0)return;
- const t=s.t,closing=t>castStart+s.beats[5],cx=W*.5,cy=H*.42;
- const radius=Math.hypot(W,H)*.82*open,reach=Math.hypot(W,H)*.68;
+ const t=s.t,closing=s.escaped||t>castStart+s.beats[5];
+ const cx=s.zone.x*unit,cy=ground-(s.zone.floor+55)*unit;
+ const radius=voidRadius(s)*unit,reach=s.zone.radius*unit;
  ctx.save();ctx.translate(cx,cy);
  ctx.beginPath();ctx.arc(0,0,radius,0,6.284);ctx.clip();
  const haze=ctx.createRadialGradient(0,0,1,0,0,reach);
@@ -78,7 +87,7 @@ function drawCosmos(s){
   ctx.beginPath();ctx.moveTo(r*dx,r*dy);ctx.lineTo(dx*(r+len),dy*(r+len));ctx.stroke()
  }
  ctx.globalAlpha=1;
- const core=H*(.136+.012*Math.sin(4*t)+.02*flash);
+ const core=reach*(.28+.015*Math.sin(4*t)+.02*flash);
  ctx.save();ctx.rotate(-.19);
  for(let i=0;i<10;i++){
   ctx.strokeStyle=i%3?'#8a6aff':'#75eaff';ctx.globalAlpha=.19+i*.056;
@@ -93,8 +102,13 @@ function drawCosmos(s){
  ctx.restore();
  if(flash>.02){
   ctx.globalAlpha=flash*.24;ctx.fillStyle=closing?'#e6cbff':'#95dfff';ctx.fillRect(-W,-H,W*2,H*2);
-  ctx.globalAlpha=1;sweepArc(0,0,radius,0,6.284,white,7)
+  ctx.globalAlpha=1
  }
+ ctx.restore();
+ ctx.save();
+ sweepArc(cx,cy,radius,0,6.284,'#7559ff80',9);
+ sweepArc(cx,cy,radius,0,6.284,'#c8faff',2.5);
+ for(let i=0;i<6;i++)sweepArc(cx,cy,radius+2,i*1.047+t*4,.46,i%2?violet:white,2);
  ctx.restore()
 }
 function drawVoidActor(s,f){
@@ -102,13 +116,13 @@ function drawVoidActor(s,f){
  if(f===s.f){
   drawFighter(1,0,x,y,f.face,110);
   ctx.save();ctx.translate(x,y);ctx.scale(f.face,1);
-  ctx.globalAlpha=sat(s.t*4)*sat(p*3);
+  ctx.globalAlpha=ease(sat(s.t/.55))*(s.t<castStart?1:s.t<castStart+s.travel?1:sat(p*3));
   ctx.strokeStyle=ink;ctx.lineWidth=13;ctx.beginPath();ctx.moveTo(11,-42);ctx.lineTo(26,-37);ctx.lineTo(31,-54);ctx.stroke();
   drawSeal(32,-63,1.02,ease(sat(s.t/.65)));ctx.restore();return
  }
  // Preserve the victim's exact in-air position and silhouette through the last beat.
  drawFighter(0,0,x,y,f.face,110);
- const beat=s.t-castStart-s.beats[s.count-1],pulse=1-sat(beat/.2);
+ const beat=s.t-castStart-s.beats[Math.max(0,s.count-1)],pulse=1-sat(beat/.2);
  ctx.save();ctx.translate(x,y-86);ctx.globalAlpha=p;
  for(let i=0;i<3;i++)sweepArc(0,0,21+i*3+8*pulse,s.t*5+i*2.1,1.52,i===1?'#ff87d7':aqua,2);
  for(let i=0;i<9;i++){
