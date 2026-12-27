@@ -13,10 +13,10 @@ for(const [side,i] of [[1,0],[-1,1]])for(const g of playerGear)for(const k of [0
  assert(foe.hp<foe.max,'miss '+g+' '+k)
 }
 for(let n=0;n<4;n++)for(const action of ['idle','back','guard','jump','wrong']){
- setup(n,141);hero.face=action==='wrong'?-1:1;beginSuper(foe);
+ setup(n,141);hero.x=span*.46;foe.x=hero.x+141;hero.face=action==='wrong'?-1:1;beginSuper(foe);
  if(action==='guard'||action==='wrong')press(1,'guard');
  if(action==='jump')press(2,'jump');
- if(action==='back')press(3,'left');
+ if(action==='back'){while(!superMove.locked)tick(1);press(3,'left')}
  let count=0;while(superMove&&count++<600)tick(1);
  assert(!superMove);assert.equal(hero.hp===hero.max,action==='back',n+' '+action);
  if(action==='guard')assert(n===0?hero.down&&hero.hp===82:n===1?hero.frozen&&hero.hp===89:!hero.down&&hero.hp>90);
@@ -71,7 +71,7 @@ for(const kind of ['early','timed','behind']){
 console.log('One-button guard tests PASS')
 for(const side of [-1,1])for(const cut of [true,false]){
  setup(2,side*125);hero.face=-side;const original=hero.x;
- beginSuper(foe);press(33,'guard');if(!cut)tick(132);
+ beginSuper(foe);press(33,'guard');if(!cut)tick(110);
  press(34,side===1?'right':'left');tick(1);
  assert.equal(hero.face,side);release(34);assert.equal(hero.x,original);
  while(superMove&&!superMove.count)tick(1);assert(superMove.blocked.has(hero));
@@ -88,7 +88,7 @@ for(const hz of [30,60,90,120]){
   let elapsed=0;
   while(elapsed+1e-7<duration+delay){frame();elapsed+=1/hz}
   press(103,'guard');release(103);for(let j=0;j<12;j++)frame();
-  assert(hero.hp===105&&foe.dizzy>0&&hero.energy===32,[hz,side,delay,hero.hp,foe.dizzy])
+  assert(hero.hp===105&&foe.dizzy>0&&hero.energy===24,[hz,side,delay,hero.hp,foe.dizzy])
  }
 }
 setup(0);attack(foe,enemies[0][3][0],hero);foe.attack.t=.465;attack(hero,['',1,5,99,.1,'中',6],foe);press(1,'guard');release(1);tick(12);assert(!hero.attack&&foe.dizzy&&hero.hp===105);
@@ -164,7 +164,7 @@ for(let action of ['kick','punch']){
  setup(0,100);press(1,'jump');release(1);tick(33);press(2,'jump');release(2);press(3,action);tick(1);
  assert(hero.airSpent&&hero.attack.air);tick(145);assert(!hero.y)
 }
-setup(3,150);beginSuper(foe);tick(130);press(1,'jump');release(1);tick(28);press(2,'jump');tick(2);assert(hero.airSpent);
+setup(3,150);beginSuper(foe);tick(109);press(1,'jump');release(1);tick(28);press(2,'jump');tick(2);assert(hero.airSpent);
 console.log('Jump tap / second jump / no third / held / landing / air moves / ultimate PASS')
 for(const [n,speed] of [258,264,270,276].entries()){
  setup(n,170);
@@ -338,9 +338,9 @@ for(const n of [0,1,2,3,4]){
   setup(Math.min(n,3));if(n===4)phase=2;
   hero.x=span*.46;foe.x=hero.x+126;
   if(exit==='drop')hero.floor=deckHeight;
-  beginSuper(foe);const center=superMove.zone.x;
+  beginSuper(foe);while(!superMove.locked)tick(1);const center=superMove.zone.x;
   if(exit==='drop'){stickDown=true;tap('jump');stickDown=false}
-  else if(exit==='double'){tap('jump');tick(149);tap('jump')}
+  else if(exit==='double'){tap('jump');tick(26);tap('jump')}
   else press(502,exit);
   while(!superMove.count)tick(1);
   assert.equal(superMove.zone.x,center);
@@ -400,7 +400,7 @@ for(const guard of [true,false]){
  tick(1);assert(!hero.ice&&!hero.frozen);release(31);release(33);
  tick(2);assert(hero.x<x)
 }
-setup(1,145);hero.x=span*.45;beginSuper(foe);tick(129);tap('dash');assert(hero.evade>0);
+setup(1,145);hero.x=span*.45;beginSuper(foe);tick(106);tap('dash');assert(hero.evade>0);
 while(superMove)tick(1);assert(!hero.frozen&&hero.hp===105);
 setup(1,145);attack(foe,enemies[1][3][2],hero);tick(148);assert.equal(hero.hp,89);
 console.log('Ice: three seconds, no block, thaw, dash and rotating orbs PASS')
@@ -451,3 +451,38 @@ for(const g of playerGear.filter(Boolean))for(const action of ['punch','kick'])f
  }
 }
 console.log('All six weapons: 36 distinct basic attacks in both directions PASS')
+for(const [n,form,moves] of [[0,1,enemies[0][3]],[1,1,jiaMelee],[2,1,enemies[2][3].slice(0,2)],[3,1,[pianoMoves[0],pianoMoves[4]]],[3,2,enemies[3][3].slice(0,3)],[3,3,enemies[3][3].slice(0,3)]]){
+ for(const m of moves){
+  setup(n,68);phase=form;attack(foe,m,hero);
+  let hits=0,lastHP=hero.hp;
+  for(let j=0;j<420&&foe.attack;j++){
+   tick(1);if(hero.hp<lastHP){hits++;lastHP=hero.hp}
+  }
+  assert.equal(hits,n===3?3:2,m[0]+' form '+form);
+  setup(n,68);phase=form;attack(foe,m,hero);tap('guard');tick(110);
+  assert(!foe.attack&&foe.dizzy&&hero.hp===hero.max);
+  setup(n,210);phase=form;attack(foe,m,hero);for(let j=0;j<145&&foe.attack;j++)tick(1);
+  assert(!foe.attack&&hero.hp===hero.max)
+ }
+}
+console.log('Two-hit rivals, three-hit boss, misses and parry interruption PASS')
+for(const enemy of [false,true]){
+ setup(0);const f=enemy?foe:hero;
+ for(let i=0;i<4;i++)charge(f,7);assert.equal(f.energy,21);
+ charge(f,120);assert.equal(f.energy,100);assert.equal(f.partialEnergy,0);
+ beginSuper(f);const s=superMove;const t=s.focus;
+ s.plans.set(t,'stay');s.t=castTitle;
+ for(let i=1;i<=36;i++){
+  t.x+=.5;tick(1);assert.equal(s.locked,i===36);
+  assert.equal(s.zone.x,t.x)
+ }
+ const lockedX=s.zone.x;t.x+=30;tick(1);assert.equal(s.zone.x,lockedX);
+ assert(castStart+s.travel<(enemy?1.8:1.5))
+}
+for(const g of playerGear){
+ setup(1,70);weapon=g;tap('kick');tick(1);
+ const a=hero.attack;assert(Math.abs(a.recovery-(g?weaponBasics[g][8]:.28)-.06)<1e-6);
+ while(!a.fired)tick(1);assert.equal(foe.stun,.23)
+}
+setup(1,70);weapon=0;tap('punch');tick(1);while(!hero.attack.fired)tick(1);assert.equal(foe.stun,.18)
+console.log('300 ms lock on both sides, 75% charging, kick recovery and hitstun PASS')

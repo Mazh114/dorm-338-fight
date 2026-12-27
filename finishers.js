@@ -20,7 +20,7 @@ function sweepArc(x,y,r,start,len,color,width){
  ctx.strokeStyle=color;ctx.lineWidth=width;ctx.beginPath();ctx.arc(x,y,r,start,start+len);ctx.stroke()
 }
 function finishArt(s){
- const id=s.gear,a=s.t-1.03,beats=s.beats,c=weapons[id][6],d=s.f.face;
+ const id=s.gear,a=s.t-castStart,beats=s.beats,c=weapons[id][6],d=s.f.face;
  const k=s.count,after=k?a-beats[k-1]:0;
  const t=sat(a/beats[0]),fade=sat((beats[5]+.25-a)/.25);
  const hx=hero.x+36*d,hy=-59-hero.y-hero.floor;
@@ -103,31 +103,12 @@ function telegraph(f,x,y){
  ctx.fillStyle=ink;ctx.beginPath();ctx.arc(cx,cy,15,0,Math.PI*2);ctx.fill();
  sweepArc(cx,cy,13,-Math.PI/2,Math.PI*2*p,p>.72?white:'#ff6746',3.5);
  label('!',cx,cy,18,gold,2);
- ctx.strokeStyle='#ff7348';ctx.lineWidth=2;ctx.beginPath();
- ctx.ellipse(x,-1,63-24*p,9,0,0,Math.PI*2);ctx.stroke()
 }
-
-function drawSuperZone(s){
- const z=s.zone,r=z.radius,c=s.f.id?'#ff614e':'#ffcf55';
- const p=sat((s.t-1.03)/s.travel),hit=s.count>0;
- const wave=hit?sat((s.t-1.03-s.beats[s.count-1])/.15):0;
- ctx.save();ctx.translate(z.x,-z.floor);
- const h=z.height+18;
- ctx.fillStyle=c;ctx.globalAlpha=hit?.17*(1-wave):.08+.09*p;
- ctx.fillRect(-r,-h,r*2,h);
- ctx.globalAlpha=hit?.42:.85;
- ctx.fillRect(-r,-h,3,h);ctx.fillRect(r-3,-h,3,h);ctx.fillRect(-r,-3,2*r,5);
- for(let i=-r;i<r-6;i+=12)ctx.fillRect(i,-h,6,2);
- ctx.fillStyle=white;
- if(!hit){
-  ctx.fillRect(-r,-4,r*p,3);ctx.fillRect(r-r*p,-4,r*p,3);
-  for(const d of [-1,1]){
-   const x=d*(r-9-6*Math.sin(p*12));
-   for(let j=0;j<4;j++)ctx.fillRect(x-d*3*j,-11-j*3,4,4)
-  }
- }else{
-  ctx.globalAlpha=.7*(1-wave);ctx.lineWidth=3;ctx.strokeStyle=c;
-  ctx.beginPath();ctx.ellipse(0,-48,Math.max(1,r*wave),wave*45,0,0,Math.PI*2);ctx.stroke()
- }
+function drawSuperImpact(s){
+ const wave=sat((s.t-castStart-s.beats[s.count-1])/.15);
+ if(wave>=1)return;
+ ctx.save();ctx.globalAlpha=.7*(1-wave);ctx.lineWidth=3;
+ ctx.strokeStyle=s.f.id?'#ff614e':'#ffcf55';
+ ctx.beginPath();ctx.ellipse(s.zone.x,-s.zone.floor-48,Math.max(1,s.zone.radius*wave),wave*45,0,0,Math.PI*2);ctx.stroke();
  ctx.restore()
 }

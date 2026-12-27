@@ -87,7 +87,7 @@ function aiTricks(e,gap){
  return false
 }
 function superArt(s){
- const f=s.f,elapsed=s.t-1.03,p=sat(elapsed/s.travel),after=Math.max(0,elapsed-s.travel);
+ const f=s.f,elapsed=s.t-castStart,p=sat(elapsed/s.travel),after=Math.max(0,elapsed-s.travel);
  const x=s.zone.x,sign=f.face;
 
  ctx.save();
@@ -182,7 +182,7 @@ function rushArt(s,a){
  if(!s.launch)return;
  ctx.translate(f.x,-64);ctx.scale(d,1);
  const fade=1-ease(sat((a-s.beats[5])/.22));
- const speed=sat((a-.48)/.24);
+ const speed=sat((a-.39)/.24);
  ctx.globalAlpha=fade;
  for(let i=0;i<13;i++){
   const k=(a*4+i*.317)%1;
@@ -328,4 +328,29 @@ function advanceBalls(f,a){
  // Stop at first contact instead of waiting for the original target position.
  a.wind=a.t;
  if(a.fx==='twins')a.mark=point.x
+}
+
+// Close-range chains only. Projectiles, counters, hooks and specials end separately.
+const jiaMelee=[['赤星拳',1,9,101,.35,'中',20,'starFist'],['蓝焰踢',2,11,117,.41,'中',24,'starKick']];
+const chainOpeners=new Set(['疾风拳','回旋踢','赤星拳','蓝焰踢','鱼缸撞击','雨靴横扫','琴键突击','踏板踢','鹿角冲拳','破阵扫腿','踏星飞踢']);
+const counterStrings=[
+ null,
+ ['疾风追拳','旋身追踢'],
+ ['赤星追拳','冰轮侧踢'],
+ ['鱼缸顶撞','雨靴蹬击'],
+ ['鹿角追拳','旋身横踢'],
+ ['琴键连奏','琴踏侧踢']
+];
+function linkEnemyStrike(f,a){
+ if(!a.connected||!a.chainStep||a.chainStep>=(f.id===4?3:2))return false;
+ if(!f.hp||f.stun||f.down||hero.down||!hero.hp||hero.safe||hero.evade||shield||Math.abs(altitude(f)-altitude(hero))>55||Math.abs(f.x-hero.x)>133)return false;
+ const third=a.chainStep===2,kick=a.frame!==2,piano=f.id===4&&phase===1;
+ const name=third?(piano?'终止和弦':kick?'踏星终踢':'破阵重拳'):counterStrings[piano?5:f.id][+kick];
+ const fx=piano?'chord':f.id===2?(kick?'starKick':'starFist'):'chain';
+ const damage=round((third?12:5+f.id)*(f.summoned?.75:1));
+ const wind=(third?.31:.225)+(f.summoned?.09:0);
+ attack(f,[name,kick?2:1,damage,137,wind,'中',36,fx,third?.47:.34],hero);
+ f.attack.chainStep=a.chainStep+1;
+ if(phase===3)groupReady=clock+wind+.34;
+ return true
 }

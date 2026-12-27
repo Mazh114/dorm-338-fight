@@ -38,7 +38,7 @@ function drawPurple(a){
  orb(x,y,9*p,'#edcaff',-time*5);ctx.restore()
 }
 function voidProgress(s){
- return ease(sat((s.t-.46)/.75))*(1-ease(sat((s.t-1.03-s.beats[5]-.11)/.7)))
+ return ease(sat((s.t-.25)/.75))*(1-ease(sat((s.t-castStart-s.beats[5]-.11)/.7)))
 }
 // Pixel hand: closed palm, dark sleeve and two separately animated fingers.
 function drawSeal(x,y,k,p){
@@ -62,7 +62,7 @@ function drawSeal(x,y,k,p){
 const voidStars=Array.from({length:155},(_,i)=>[Math.cos(i*2.39996),Math.sin(i*2.39996),i*.75487766%1,1+i%3]);
 function drawCosmos(s){
  const open=voidProgress(s);if(open<=0)return;
- const t=s.t,closing=t>1.03+s.beats[5],cx=W*.5,cy=H*.42;
+ const t=s.t,closing=t>castStart+s.beats[5],cx=W*.5,cy=H*.42;
  const radius=Math.hypot(W,H)*.82*open,reach=Math.hypot(W,H)*.68;
  ctx.save();ctx.translate(cx,cy);
  ctx.beginPath();ctx.arc(0,0,radius,0,6.284);ctx.clip();
@@ -108,7 +108,7 @@ function drawVoidActor(s,f){
  }
  // Preserve the victim's exact in-air position and silhouette through the last beat.
  drawFighter(0,0,x,y,f.face,110);
- const beat=s.t-1.03-s.beats[s.count-1],pulse=1-sat(beat/.2);
+ const beat=s.t-castStart-s.beats[s.count-1],pulse=1-sat(beat/.2);
  ctx.save();ctx.translate(x,y-86);ctx.globalAlpha=p;
  for(let i=0;i<3;i++)sweepArc(0,0,21+i*3+8*pulse,s.t*5+i*2.1,1.52,i===1?'#ff87d7':aqua,2);
  for(let i=0;i<9;i++){
