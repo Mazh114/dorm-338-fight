@@ -344,6 +344,10 @@ for(const n of [0,1,2,3,4]){
   else press(502,exit);
   while(!superMove.count)tick(1);
   assert.equal(superMove.zone.x,center);
+  if(n===2&&(exit==='drop'||exit==='double')){
+   assert(superMove.caught.has(hero));while(superMove)tick(1);
+   assert(hero.hp<hero.max);continue
+  }
   assert(!superMove.caught.has(hero),n+' '+exit);
   const escapedAt=hero.x;release(502);
   while(superMove)tick(1);
@@ -513,3 +517,31 @@ for(const form of [1,2,3]){
  hero.x=s.zone.x+161;assert(!insideSuperZone(s,hero))
 }
 console.log('V8.5: quick triple kicks, drop on miss or stun, 868 / 434 / 217 / 434, piano range, Digit and Numpad PASS')
+for(const summoned of [false,true])for(const side of [-1,1]){
+ setup(2);hero.x=span*.46;foe.x=hero.x+side*173;foe.summoned=summoned;
+ items=[true,true,true];attack(foe,enemies[2][3][3],hero);
+ const a=foe.attack;tick(108);assert(isHooked()&&a.follow===0);
+ press(91,'guard');press(92,'left');tap('dash');tap('jump');tap('punch');useItem(0);useItem(2);
+ assert(!shield&&items[0]&&items[2]&&!hero.guard&&!hero.evade&&!hero.attack&&!queue);
+ tick(36);assert(a.follow===1&&isHooked()&&!hero.guard);assert(Math.abs(foe.x-hero.x)<61);
+ tick(43);assert(a.follow===2&&!isHooked());assert.equal(hero.hp,105-7-(summoned?14:18));
+ release(91);release(92);tick(24);assert(!hero.stun)
+}
+for(const defense of ['parry','guard','out']){
+ setup(2,158);
+ if(defense==='guard')press(81,'guard');
+ attack(foe,enemies[2][3][3],hero);
+ if(defense==='parry')tap('guard');
+ if(defense==='out')hero.x=span*.2,foe.x=span*.72;
+ tick(170);assert(!isHooked()&&hero.hp===(defense==='guard'?104:105));
+ if(defense==='parry')assert(foe.dizzy)
+}
+setup(2);beginSuper(foe);
+for(const h of [-119,0,78,119,195,10000]){
+ superMove.zone.floor=h<0?119:0;hero.y=Math.max(0,h);
+ for(const side of [-1,1]){
+  hero.x=superMove.zone.x+side*108;assert(insideSuperZone(superMove,hero));
+  hero.x=superMove.zone.x+side*109;assert(!insideSuperZone(superMove,hero))
+ }
+}
+console.log('V8.6: Ma hook, two forced hits, pre-contact defenses and full-height X limits PASS')

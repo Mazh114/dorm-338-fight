@@ -43,12 +43,7 @@ function rivalWeapon(f,x,y){
    ctx.globalAlpha=fade;orb(bx,by,active?14:10,j?coral:aqua,time*4+j);ctx.restore()
   }
  }else if(f.id===3){
-  const cast=a?.fx==='hook';
-  ctx.save();ctx.translate(cast?-23:27,cast?-44:-46);if(a&&!cast)ctx.translate(30*u,-14*u);
-  ctx.fillStyle='#151536';ctx.fillRect(-23,-19,46,37);ctx.fillStyle='#9ce9ffd9';ctx.fillRect(-20,-16,40,31);
-  ctx.fillStyle='#278bda';ctx.fillRect(-19,-8,38,22);ctx.fillStyle=white;ctx.fillRect(-19,-10,38,2);ctx.fillRect(11,-6,3,3);
-  ctx.fillStyle='#ff9c35';ctx.fillRect(-8,0,17,8);ctx.fillRect(-13,-2,5,12);ctx.fillStyle=ink;ctx.fillRect(4,1,3,3);ctx.restore();
-  if(cast){
+  if(a?.fx==='hook'&&(!a.caught||a.t-a.wind<.245)){
    ctx.strokeStyle='#ffcc74';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(17,-48);ctx.lineTo(63,-126);ctx.stroke();
    const end=a.fired?dx:45+(Math.min(dx,a.reach)-45)*u;
    ctx.lineWidth=1.6;ctx.strokeStyle=white;ctx.beginPath();ctx.moveTo(63,-126);ctx.quadraticCurveTo(end,-111,end,-53);ctx.arc(end-6,-53,6,0,Math.PI);ctx.stroke();
@@ -102,6 +97,15 @@ function superArt(s){
    shadow(px,0,48+grow*44);
    drawFighter(3,s.count&&u<.69?1:0,px+sign*9*swipe,-13*Math.sin(Math.PI*p),sign,height,.07*swipe-.05*Math.sin(p*Math.PI));
    if(s.count){
+    ctx.save();ctx.globalAlpha=1-u;
+    for(let i=-1;i<=1;i++){
+     const trail=x+i*36;
+     ctx.beginPath();ctx.moveTo(trail-sign*34,-ground/unit+s.zone.floor);
+     ctx.quadraticCurveTo(trail,-90,trail+sign*31,s.zone.floor+8);
+     ctx.strokeStyle='#ff9b47';ctx.lineWidth=7;ctx.stroke();
+     ctx.strokeStyle=white;ctx.lineWidth=2;ctx.stroke()
+    }
+    ctx.restore();
     ctx.translate(x,-56);ctx.scale(sign,s.count%2?1:-1);
     for(let i=-1;i<=1;i++){
      ctx.beginPath();ctx.moveTo(-40+i*13,-45);ctx.quadraticCurveTo(11+i*13,-33,30+i*13,43);
@@ -332,12 +336,12 @@ function advanceBalls(f,a){
 
 // Close-range chains only. Projectiles, counters, hooks and specials end separately.
 const jiaMelee=[['赤星拳',1,9,101,.35,'中',20,'starFist'],['蓝焰踢',2,11,117,.41,'中',24,'starKick']];
-const chainOpeners=new Set(['疾风拳','回旋踢','赤星拳','蓝焰踢','鱼缸撞击','雨靴横扫','琴键突击','踏板踢','鹿角冲拳','破阵扫腿','踏星飞踢']);
+const chainOpeners=new Set(['疾风拳','回旋踢','赤星拳','蓝焰踢','猫爪直拳','雨靴横扫','琴键突击','踏板踢','鹿角冲拳','破阵扫腿','踏星飞踢']);
 const counterStrings=[
  null,
  ['疾风追拳','旋身追踢'],
  ['赤星追拳','冰轮侧踢'],
- ['鱼缸顶撞','雨靴蹬击'],
+ ['猫爪追拳','雨靴蹬击'],
  ['鹿角追拳','旋身横踢'],
  ['琴键连奏','琴踏侧踢']
 ];

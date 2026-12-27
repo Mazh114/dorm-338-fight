@@ -80,7 +80,7 @@ function selectWeapon(){
 $('#selectGear').onclick=selectWeapon;
 $('#confirm').onclick=()=>{weapon=selection;equipUI();$('#arsenal').close()};
 function useItem(i){
- if(mode!=='play'||intro>0||!items[i]||!hero.hp||superMove)return;
+ if(mode!=='play'||intro>0||isHooked()||!items[i]||!hero.hp||superMove)return;
  if(i===2&&hero.hp===hero.max){pop(hero.x,136,'体力已满',gold);return}
  items[i]=false;
  if(i===0)shield=5;
