@@ -57,7 +57,7 @@ function rivalWeapon(f,x,y){
  ctx.restore()
 }
 const dodgeChance=[0,.16,.24,.32,.40];
-const counterChance=[0,.05,.07,.09,.11];
+const counterChance=[0,.03,.04,.05,.06];
 function canRiposte(e,a){
  // One roll per incoming strike, after a recent clean hit. No escape from ice, a fall or an ultimate.
  if(!e.id||!e.pressure||e.counterCD||e.cool||e.parry||e.guard||e.ice||e.frozen||e.dizzy||e.y||e.attack&&!e.attack.chainStep||e.prep||armoredCast(e)||!facing(e,hero))return false;

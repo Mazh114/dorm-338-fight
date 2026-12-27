@@ -121,6 +121,12 @@ function drawVoidActor(s,f){
   drawSeal(32,-63,1.02,ease(sat(s.t/.65)));ctx.restore();return
  }
  // Preserve the victim's exact in-air position and silhouette through the last beat.
+ if(s.blocked.has(f)){
+  drawFighter(0,3,x,y,f.face,110);
+  ctx.save();ctx.translate(x,y-52);ctx.scale(f.face,1);
+  sweepArc(0,0,50,-1.15,2.3,aqua,4);sweepArc(0,0,54,-1,2,white,1.5);
+  ctx.restore();return
+ }
  drawFighter(0,0,x,y,f.face,110);
  const beat=s.t-castStart-s.beats[Math.max(0,s.count-1)],pulse=1-sat(beat/.2);
  ctx.save();ctx.translate(x,y-86);ctx.globalAlpha=p;
