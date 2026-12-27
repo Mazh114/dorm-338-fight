@@ -101,3 +101,85 @@ function itemUI(){
   b.disabled=!!active;b.dataset.index=i;b.onclick=()=>useItem(i);bar.append(b)
  })
 }
+
+// Each pair shares the three-hit counter, but uses its own tempo and reach.
+const weaponBasics={
+ 1:[['扫帚横抡','反手扫','大回旋'],['扫帚绊脚','低身回扫','卷尘踢'],10,144,.16,'低',27,'brushKick',.28],
+ 3:[['冰瓶投掷','寒流投掷','碎冰爆投'],['汽水弹踢','瓶盖连射','高压爆踢'],9,162,.13,'中',24,'fizzKick',.23],
+ 4:[['咸鱼拍击','反手鱼拍','巨浪重拍'],['鱼尾踢','浪花踢','浪涌翻踢'],11,128,.17,'中',26,'tailKick',.28],
+ 5:[['直刺','回马枪','贯星刺'],['枪托横踢','旋杆踢','破阵飞踢'],12,166,.18,'中',42,'poleKick',.3],
+ 6:[['镜闪','折光斩','残镜斩'],['镜影踢','折返踢','碎镜连踢'],10,149,.12,'中',46,'mirrorKick',.24],
+ 7:[['紫电斩','回身劈','落雷斩'],['震雷踏','电弧踢','裂地重踏'],14,143,.205,'低',26,'stormKick',.34]
+};
+function armedBasic(id,kick,step,base){
+ const [punches,kicks,...params]=weaponBasics[id];
+ const m=kick?['',2,...params]:base.slice();
+ m[0]=(kick?kicks:punches)[step-1];
+ return m
+}
+function weaponImpact(a,x,y,dir,color){
+ const id=a.gear,heavy=a.step===3,kick=a.frame===2;
+ const pitch=[0,360,260,1080,205,785,1260,475][id]*(kick?.79:1)*(heavy?.73:1);
+ tone(pitch,pitch*.29,.106,id===4?'sine':'triangle',.077);
+ tone(pitch*1.56,75,heavy?.19:.112,id===3||id===6?'sine':'square',.028,.024);
+ stop=Math.max(stop,heavy?.084:kick?.058:.048);
+ shake=Math.max(shake,heavy?5.7:3.4);
+ for(let i=0;i<(heavy?10:6);i++){
+  const life=.12+.03*(i%4),speed=96+25*i;
+  effects.push({x,y,dx:dir*speed*(.5+.4*Math.cos(i)),dy:speed*Math.sin(i*2.4),size:i%3+2,color:i%2?color:white,life,max:life})
+ }
+}
+// Sample the same handle motion for the active weapon and its fading trail.
+function drawBasicGear(f,a,x,y){
+ const id=a.gear,kick=a.frame===2,back=a.step===2,heavy=a.step===3;
+ const u=sat(a.t/a.wind),p=sat((a.t-a.wind)/a.recovery),c=weapons[id][6];
+ const recover=1-ease(sat((p-.13)/.87)),low=a.type==='低',reach=a.reach-a.dash;
+ const thrust=id===5&&!kick,flat=id===1||id===4;
+ ctx.save();ctx.translate(x,-y);ctx.scale(f.face,1);
+ const pose=v=>{
+  const launch=ease(sat((v-.28)/.72))*recover,coil=Math.sin(Math.PI*sat(v/.8))*recover;
+  const lift=back?1:-1;
+  const start=-.53+lift*coil*(flat?.86:1.04);
+  let angle=start*(1-launch)+launch*(low?.32:thrust?0:back?-.3:.2);
+  const grip=29-10*coil+launch*(thrust?20:kick?5:13);
+  const h=-44+lift*coil*11+launch*(low?15:kick?1:-12);
+  const size=.72+launch*(heavy?.44:.31);
+  if(kick&&id===3)angle-=launch*2.45;
+  if(kick&&id===5)angle+=Math.PI*launch;
+  return [grip,h,angle,size]
+ };
+ const strength=ease(sat((u-.32)/.68))*(1-ease(sat(p/.68)));
+ if(strength>0){
+  for(let i=3;i>=1;i--){
+   const [gx,gy,angle,k]=pose(sat(u-i*.095));
+   ctx.globalAlpha=(4-i)*.083*strength;poseGear(id,gx,gy,angle,k)
+  }
+  const r=reach-9,cy=low?-23:kick?-46:-56;
+  ctx.globalAlpha=strength;
+  if(kick&&id===3){
+   for(let i=0;i<10;i++){
+    const q=(i/10+a.t*3)%1;ctx.fillStyle=i%2?c:white;
+    ctx.fillRect(36+(r-30)*q,cy+Math.sin(i*21)*q*19,5+i%4,3)
+   }
+  }else if(thrust){
+   for(let i=-1;i<=1;i++)ray(26,cy+i*6,26+(r-26)*u,i===0?5:2,i?c:white)
+  }else{
+   ctx.save();ctx.translate(0,cy);ctx.scale(1,low?.26:flat?.4:.58);
+   const start=back?-.24:-1.26;
+   for(let i=0;i<3;i++)sweepArc(0,0,r-i*5,start+i*.08,1.52*u,i===1?white:c,5-i);
+   ctx.restore()
+  }
+  if(id===7){
+   ctx.strokeStyle='#f6ecff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(25,cy);
+   for(let i=1;i<=8;i++)ctx.lineTo(25+(r-25)*i/8,cy+Math.sin(i*15+time*45)*12);
+   ctx.stroke()
+  }
+  if(id===6){ctx.globalAlpha=strength*.32;drawFighter(6,kick?4:1,23,-3,1,108)}
+  if(id===4||id===1)for(let i=0;i<7;i++){
+   ctx.fillStyle=i%2?c:white;ctx.fillRect(44+i*10,cy+Math.sin(i+u*5)*14,3,3)
+  }
+ }
+ ctx.globalAlpha=1;
+ const [gx,gy,angle,k]=pose(u);poseGear(id,gx,gy,angle,k);
+ ctx.restore()
+}

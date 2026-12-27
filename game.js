@@ -41,7 +41,7 @@ function goHome(){contact=null;root.classList.remove('entering');level=0;invento
 $('#homeBtn').onclick=goHome;
 function help(){
  let paused=mode==='pause';setMode('help');
- panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 沿移动方向闪避，静止时后撤，冷却 1.5 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。S 下蹲。二段跳登上床铺或云台。下推摇杆再点起跳，或按下蹲＋起跳，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　普通拳脚可混接三段，连续命中同一目标，第三击使其倒地。<br><b>下推或蹲＋踢</b> 扫堂腿　<b>下推或蹲＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。大招会追踪，移动能避开部分伤害。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，在攻击将要命中时点按格挡。近战震晕 1.5 秒，飞行物半伤反弹。提前按住仅减伤，大招不可招架。「无量空处」和「冰冰冰」无法格挡，首击前离开红区。雪花命中会冻结 5 秒。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。金色区域攻击最近对手及周围敌人，红色区域是敌方大招。首击前移出范围即可避开。倒地后起身短暂无敌。<br><b>武器</b>　战前选择，开战后锁定。数字 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。左右移动＋拳脚仍为普通攻击。</div>'+moveList()+'<div class="roster"></div>',paused?'返回暂停':'知道了',paused?pause:goHome);
+ panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 沿移动方向闪避，静止时后撤，冷却 1.5 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。S 下蹲。二段跳登上床铺或云台。下推摇杆再点起跳，或按下蹲＋起跳，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　装备不同武器会改变普通拳脚。拳脚可混接三段，连续命中同一目标，第三击使其倒地。<br><b>下推或蹲＋踢</b> 扫堂腿　<b>下推或蹲＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。大招会追踪，移动能避开部分伤害。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，在攻击将要命中时点按格挡。近战震晕 1.5 秒，飞行物半伤反弹。提前按住仅减伤，大招不可招架。「无量空处」和「冰冰冰」无法格挡，首击前离开红区。雪花命中会冻结 5 秒。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。金色区域攻击最近对手及周围敌人，红色区域是敌方大招。首击前移出范围即可避开。倒地后起身短暂无敌。<br><b>武器</b>　战前选择，开战后锁定。数字 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。左右移动＋拳脚仍为普通攻击。</div>'+moveList()+'<div class="roster"></div>',paused?'返回暂停':'知道了',paused?pause:goHome);
  if(ready)enemies.forEach(([name],i)=>{let b=document.createElement('span'),c=surface(64,64);portrait(c,i+1,true);b.append(c,name);$('.roster').append(b)})
 }
 $('#how').onclick=help;
@@ -528,9 +528,10 @@ function playerAttack(kick,t){
  }
  const basic=!h.y&&!h.crouch;
  const step=basic&&h.chainTarget===t&&h.link?h.seq+1:1;
+ if(basic&&weapon)m=armedBasic(weapon,kick,step,m);
  if(basic&&step>1){
    m=m.slice();
-   m[0]=kick?(step===2?'侧踢':'破风踢'):(step===2?'追击':'破阵拳');
+   if(!weapon)m[0]=kick?(step===2?'侧踢':'破风踢'):(step===2?'追击':'破阵拳');
    m[2]+=step===2?2:6;m[3]+=step===2?6:16;
    m[4]*=step===2?.82:1.08;m[8]=step===2?m[8]*.78:m[8]+.07;
    if(!throwsAtMark.has(m[7]))m[6]+=step===2?6:16
@@ -544,9 +545,12 @@ function playerAttack(kick,t){
 }
 function facing(t,f){return (f.x-t.x)*t.face>0}
 function strike(f,t,a,allowGrace=false){
- if(!t.hp||t.down||t.safe||t.evade||t===hero&&shield>0)return;
+ if(!t.hp||t.down||t.safe||t.evade||t===hero&&shield>0||a.hitTargets?.has(t))return;
  const d=(t.x-f.x)*f.face;
- if(a.antiAir){
+ if(a.ball){
+   if(!ballOverlaps(f,a,t,a.ball))return
+ }
+ else if(a.antiAir){
    if(Math.abs(t.x-a.mark)>36||Math.abs(altitude(t)-f.floor-a.aimHeight)>38)return
  }
  else if(a.fixed){
@@ -561,13 +565,14 @@ function strike(f,t,a,allowGrace=false){
  else if(a.antiAir){if(dy<=0)return}
  else if(a.up){if(dy< -18||dy>166)return}
  else if(a.air){if(dy>43||dy< -205)return}
- else if(dy< -54||dy>(a.type==='低'?16:a.type==='高'?84:65)||a.type==='高'&&t.crouch){
+ else if(!a.ball&&(dy< -54||dy>(a.type==='低'?16:a.type==='高'?84:65)||a.type==='高'&&t.crouch)){
    if(t===hero)pop(t.x,100+altitude(t),'闪避',blue);return
  }
  if(allowGrace&&t===hero&&canDefend()&&facing(t,f)&&!armedAgainst(a)&&!has('guard')){
    contact={f,attack:a,left:contactGrace};return
  }
- const direction=t.x>f.x?1:-1,x=t.x-direction*22,y=altitude(t)+(a.type==='低'?22:a.type==='高'?83:60);
+ if(a.step)(a.hitTargets??=new Set()).add(t);
+ const direction=t.x>f.x?1:-1,x=t.x-direction*22,y=a.ball?f.floor+a.ball.h:altitude(t)+(a.type==='低'?22:a.type==='高'?83:60);
  if(t.parry>0&&facing(t,f)&&(t!==hero||armedAgainst(a))){
    burstFX(x,y,blue,direction,1.3,'guard');t.parry=0;if(t===hero)clearCounter();t.cool=t===hero?.13:3.6;
    if(a.antiAir||a.fx==='purple'||isNote(a.fx)||['ice','burstIce','returnFish','redOrb','blueOrb','twins'].includes(a.fx)){
@@ -589,7 +594,7 @@ function strike(f,t,a,allowGrace=false){
    burstFX(x,y,color,direction,weight);sparks(x,y,color,round(weight*10));
    stop=Math.max(stop,.042*weight);shake=Math.max(shake,3.1*weight);
    tone(162/weight,36,.12,'triangle',.116);
-   if(a.gear)tone([0,410,260,1120,234,810,1260,590][a.gear],98,.105,a.gear===4?'sine':'square',.033);
+   if(a.gear)weaponImpact(a,x,y,direction,color);
    t.stagger+=['slam','grand','quake'].includes(a.fx)?6:['low','fish','fire','thunder','slide','tide','bolt'].includes(a.fx)?3:a.frame===1?1:2;t.rest=2.1;
    if(a.fx==='twins'){a.spinHits=0;t.stun=.42}
    if(a.fx==='hook'){a.caught=true;t.stun=.8;t.v=0;t.stagger=0;t.attack=null}
@@ -597,11 +602,11 @@ function strike(f,t,a,allowGrace=false){
      countHit();hLink(a,t);charge(f,7);charge(t,6);
      if(a.fx==='thunder'&&!a.paid){a.paid=true;loseHP(f,2,1)}
    }else{chain=combo=t.seq=0;queue=null;charge(t,12);charge(f,10)}
-   t.v=direction*(['sweep','whirl','rush','tide','jet'].includes(a.fx)?305:a.fx==='pinwheel'?-150:a.frame===1?74:126);
+   t.v=a.fx==='twins'?0:direction*(['sweep','whirl','rush','tide','jet'].includes(a.fx)?305:a.fx==='pinwheel'?-150:a.frame===1?74:126);
    if(a.aim>0&&t.y)t.vy=-340;
    if(a.up||a.aim<0){t.vy=(a.frame===2?305:259);t.y=Math.max(1,t.y);t.stun=.38}
    if(a.step===3&&a.target===t){
-    knock(t,direction);t.fall.distance=45;shake=5;stop=.068;
+    knock(t,direction);t.fall.distance=a.gear?51:45;shake=Math.max(shake,5);stop=Math.max(stop,.068);
     burstFX(x,y,gold,direction,1.5);tone(152,28,.18,'triangle',.17)
    }
    if(a.fx==='heavyPunch'){
@@ -637,6 +642,7 @@ function advance(f,dt){
  const a=f.attack;if(!a||!f.hp)return;
  a.t+=dt;if(!a.fired)lunge(f,a);
  if(a.fx==='purple'&&!a.fired)advancePurple(f,a);
+ if(f.id===2&&!a.fired&&(a.fx==='twins'||a.fx==='redOrb'||a.fx==='blueOrb'))advanceBalls(f,a);
  if(a.air&&a.frame===2&&!a.fired){
   const p=sat(a.t/a.wind);f.x=a.source+f.face*a.dropX*ease(p);
   f.y=(a.startY+9*p)*(1-p*p);f.vy=0
@@ -663,6 +669,13 @@ function advance(f,dt){
   }else strike(f,t,a,true);
   hud();resolve();if(mode!=='play'||intro||contact||f.attack!==a)return
  }
+ if(f===hero&&a.step&&a.fired&&!a.fixed&&a.t-a.wind<=.075){
+  for(const target of squad){
+   if(a.hitTargets?.has(target)||target.evade||target.safe)continue;
+   strike(f,target,a);
+   if(a.hitTargets?.has(target)){resolve();if(mode!=='play'||intro||!f.attack)return}
+  }
+ }
  if(a.followUps&&a.t>=a.wind+.19){
    const targets=a.followUps;a.followUps=null;
    for(const t of targets){
@@ -675,7 +688,7 @@ function advance(f,dt){
  }
  if(a.spinHits!=null&&a.spinHits<3&&a.t>=a.wind+.12*(a.spinHits+1)){
   a.spinHits++;
-  if(hero.hp&&!hero.down&&!hero.safe&&!hero.evade&&!shield&&Math.abs(hero.x-a.mark)<=48&&Math.abs(altitude(hero)-f.floor)<=65){
+  if(hero.hp&&!hero.down&&!hero.safe&&!hero.evade&&!shield&&ballOverlaps(f,a,hero,a.ball)){
    const blocked=hero.guard&&facing(hero,f);
    if(!blocked)interruptHit(hero,f.face,.17);
    loseHP(hero,blocked?1:f.summoned?2:3);hero.flash=.052;
@@ -959,7 +972,7 @@ function drawActor(f){
    x+=f.face*(6+4*Math.sin(progress*Math.PI))*(1-recover);angle=.07*(1-recover);
    if(a.type==='低'&&f.id){angle=.1*(1-recover)}
    if(a.frame===4&&!f.y)y+=Math.sin(Math.PI*sat((a.t-a.wind)/a.recovery))*23;
-   if(a.fx!=='purple'&&!a.antiAir&&!a.up&&!a.special&&!a.air&&!noGenericEffect.has(a.fx))accent(f,a)
+   if(!(a.gear&&a.step)&&a.fx!=='purple'&&!a.antiAir&&!a.up&&!a.special&&!a.air&&!noGenericEffect.has(a.fx))accent(f,a)
  }else if(f.ice){frame=0;angle=-.045}
  else if(hit&&!f.guard){
    const recoil=sat(f.flash/.08);
@@ -967,7 +980,7 @@ function drawActor(f){
  }
  else if(f.walk&&!y){y+=Math.abs(Math.sin(clock*15))*5;angle=f.walk*f.face*.075}
  else if(!y)y+=Math.sin(time*4+f.id)*1.2;
- if(f===hero&&a&&!superMove)bladeTrail(f,a);
+ if(f===hero&&a&&!a.step&&!superMove)bladeTrail(f,a);
  if(f.guard||f.parry||f.safe||f===hero&&shield){
    ctx.strokeStyle=f.parry?white:blue;ctx.lineWidth=f.parry?5:2;
    ctx.beginPath();const bubble=f.safe||f===hero&&shield;ctx.ellipse(x+(bubble?0:f.face*31),-50-y,bubble?55:17,bubble?63:42,0,0,Math.PI*2);ctx.stroke()
@@ -975,6 +988,14 @@ function drawActor(f){
  if(a?.special){
   const pose=specialMotion(a);x=f.x+pose.x*f.face;y=f.y+pose.y;angle=pose.angle;
   if(a.fx==='mirror'&&wind&&a.t/a.wind>.6)ctx.globalAlpha=1-.76*ease(sat((a.t/a.wind-.6)/.4))
+ }
+ if(a?.gear&&a.step){
+  const u=sat(a.t/a.wind),p=sat((a.t-a.wind)/a.recovery),load=Math.sin(Math.PI*sat(u/.83));
+  const drive=ease(sat((u-.38)/.62))*(1-ease(sat((p-.12)/.88)));
+  const weight=a.gear===7?1.3:a.gear===6?.78:1;
+  x=f.x+f.face*(drive*(a.step===3?13:8)-load*7)*weight;
+  angle=(-load*.13+drive*(a.type==='低'?.16:.075))*weight;
+  y=f.y-load*4+(a.frame===2&&a.type!=='低'?drive*5:0)
  }
  if(a?.antiAir){
   const lift=ease(sat(a.t/a.wind))*(1-ease(sat((a.t-a.wind)/a.recovery)));
@@ -1005,7 +1026,8 @@ function drawActor(f){
  if(f.id&&!superMove&&!f.stun&&!f.evade)rivalWeapon(f,x,y);
  if(a?.fx==='purple'&&!a.reflected&&!superMove)drawPurple(a);
  if(f===hero&&!f.stun&&!superMove&&!f.evade){
-  if(a?.up)upperArt(f,a,x,y);
+  if(a?.gear&&a.step&&!a.fixed)drawBasicGear(f,a,x,y);
+  else if(a?.up)upperArt(f,a,x,y);
   else if(a?.air)airAttack(f,a,x,y);
   else if(a?.special&&a.aim)directionalArt(f,a,x,y);
   else if(a?.special){
@@ -1115,7 +1137,7 @@ orientationQuery?.addEventListener?.('change',()=>{clearControls();if(mode==='pl
 window.addEventListener('resize',()=>{
  if(!hero)return;
  let old=span;geometry();for(let f of [hero,...squad]){f.x*=span/old;if(f.fall)f.fall.x*=span/old}
- for(const f of [hero,...squad])if(f.attack){f.attack.mark*=span/old;f.attack.source*=span/old;if(f.attack.origin!=null)f.attack.origin*=span/old}
+ for(const f of [hero,...squad])if(f.attack){f.attack.mark*=span/old;f.attack.source*=span/old;if(f.attack.origin!=null)f.attack.origin*=span/old;if(f.attack.ball)f.attack.ball.x*=span/old}
  for(const r of returns){r.x*=span/old;r.to*=span/old}
  if(castFrom&&intro&&phase>1){castFrom.x*=span/old;castFrom.h*=span/old}
  if(superMove){

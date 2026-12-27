@@ -29,17 +29,16 @@ function rivalWeapon(f,x,y){
  if(f.id===2){
   for(let j=0;j<2;j++){
    const active=a&&a.fx===(j?'redOrb':'blueOrb');
-   const q=active?flightCurve(sat((u-.27)/.73)):0;
+   const q=active?a.progress||0:0;
    const start=j?47:-23,sy=(j?-65:-58)+Math.sin(time*5+j*3)*4;
    if(active&&a.reflected)continue;
-   const tx=active?(a.mark-x)*f.face:0,ty=a?.type==='低'?-19:a?.type==='高'?-82:-54;
-   const bx=start+(tx-start)*q,by=sy+(ty-sy)*q-Math.sin(q*Math.PI)*(j?25:-15);
+   const bx=active&&a.ball?(a.ball.x-x)*f.face:start,by=active&&a.ball?-a.ball.h:sy;
    ctx.save();
    const fade=active&&a.fired?1-ease(sat((a.t-a.wind)/.24)):1;
    for(let k=5;k&&active;k--){
     const v=Math.max(0,q-k*.032);ctx.globalAlpha=(6-k)*.088*fade;
     ctx.fillStyle=j?coral:aqua;ctx.beginPath();
-    ctx.arc(start+(tx-start)*v,sy+(ty-sy)*v-Math.sin(v*Math.PI)*(j?25:-15),10-k,0,6.283);ctx.fill()
+    const tail=ballPosition(a,v);ctx.arc((tail.x-x)*f.face,-tail.h,10-k,0,6.283);ctx.fill()
    }
    ctx.globalAlpha=fade;orb(bx,by,active?14:10,j?coral:aqua,time*4+j);ctx.restore()
   }
@@ -241,11 +240,11 @@ function drawAntiAir(e){
 
 function drawTwins(a){
  if(a.reflected)return;
- const sign=a.dir,p=flightCurve(sat((a.t/a.wind-.16)/.84)),after=Math.max(0,a.t-a.wind);
- const source=a.source+sign*18,shot=source+(a.mark-source)*p,y=-56;
+ const sign=a.dir,p=a.progress||0,after=Math.max(0,a.t-a.wind);
+ const point=a.ball||ballPosition(a,0);
  ctx.save();
    const angle=p*Math.PI*2+after*28,radius=17+9*p;
-   ctx.translate(shot,y-13*Math.sin(p*Math.PI));ctx.rotate(angle*sign);
+   ctx.translate(point.x,-point.h);ctx.rotate(angle*sign);
    for(let j=0;j<2;j++){
     ctx.rotate(Math.PI);
     const color=j?coral:aqua;
@@ -305,4 +304,28 @@ function drawSnow(s,elapsed,p,after){
   ctx.fillStyle=white;ctx.fillRect(-3,-57,6,6);ctx.restore()
  }
  ctx.restore()
+}
+
+// Drawing and collision sample the same path in arena coordinates.
+function ballPosition(a,p){
+ const twin=a.fx==='twins',redBall=a.fx==='redOrb';
+ const start=a.source+a.dir*(twin?18:redBall?47:-23);
+ const sy=twin?56:redBall?65:58,ey=twin?56:redBall?82:19;
+ return {x:start+(a.mark-start)*p,h:sy+(ey-sy)*p+Math.sin(p*Math.PI)*(twin?13:redBall?25:-15)}
+}
+function ballOverlaps(f,a,t,point){
+ const twin=a.fx==='twins',half=twin?50:34,edge=twin?32:13;
+ const dy=point.h+f.floor-altitude(t);
+ if(t.crouch&&a.fx==='redOrb')return false;
+ return Math.abs(point.x-t.x)<=half&&dy>=3-edge&&dy<=(t.crouch?58:103)+edge
+}
+function advanceBalls(f,a){
+ const start=a.fx==='twins'?.16:.27;
+ const u=sat((a.t/a.wind-start)/(1-start));
+ const p=flightCurve(u),point=ballPosition(a,p);
+ a.ball=point;a.progress=p;
+ if(u<.15||hero.evade||hero.safe||hero.down||shield||!ballOverlaps(f,a,hero,point))return;
+ // Stop at first contact instead of waiting for the original target position.
+ a.wind=a.t;
+ if(a.fx==='twins')a.mark=point.x
 }

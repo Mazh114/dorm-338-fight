@@ -423,3 +423,31 @@ for(const g of playerGear)for(const dirY of [-1,0,1]){
  tick(100);assert(!hero.skillCD);tap('skill');tick(1);assert(hero.attack?.special,JSON.stringify([g,dirY,hero.energy,hero.stun,hero.down,hero.frozen,hero.parry,mode,queue,hero.guard,hero.skillCD]))
 }
 console.log('Stick combinations, all 21 skill variants, platform reach, cost and cooldown PASS')
+for(const side of [-1,1])for(const i of [0,1,2]){
+ setup(1,side*145);hero.x=span*.43;foe.x=hero.x+side*145;
+ attack(foe,enemies[1][3][i],hero);
+ press(47,side>0?'right':'left');tick(38);release(47);tick(95);
+ assert(hero.hp<hero.max,'orb lost crossing '+i+' '+side);
+ setup(1,side*130);hero.x=span*.43;foe.x=hero.x+side*130;
+ attack(foe,enemies[1][3][i],hero);hero.floor=deckHeight;tick(130);
+ assert.equal(hero.hp,hero.max);
+ setup(1,side*126);hero.x=span*.44;foe.x=hero.x+side*126;
+ attack(foe,enemies[1][3][i],hero);press(48,side>0?'left':'right');tick(103);
+ assert.equal(hero.hp,hero.max)
+}
+setup(1,120);attack(foe,enemies[1][3][0],hero);press(74,'duck');tick(90);assert.equal(hero.hp,105);
+setup(1,120);attack(foe,enemies[1][3][1],hero);tap('jump');tick(72);assert.equal(hero.hp,105);
+setup(1,140);weapon=0;tap('punch');tick(11);assert(hero.attack.fired&&foe.hp===foe.max);
+foe.x=hero.x+67;tick(20);assert.equal(foe.hp,foe.max-6);
+console.log('Jia: moving targets, both facings, deck, crouch, jump and single-contact melee PASS')
+for(const g of playerGear.filter(Boolean))for(const action of ['punch','kick'])for(const side of [-1,1]){
+ setup(1);weapon=g;hero.x=.442*span;foe.x=hero.x+side*70;
+ for(let i=1;i<=3;i++){
+  tap(action);tick(1);const a=hero.attack;
+  assert(a&&a.step===i&&a.gear===g&&!a.special);
+  assert.equal(a.name,weaponBasics[g][Number(action==='kick')][i-1]);
+  const health=foe.hp;while(hero.attack)tick(1);
+  assert.equal(health-foe.hp,a.dmg,[g,action,side,i]);assert.equal(!!foe.down,i===3)
+ }
+}
+console.log('All six weapons: 36 distinct basic attacks in both directions PASS')
