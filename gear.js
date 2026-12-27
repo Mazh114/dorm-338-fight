@@ -1,7 +1,7 @@
 'use strict';
 // Name, effect, damage, reach, windup, recovery, color and move type.
 const weapons=[
- ['徒手','移动重拳命中直接击倒',6,95,.075,.175,'#ffe18f','jab'],
+ ['徒手','移动重拳击退近敌',6,95,.075,.175,'#ffe18f','jab'],
  ['扫把','横扫两侧，击退近敌',9,142,.14,.26,'#ffb544','sweep'],
  ['钢琴','从上方砸落，直接击倒',16,215,.42,.52,'#ffd269','slam'],
  ['塑料饮料瓶','投出冰瓶，冻住目标',7,256,.16,.34,'#69dcff','ice'],
@@ -68,7 +68,7 @@ function selectWeapon(){
   selection=id;
   all('#catalog button').forEach((b,i)=>b.setAttribute('aria-pressed',playerGear[i]===id?'true':'false'));
   const [a,b]=moveset[id];
-  $('#preview').innerHTML='<strong>'+weapons[id][0]+'</strong> · '+weapons[id][1]+'<br>'+(id?'右':'移动')+'＋拳　'+a[0]+'　 右＋踢　'+b[0]+'<br>必杀技　'+arts[id][0]
+  $('#preview').innerHTML='<strong>'+weapons[id][0]+'</strong> · '+weapons[id][1]+'<br>'+(id?'右':'移动')+'＋拳　'+a[0]+'　 右＋踢　'+b[0]+'<br>特殊技消耗 20 能量 · 必杀技　'+arts[id][0]
  }
  playerGear.forEach(i=>{
    const name=weapons[i][0];

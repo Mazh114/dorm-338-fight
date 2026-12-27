@@ -61,11 +61,8 @@ nav button{aspect-ratio:1;width:auto}#place{padding:0 .85em;gap:.65em;letter-spa
 @media(max-aspect-ratio:3/2) and (min-aspect-ratio:2/3){#items{gap:4px}#items button{padding:2px;min-width:4em;font-size:11px}}
 @media(max-height:500px),(max-width:500px){#arsenal{padding:8px 15px 15px}#arsenal h2{font-size:16px;margin-bottom:6px}#catalog canvas{width:54px}#catalog button{padding:1px 0}#preview{margin:6px;line-height:1.4}#confirm{font-size:14px}#items button{min-height:30px;padding:3px}}
 
-#keys .guard.armed{box-shadow:0 0 0 3px #76f9ff,0 0 15px #40deff}
 .entering #controls,.entering[data-mode=play] header{visibility:hidden}
 #version{position:absolute;bottom:max(2.4dvmin,var(--bottom));right:var(--pad);color:#fff1c2;font:bold clamp(11px,1.15dvmax,16px) monospace;background:#181229b8;padding:.35em .55em}
-#keys .guard.timing{background:#175c87;border-color:#fff1ac;box-shadow:0 0 0 3px #ffd356,0 0 15px 3px #ffc646}
-#keys .guard.armed{background:#228ea8;box-shadow:0 0 0 3px #76f9ff,0 0 15px #40deff}
 #keys.special :is(.power,.heavy) span{width:2.4em;white-space:normal;text-wrap:balance;line-height:1.03;font-size:calc(.235 * var(--key));letter-spacing:0}
 #keys.special :is(.power,.heavy) kbd{display:none}
 #keys.special :is(.power,.heavy){border-color:#ffe491}
@@ -120,3 +117,32 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
  #play{height:2.25em}
  #source,#version{font-size:10px}
 }
+/* Side gauges stay outside both movement and combat touch regions. */
+#team,#powerCount{position:absolute;top:calc(100% + 7px);font:700 clamp(10px,1.35dvmax,15px) monospace}
+#powerCount{left:4.3em;color:#8cffff;background:#120e28ca;padding:2px 6px}
+#team{display:flex;gap:4px;right:0;width:42%;text-align:center}
+#team div{flex:1;min-width:0;background:#17132de6;border:1px solid #98859a;padding:3px 2px;white-space:nowrap;color:white}
+#team i{display:block;background:#ff7661;height:4px;margin-top:3px}
+#team i+i{background:#6cecff;height:2px;margin-top:2px}
+#team .out{opacity:.5}
+#keys .dodge{position:absolute;right:calc(var(--key)*3.55);bottom:0;background:#175454ee;border-color:#70fff1}
+#keys .dodge.cooling{color:#d3e8ff;background:#292440dc;border-color:#8b809c}
+#keys.special .power:after,#keys.special .heavy:after{content:'−20';position:absolute;bottom:-.95em;font-size:.68em;line-height:1.15;background:#171329;color:#8cfcff;padding:0 .26em}
+#keys.special.leftOnly .heavy:after{display:none}
+#items{left:44%}
+#controls:has(#items:not(:empty)) #equip{top:calc(22dvmin - 100dvmin + max(4dvmin,var(--bottom)) + var(--key)*2.36)}
+@media(max-aspect-ratio: 17/10) and (min-aspect-ratio:10/17){
+ #keys .dodge{right:0;bottom:calc(2.36 * var(--key))}
+ #items{left:45%}
+ #team{font-size:10px;width:43%}
+}
+@media(max-aspect-ratio: 14/10) and (min-aspect-ratio:10/14){
+ #team{top:calc(100% + 6px);width:46%;font-size:9px}
+ #items{display:grid;grid-template-columns:repeat(2,auto)}
+}
+
+.entering #team,.entering #powerCount{visibility:hidden}
+#team:empty{display:none}
+#stage{line-height:.92;font-size:clamp(24px,3dvmax,46px)}
+#stage small{margin-top:.25em}
+#controls:has(#items:not(:empty)) #equip{top:calc(26dvmin - 100dvmin + max(4dvmin,var(--bottom)) + var(--key)*2.36)}

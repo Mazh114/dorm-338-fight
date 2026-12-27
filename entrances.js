@@ -50,17 +50,22 @@ function entrance(){
   shadow(actor,0,45);drawFighter(0,0,actor,0,1,110);
   shadow(boss,0,58);
    drawFighter(5,p<.6?1:0,boss,0,-1,139);
-   const summon=sat((p-.25)/.38);
-   if(summon>0){
-    flareRing(assist.x,0,summon,violet,79);
-    ctx.save();ctx.globalAlpha=summon;shadow(assist.x,0,47);
-    drawFighter(1,summon<1?4:0,assist.x,-92*(1-ease(summon)),1,110);ctx.restore()
-   }
+   reinforcements.forEach((e,i)=>{
+    const summon=sat((p-.19-i*.14)/.28);if(!summon)return;
+    const col=[gold,violet,aqua][i],height=[106,110,111][i];
+    if(summon<1)flareRing(e.x,0,summon,col,64);
+    ctx.save();ctx.globalAlpha=summon;shadow(e.x,0,42);
+    const y=94*(1-ease(summon));
+    drawFighter(e.id,summon<.88?4:0,e.x,-y,e.face,height);
+    if(summon>.83)rivalWeapon(e,e.x,y);
+    ctx.restore()
+   })
+
  }
  const textY=-ground/unit*(portraitMode?.68:.72);
  if(phase===2&&p<.735){ctx.restore();return}
  if(intro>.34){
-  const title=phase===3&&p<.48?'出来吧赵逢奥':stageText;
+  const title=stageText;
   if(phase!==1||v>.08){
    ctx.fillStyle='#17132de0';ctx.fillRect(span/2-126,textY-23,252,50);
    label(title,span/2,textY-4,22,white,4);label(phaseText,span/2,textY+16,12,gold,2)

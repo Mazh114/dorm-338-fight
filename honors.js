@@ -23,7 +23,7 @@ function honorUI(){
  $('#honorSave').textContent=canSave?'荣誉保存在当前浏览器':'仅本次打开期间保留荣誉'
 }
 function awardBoss(){
- if(!won||level!==3||phase!==3||!assist||assist.hp||foe.hp)return;
+ if(!won||level!==3||phase!==3||reinforcements.length!==3||squad.some(e=>e.hp))return;
  const card=document.createElement('div');card.className='earnedCard';
  if(bossLoss>0){
    card.textContent='本场损失 '+bossLoss+' 点体力，零损失可获得「无伤查寝」勋章。'

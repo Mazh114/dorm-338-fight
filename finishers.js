@@ -23,7 +23,7 @@ function finishArt(s){
  const id=s.gear,a=s.t-1.03,beats=s.beats,c=weapons[id][6],d=s.f.face;
  const k=s.count,after=k?a-beats[k-1]:0;
  const t=sat(a/beats[0]),fade=sat((beats[5]+.25-a)/.25);
- const hx=hero.x+36*d,hy=-59-hero.y;
+ const hx=hero.x+36*d,hy=-59-hero.y-hero.floor;
  ctx.save();ctx.globalAlpha=fade;
  if(id===1||id===5||id===7){
    const swing=id===1?-1.6+2.3*ease(t):id===7?-1.85+1.98*ease(t):-.1;
@@ -32,7 +32,7 @@ function finishArt(s){
  for(const target of s.targets){
   const mark=s.marks.get(target),sign=mark>=hero.x?1:-1;
   const X=mark-sign*(s.blocked.has(target)?32:0);
-  const Y=-54;
+  const Y=-54-target.floor;
   ctx.save();ctx.translate(X,Y);ctx.scale(sign,1);
   const origin=(hx-X)*sign,dy=hy-Y;
   if(id===1){
@@ -100,7 +100,7 @@ function finishArt(s){
  ctx.restore()
 }
 function telegraph(f,x,y){
- const p=1-f.warning/.85;
+ const p=1-f.warning/warningTime;
  const cx=clamp(x,69,span-69),cy=y-20;
  ctx.fillStyle=ink;ctx.beginPath();ctx.arc(cx,cy,15,0,Math.PI*2);ctx.fill();
  sweepArc(cx,cy,13,-Math.PI/2,Math.PI*2*p,p>.72?white:'#ff6746',3.5);

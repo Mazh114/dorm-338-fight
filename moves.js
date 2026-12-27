@@ -129,22 +129,22 @@ function moveList(){
 let returns=[];
 function reflectShot(f,t,a){
  const dist=Math.abs(f.x-t.x);
- returns.push({x:t.x,to:f.x,from:t,target:f,fx:a.fx,id:a.gear,t:0,duration:.18+dist/650,dmg:Math.max(1,round(a.dmg*.5))})
+ returns.push({x:t.x,to:f.x,base:t.floor,from:t,target:f,fx:a.fx,id:a.gear,t:0,duration:.18+dist/650,dmg:Math.max(1,round(a.dmg*.5))})
 }
 function updateReturns(dt){
  for(let j=returns.length-1;j>=0;j--){
   const r=returns[j];r.t+=dt;
   if(r.t<r.duration)continue;
   returns.splice(j,1);const f=r.target;
-  if(!f.hp||f.down||f.safe||f.evade||f===hero&&shield||Math.abs(f.x-r.to)>53)continue;
-  loseHP(f,r.dmg);f.flash=.055;
-  pop(f.x,115,'−'+r.dmg,aqua);sparks(f.x,56,aqua);tone(440,190);
+  if(f.floor!==r.base||!f.hp||f.down||f.safe||f.evade||f===hero&&shield||Math.abs(f.x-r.to)>53)continue;
+  interruptHit(f,Math.sign(f.x-r.x),.18);loseHP(f,r.dmg);f.flash=.055;
+  pop(f.x,f.floor+115,'−'+r.dmg,aqua);sparks(f.x,f.floor+56,aqua);tone(440,190);
   hud();resolve();if(mode!=='play'||intro>0)return
  }
 }
 function drawReturns(){
  for(const r of returns){
-  const u=flightCurve(sat(r.t/r.duration)),x=r.x+(r.to-r.x)*u,y=-56-22*Math.sin(u*Math.PI);
+  const u=flightCurve(sat(r.t/r.duration)),x=r.x+(r.to-r.x)*u,y=-r.base-56-22*Math.sin(u*Math.PI);
   ctx.save();
   for(let i=1;i<=6;i++){ctx.globalAlpha=.7-i*.1;ctx.fillStyle=aqua;ctx.fillRect(x-Math.sign(r.to-r.x)*i*5,y-1,5,3)}
   ctx.globalAlpha=1;
@@ -158,7 +158,7 @@ function actionPose(a){
  if(!a)return 6;
  const wind=sat(a.t/a.wind),p=sat((a.t-a.wind)/a.recovery);
  if(a.air)return wind<.36||p>.78?6:a.frame===1?7:8;
- if(a.frame===1)return wind<.63?0:p<.52?1:2;
+ if(a.frame===1)return wind<.68?0:p<.36?1:2;
  if(a.type==='低')return wind<.6||p>.7?3:5;
  return wind<.65||p>.62?3:4
 }

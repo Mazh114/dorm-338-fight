@@ -2,6 +2,10 @@
 const violet='#cc79ff',aqua='#66edff',coral='#ff7254';
 function orb(x,y,r,color,spin=0){
  ctx.save();const opacity=ctx.globalAlpha;ctx.translate(x,y);ctx.rotate(spin);
+ for(let i=0;i<5;i++){
+  const a=i*1.257,rad=r*(1.37+.14*Math.sin(spin*2+i));
+  ctx.fillStyle=i%2?color:white;ctx.fillRect(Math.cos(a)*rad-1,Math.sin(a)*rad-1,2.5,2.5)
+ }
  for(let i=3;i>0;i--){
   ctx.globalAlpha=opacity*(i===1?1:i===2?.33:.15);ctx.fillStyle=color;
   ctx.beginPath();ctx.arc(0,0,r*(.64+i*.36),0,Math.PI*2);ctx.fill()
@@ -11,6 +15,7 @@ function orb(x,y,r,color,spin=0){
  ctx.rotate(-spin*2);ctx.strokeStyle=color;ctx.beginPath();ctx.ellipse(0,0,r*1.55,r*.58,0,0,Math.PI*2);ctx.stroke();ctx.restore()
 }
 function ray(x,y,to,width,c){
+ ctx.save();ctx.globalAlpha*=.3;ctx.fillStyle=c;ctx.fillRect(x,y-width*.84,to-x,width*1.68);ctx.restore();
  ctx.fillStyle=c;ctx.fillRect(x,y-width/2,to-x,width);
  ctx.fillStyle=white;ctx.fillRect(x,y-width*.18,to-x,width*.36)
 }
@@ -56,12 +61,26 @@ function rivalWeapon(f,x,y){
  }
  ctx.restore()
 }
-function aiTricks(e,gap,dt){
+const dodgeChance=[0,.10,.17,.24,.32];
+function aiTricks(e,gap){
  if(e.parry)return true;
- const a=hero.attack,early=a&&!a.fired&&a.target===e&&a.wind-a.t>.255;
+ const a=hero.attack;
+ if(a&&!a.fired&&e.delay<.31&&!e.safe&&!e.dashCD&&a.wind-a.t<=.155){
+  const projected=a.fixed?Math.abs(a.mark-e.x)<39:gap<=a.reach+6&&((e.x-hero.x)*hero.face>0||wideHits.has(a.fx));
+  // One roll per genuine threat, never once per animation frame.
+  const bit=1<<e.id;
+  if(projected&&!(a.readBy&bit)){
+   a.readBy=(a.readBy||0)|bit;
+   if(Math.random()<dodgeChance[e.id]*(e.summoned?.72:1)){
+    const away=e.x<hero.x?-1:1,room=away<0?e.x-(portraitMode?48:span*.187):(portraitMode?span-48:span*.735)-e.x;
+    if(startDodge(e,room>58?away:-away))return true
+   }
+  }
+ }
+ const early=a&&!a.fired&&a.target===e&&a.wind-a.t>.255;
  if(!e.cool&&!e.delay&&gap<145&&(!a||early)&&clock>=e.readAt){
   e.readAt=clock+.74;
-  if(Math.random()<(early?.55:.09+e.id*.034)*(e===assist?.5:1)){
+  if(Math.random()<(early?.55:.09+e.id*.034)*(e.summoned?.5:1)){
     e.prep=.24;e.cool=3.2;e.delay=.53;return true
   }
  }
