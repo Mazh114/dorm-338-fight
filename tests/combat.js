@@ -187,7 +187,7 @@ console.log('Pursuit speed and extended kick hit / timed defense PASS')
 for(const n of [0,1,2,3])for(const side of [-1,1])for(const move of ['left','right']){
  setup(n,side*84);weapon=0;hero.energy=30;press(1,move);press(2,'skill');tick(1);
  assert.equal(hero.attack.fx,'heavyPunch');assert.equal(hero.face,side);tick(34);
- assert(!foe.down&&foe.hp===foe.max-15&&foe.stagger===1);release(1);release(2);
+ assert(!foe.down&&foe.hp===foe.max-15&&foe.stagger===15);release(1);release(2);
  tick(114);assert(!foe.safe&&!foe.down)
 }
 for(const defense of ['guard','parry','safe','armor']){
@@ -244,9 +244,10 @@ for(const hz of [30,60,90,120]){
    tap(pattern[j]==='p'?'punch':'kick');frame();
    assert.equal(hero.attack.step,j+1);
    while(!hero.attack.fired)frame();
-   assert.equal(!!foe.down,j===2);
+   assert.equal(!!foe.down,j===2&&pattern[0]!==pattern[1]);
    if(j<2)while(hero.attack)frame()
   }
+  if(foe.pendingFall)for(let j=0;j<hz&&!foe.down;j++)frame();
   const x=foe.x;for(let i=0;i<Math.ceil(hz*.18);i++)frame();
   assert(foe.x>x&&foe.y>0&&foe.down>0);
   for(let i=0;i<Math.ceil(hz*1.1);i++)frame();
@@ -467,6 +468,7 @@ for(const g of playerGear.filter(Boolean))for(const action of ['punch','kick'])f
   assert(a&&a.step===i&&a.gear===g&&!a.special);
   assert.equal(a.name,weaponBasics[g][Number(action==='kick')][i-1]);
   const health=foe.hp;while(hero.attack)tick(1);
+  if(i===3)for(let j=0;j<75&&!foe.down;j++)tick(1);
   assert.equal(health-foe.hp,a.dmg,[g,action,side,i]);assert.equal(!!foe.down,i===3)
  }
 }
@@ -518,7 +520,7 @@ for(const g of playerGear)for(const frames of [0,10,25]){
  setup(1,64);weapon=g;hero.x=span*.41;foe.x=hero.x+64;
  tap('kick');tick(frames);tap('kick');tick(frames);tap('kick');
  const steps=new Set();
- for(let n=0;n<300&&!foe.down;n++){
+ for(let n=0;n<410&&!foe.down;n++){
   tick(1);if(hero.attack)steps.add(hero.attack.step)
  }
  assert.deepEqual([...steps],[1,2,3]);assert(foe.down&&foe.fall&&foe.fall.distance===57)
@@ -670,8 +672,10 @@ for(const id of playerGear)for(const high of [true,false])for(const delayed of [
  const first=high?'punch':'kick',last=high?'kick':'punch';
  tap(first);tap(first);tap(first);
  if(delayed){for(let j=0;j<310&&!hero.finish;j++)tick(1);assert(hero.finish);tick(18)}
- tap(high?'up':'duck');tap(last);tap(last);
- for(let j=0;j<400&&record<5;j++)tick(1);
+ tap(last);tap(last);
+ for(let j=0;j<480&&record<5;j++){
+  tick(1);if(record<5)assert(!foe.down&&!foe.fall,'early knockdown at '+record)
+ }
  assert.equal(record,5,JSON.stringify([id,high,delayed,side,record,hero.attack?.name,hero.finish?.next]));
  assert(foe.down&&foe.fall&&foe.fall.distance===74)
 }
@@ -823,7 +827,7 @@ for(const side of [1,-1]){
  for(const action of ['punch','kick']){
   setup(0,73*side);weapon=exam;tap(action);tap(action);tap(action);
   const names=new Set();
-  for(let j=0;j<315&&!foe.down;j++){tick(1);if(hero.attack)names.add(hero.attack.name)}
+  for(let j=0;j<410&&!foe.down;j++){tick(1);if(hero.attack)names.add(hero.attack.name)}
   assert(foe.down);assert.equal(names.size,3)
  }
 }
@@ -853,3 +857,40 @@ for(const side of [1,-1]){
  while(superMove)tick(1);assert(hero.hp===0&&mode==='ko'&&hero.down)
 }
 console.log('V9.1: counter thresholds, mirror HP, healing cap, rear and lethal void hits PASS')
+for(const who of ['hero','enemy','boss']){
+ setup(who==='boss'?3:0,68);
+ const t=who==='hero'?hero:foe,f=t===hero?foe:hero,limit=who==='boss'?76:t===hero?60:54;
+ const hit=dmg=>strike(f,t,{fx:'jab',frame:1,type:'中',dmg,reach:150,dash:0});
+ hit(limit-1);assert(!t.down&&t.stagger===limit-1);
+ hit(1);assert(t.down&&t.fall);
+ while(t.down)tickFighter(t,1/120);
+ const frames=t===hero?90:60;
+ assert.equal(t.safe,frames/120);
+ for(let i=1;i<frames;i++)tickFighter(t,1/120);
+ assert(t.safe>0);tickFighter(t,1/120);assert.equal(t.safe,0);
+ hit(7);assert.equal(t.stagger,7);for(let i=0;i<252;i++)tickFighter(t,1/120);
+ assert.equal(t.stagger,0)
+}
+console.log('V9.2: damage thresholds, reset timer and exact wake-up invulnerability PASS');
+for(const high of [true,false])for(const endAt of [3,4,5]){
+ setup(0,67);weapon=exam;foe.stagger=53;foe.rest=2.1;
+ const first=high?'punch':'kick',last=high?'kick':'punch';
+ tap(first);tap(first);tap(first);
+ for(let j=0;j<330&&record<3;j++)tick(1);
+ assert(record===3&&!foe.down&&!foe.fall&&foe.pendingFall);
+ if(endAt>=4){
+  while(foe.pendingFall.left>.036)tick(1);
+  tap(last);
+  for(let i=0;i<60&&record<4;i++){tick(1);assert(!foe.down&&!foe.fall)}
+  assert.equal(record,4);
+  if(endAt===5){
+   while(foe.pendingFall.left>.036)tick(1);
+   tap(last);
+   for(let i=0;i<62&&record<5;i++){tick(1);if(record<5)assert(!foe.down&&!foe.fall)}
+  }
+ }
+ for(let i=0;i<100&&!foe.down;i++)tick(1);
+ assert(foe.down&&!foe.pendingFall&&record===endAt);
+ if(endAt===5)assert.equal(foe.fall.distance,74)
+}
+console.log('V9.2: three-hit and four-hit stops, near-deadline fifth input, no early falls at high accumulated damage PASS');
