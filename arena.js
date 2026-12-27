@@ -73,8 +73,8 @@ function upperAttack(kick,t){
  tone(160,650,.18,'triangle',.065)
 }
 function interruptHit(t,dir,stun,power=1){
+ if(armoredCast(t))return;
  if(superMove?.f===t)breakCast(superMove);
- if(t.warning){t.warning=0;t.readyAt=clock+.85}
  t.attack=null;t.guard=t.crouch=false;
  t.prep=t.parry=t.pass=t.brace=t.evade=t.walk=t.dizzy=0;
  t.impactDir=dir||-t.face;t.impactPower=power;t.impactTime=.19;

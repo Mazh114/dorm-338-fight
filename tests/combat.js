@@ -4,8 +4,8 @@ const setup=(n=0,dist=75)=>{start(n);intro=0;hero.x=250;foe.x=250+dist;foe.delay
 for(const back of [false,true])for(const defender of [0,1])for(const action of ['guard','parry']){
  setup();const t=defender?foe:hero,f=defender?hero:foe;t.face=back?-t.face:t.face;
  if(action==='guard')t.guard=true;else t.parry=.16;
- const swing={fx:'jab',frame:1,dmg:10,type:'中',reach:110,dash:0};t.counters=new Set([swing]);strike(f,t,swing);
- assert.equal(t.max-t.hp,back?10:action==='guard'?2:0);assert.equal(f.stun,(!back&&action==='parry')?1.5:0)
+ const swing={fx:'jab',frame:1,dmg:10,type:'中',reach:110,dash:0};swing.wind=.25;if(action==='parry')t.counters=new Map([[swing,0]]);strike(f,t,swing);
+ assert.equal(t.max-t.hp,back?10:action==='guard'?2:0);assert.equal(f.stun,(!back&&action==='parry')?.8:0)
 }
 for(const [side,i] of [[1,0],[-1,1]])for(const g of playerGear)for(const k of [0,1]){
  setup(1,side*76);weapon=g;hero.energy=30;if(k)press(1,'duck');press(2,'skill');tick(1);
@@ -62,9 +62,9 @@ for(const kind of ['early','timed','behind']){
  setup(0,74);if(kind==='early')press(44,'guard');
  if(kind==='behind')hero.face=-1;
  attack(foe,enemies[0][3][0],hero);
- if(kind!=='early'){press(44,'guard');release(44)}
- tick(80);
- if(kind==='timed')assert(hero.hp===105&&foe.stun>1.4);
+ tick(26);if(kind==='behind')hero.face=-1;if(kind!=='early'){press(44,'guard');release(44)}
+ tick(39);
+ if(kind==='timed')assert(hero.hp===105&&foe.stun>.65);
  if(kind==='early')assert(hero.hp===104&&!foe.stun);
  if(kind==='behind')assert(hero.hp===97&&!foe.stun)
 }
@@ -82,18 +82,19 @@ setup(0,-120);hero.face=1;beginSuper(foe);directionInput(-1);tick(5);assert.equa
 console.log('Super turn and guard PASS')
 for(const hz of [30,60,90,120]){
  const frame=()=>{for(let left=1/hz;left>0;){const dt=Math.min(left,1/90);update(dt);left-=dt}}
- for(const side of [-1,1])for(const delay of [-.045,0,.032,.062]){
+ for(const side of [-1,1])for(const delay of [-.34,-.26,-.045,.032,.062]){
   setup(0,side*70);hero.face=side;attack(foe,enemies[0][3][0],hero);
   const duration=foe.attack.wind;
   let elapsed=0;
   while(elapsed+1e-7<duration+delay){frame();elapsed+=1/hz}
-  press(103,'guard');release(103);for(let j=0;j<12;j++)frame();
-  assert(hero.hp===105&&foe.dizzy>0&&hero.energy===24,[hz,side,delay,hero.hp,foe.dizzy])
+  press(103,'guard');release(103);for(let j=0;j<Math.ceil(hz*.38);j++)frame();
+  if(delay<-.3||delay>0)assert(!foe.dizzy&&hero.hp<105,[hz,side,delay,hero.hp]);
+  else assert(hero.hp===105&&foe.dizzy>0&&hero.energy===24,[hz,side,delay,hero.hp,foe.dizzy])
  }
 }
-setup(0);attack(foe,enemies[0][3][0],hero);foe.attack.t=.465;attack(hero,['',1,5,99,.1,'中',6],foe);press(1,'guard');release(1);tick(12);assert(!hero.attack&&foe.dizzy&&hero.hp===105);
-setup(1,110);attack(foe,enemies[1][3][0],hero);foe.attack.t=.48;tick(6);assert(contact);press(1,'guard');release(1);tick(3);assert(!foe.stun&&returns.length===1&&hero.hp===105);
-setup(0);attack(foe,enemies[0][3][0],hero);foe.attack.t=.472;tick(17);assert(hero.hp===97);press(1,'guard');tick(8);assert(!foe.stun&&hero.hp===97);
+setup(0);attack(foe,enemies[0][3][0],hero);foe.attack.t=foe.attack.wind-.015;attack(hero,['',1,5,99,.1,'中',6],foe);press(1,'guard');release(1);tick(12);assert(!hero.attack&&foe.dizzy&&hero.hp===105);
+setup(1,110);attack(foe,enemies[1][3][0],hero);foe.attack.t=.48;press(1,'guard');release(1);tick(3);assert(!foe.stun&&returns.length===1&&hero.hp===105);
+setup(0);attack(foe,enemies[0][3][0],hero);foe.attack.t=foe.attack.wind-.008;tick(17);assert(hero.hp===97);press(1,'guard');tick(8);assert(!foe.stun&&hero.hp===97);
 console.log('Timing / recovery / reflection / late tap PASS');
 const beforeWins=honors.wins;
 function winBoss(takeHit=false){
@@ -106,7 +107,7 @@ winBoss();assert.equal(honors.wins,beforeWins+1);
 winBoss(true);assert.equal(honors.wins,beforeWins+1);
 setup(3);hero.face=1;hero.guard=true;strike(foe,hero,{fx:'jab',frame:1,dmg:10,type:'中',reach:110,dash:0});assert.equal(bossLoss,2);
 console.log('Boss medal: no damage / healing / assist / retry / chip PASS')
-for(const [n,hp] of [570,690,810,868].entries()){
+for(const [n,hp] of [605,730,860,868].entries()){
  setup(n);assert.equal(hero.max,105);assert.equal(foe.max,hp);assert.equal(foe.hp,hp)
 }
 hero.hp=61;foe.hp=435;resolve();assert.equal(phase,1);foe.hp=434;resolve();assert.equal(phase,2);assert.equal(foe.hp,434);
@@ -174,7 +175,7 @@ for(const [n,speed] of [258,264,270,276].entries()){
 }
 setup(0,108);foe.delay=0;ai(foe,1/120);assert.equal(foe.attack.name,'回旋踢');
 tick(84);assert.equal(hero.hp,93);
-setup(0,108);foe.delay=0;ai(foe,1/120);tick(65);press(40,'guard');release(40);tick(6);assert(foe.dizzy&&hero.hp===105);
+setup(0,108);foe.delay=0;ai(foe,1/120);tick(58);press(40,'guard');release(40);tick(6);assert(foe.dizzy&&hero.hp===105);
 console.log('Pursuit speed and extended kick hit / timed defense PASS')
 for(const n of [0,1,2,3])for(const side of [-1,1])for(const move of ['left','right']){
  setup(n,side*84);weapon=0;hero.energy=30;press(1,move);press(2,'skill');tick(1);
@@ -202,7 +203,7 @@ console.log('Heavy punch, both inputs, armor, guard, parry, wakeup PASS')
  for(const attacker of ['hero','enemy'])for(const lethalBeat of [1,3,6]){
   setup(0,100);weapon=0;
   const [caster,target]=attacker==='hero'?[hero,foe]:[foe,hero];
-  target.hp=1+(lethalBeat-1)*(caster===hero?6:3);
+  target.hp=1+(caster===hero?arts[0][2].slice(0,lethalBeat-1).reduce((a,b)=>a+b,0):(lethalBeat-1)*3);
   beginSuper(caster);superMove.plans.set(target,'stay');
   while(superMove&&target.hp)tick(1);
   assert(superMove&&superMove.count===lethalBeat);
@@ -260,7 +261,7 @@ for(const n of [0,1,2,3]){
 for(const side of [1,-1]){
  setup(0,side*75);hero.face=side;foe.face=-side;weapon=0;
  for(const state of ['attack','stun','evade','air']){
-  hero.stun=hero.y=hero.evade=0;
+  hero.guardCD=hero.stun=hero.y=hero.evade=0;
   if(state==='attack')playerAttack(false,foe);
   if(state==='stun')hero.stun=.3;
   if(state==='evade')hero.evade=.12;
@@ -331,7 +332,7 @@ for(let n=0;n<5;n++){
  }
  antiSetup(n);press(441,'left');tick(63);assert.equal(hero.hp,hero.max);release(441);
  antiSetup(n);press(441,'duck');tap('jump');release(441);tick(64);assert.equal(hero.hp,hero.max);
- antiSetup(n);tap('guard');tick(54);assert(returns.length&&!foe.dizzy);
+ antiSetup(n);tick(17);tap('guard');tick(37);assert(returns.length&&!foe.dizzy);
  tick(60);assert(foe.hp<foe.max&&hero.hp===hero.max&&!foe.dizzy);
  antiSetup(n);interruptHit(foe,1,.7);tick(65);assert.equal(hero.hp,hero.max);
  setup(Math.min(n,3));foe.delay=0;tick(1);assert(!foe.attack?.antiAir)
@@ -395,23 +396,23 @@ for(const n of [0,3])for(const guard of ['early','late','never']){
 setup(0,185);foe.delay=0;foe.energy=0;tick(1);
 assert(foe.attack.name==='虚式·茈'&&!superMove);
 const bolt=foe.attack;tick(45);const px=purpleX(bolt);tick(12);assert(purpleX(bolt)<px);
-tap('guard');tick(69);assert(returns.length&&hero.hp===hero.max);tick(83);assert.equal(foe.hp,foe.max-8);
+tick(17);tap('guard');tick(52);assert(returns.length&&hero.hp===hero.max);tick(83);assert.equal(foe.hp,foe.max-8);
 setup(0,155);foe.delay=0;tick(106);assert.equal(hero.hp,hero.max-16);
 console.log('Void: unblockable, immobilization, return to dorm / summit, purple special and reflection PASS')
 for(const guard of [true,false]){
  setup(1,155);beginSuper(foe);if(guard)press(31,'guard');
  const s=superMove;assert(s.name==='冰冰冰'&&s.travel<.64);
  while(!s.count)tick(1);
- assert(hero.frozen===3&&!hero.guard&&!s.blocked.has(hero)&&hero.hp===89);
+ assert(hero.frozen===2&&!hero.guard&&!s.blocked.has(hero)&&hero.hp===89);
  const x=hero.x;foe.delay=10;press(32,'left');press(33,'guard');tap('jump');tap('punch');
- tick(50);foe.delay=10;tick(309);assert(hero.frozen>0&&!hero.guard&&hero.x===x&&!hero.attack);
+ tick(50);foe.delay=10;tick(189);assert(hero.frozen>0&&!hero.guard&&hero.x===x&&!hero.attack);
  tick(1);assert(!hero.ice&&!hero.frozen);release(31);release(33);
  tick(2);assert(hero.x<x)
 }
 setup(1,145);hero.x=span*.45;beginSuper(foe);tick(106);tap('dash');assert(hero.evade>0);
 while(superMove)tick(1);assert(!hero.frozen&&hero.hp===105);
 setup(1,145);attack(foe,enemies[1][3][2],hero);tick(148);assert.equal(hero.hp,89);
-console.log('Ice: three seconds, no block, thaw, dash and rotating orbs PASS')
+console.log('Ice: two seconds, no block, thaw, dash and rotating orbs PASS')
 for(const type of ['punch','kick'])for(const dy of [-1,1]){
  setup(0,82);weapon=0;hero.energy=100;window.matchMedia=()=>({matches:false});
  stick.onpointerdown({pointerId:15,clientX:50,clientY:50+dy*30});
@@ -467,7 +468,7 @@ for(const [n,form,moves] of [[0,1,enemies[0][3]],[1,1,jiaMelee],[2,1,enemies[2][
    tick(1);if(hero.hp<lastHP){hits++;lastHP=hero.hp}
   }
   assert.equal(hits,n===3?3:2,m[0]+' form '+form);
-  setup(n,68);phase=form;attack(foe,m,hero);tap('guard');tick(110);
+  setup(n,68);phase=form;attack(foe,m,hero);const wait=Math.ceil((m[4]-.19)*120);tick(wait);tap('guard');tick(91-wait);
   assert(!foe.attack&&foe.dizzy&&hero.hp===hero.max);
   setup(n,210);phase=form;attack(foe,m,hero);for(let j=0;j<145&&foe.attack;j++)tick(1);
   assert(!foe.attack&&hero.hp===hero.max)
@@ -489,10 +490,10 @@ for(const enemy of [false,true]){
 }
 for(const g of playerGear){
  setup(1,70);weapon=g;tap('kick');tick(1);
- const a=hero.attack;assert(Math.abs(a.recovery-(g?weaponBasics[g][8]:.28)-.06)<1e-6);
- while(!a.fired)tick(1);assert.equal(foe.stun,.23)
+ const a=hero.attack;assert(Math.abs(a.recovery-(g?weaponBasics[g][8]:.28)-.15)<1e-6);
+ while(!a.fired)tick(1);assert.equal(foe.stun,.17)
 }
-setup(1,70);weapon=0;tap('punch');tick(1);while(!hero.attack.fired)tick(1);assert.equal(foe.stun,.18)
+setup(1,70);weapon=0;tap('punch');tick(1);while(!hero.attack.fired)tick(1);assert.equal(foe.stun,.13)
 console.log('300 ms lock on both sides, 75% charging, kick recovery and hitstun PASS')
 for(const prefix of ['Digit','Numpad']){
  setup();items=[true,true,true];hero.hp=22;
@@ -535,9 +536,9 @@ for(const defense of ['parry','guard','out']){
  setup(2,158);
  if(defense==='guard')press(81,'guard');
  attack(foe,enemies[2][3][3],hero);
- if(defense==='parry')tap('guard');
+ if(defense==='parry'){tick(70);tap('guard')}
  if(defense==='out')hero.x=span*.2,foe.x=span*.72;
- tick(170);assert(!isHooked()&&hero.hp===(defense==='guard'?104:105));
+ tick(defense==='parry'?80:150);assert(!isHooked()&&hero.hp===(defense==='guard'?104:105));
  if(defense==='parry')assert(foe.dizzy)
 }
 setup(2);beginSuper(foe);
@@ -583,16 +584,16 @@ setup(0);foe.floor=deckHeight;foe.x=span*.42;beginSuper(foe);
  assert(arcs.some(([x,y,rad])=>x===foe.x*unit&&y===ground-(deckHeight+55)*unit&&rad===r*unit))
 }
 setup(0);hero.x=span*.46;foe.x=hero.x+105;beginSuper(foe);
-while(superMove.t<castTitle)tick(1);tap('dash');assert(hero.evade&&hero.dashCD===2);
+while(superMove.t<castTitle)tick(1);tap('dash');assert(hero.evade&&hero.dashCD===3);
 press(910,'left');while(superMove)tick(1);assert.equal(hero.hp,105);
-setup(0);tap('dash');assert.equal(hero.dashCD,2);tick(239);tap('dash');assert(!hero.evade);
+setup(0);tap('dash');assert.equal(hero.dashCD,3);tick(359);tap('dash');assert(!hero.evade);
 tick(1);assert.equal(hero.dashCD,0);tap('dash');assert(hero.evade);
-console.log('V8.7: caster-centered expanding circle, live collision, escape, shield, dash and exact 2 s cooldown PASS')
+console.log('V8.7: caster-centered expanding circle, live collision, escape, shield, dash and exact 3 s cooldown PASS')
 for(const n of [0,1,2,3]){
  for(const a of ['punch','kick','skill']){
   setup(n,68);weapon=0;hero.energy=65;foe.energy=100;
   beginSuper(foe);tick(70);tap(a);tick(36);
-  assert(!superMove&&foe.hp<foe.max&&hero.hp===105,'hero interrupt '+n+' '+a);
+  assert(superMove&&foe.hp<foe.max&&!foe.stun&&!foe.down,'enemy armor '+n+' '+a);
   assert(foe.energy<100&&!hero.down&&!hero.frozen)
  }
  setup(n,72);foe.delay=0;hero.energy=100;weapon=0;
@@ -622,4 +623,82 @@ while(!superMove.count)tick(1);
 assert(superMove.caught.has(foe)&&!superMove.caught.has(outside));
 const firstHP=foe.hp;attack(outside,enemies[0][3][0],hero);outside.attack.t=.47;tick(3);
 assert(!superMove&&foe.stun<=.16&&hero.hp===97);tick(28);assert.equal(foe.hp,firstHP);
-console.log('V8.7: two-way interruption, projectile, miss, late interrupt, dodge thresholds and cooldown PASS')
+console.log('V8.9: enemy armor and player interruption, projectile, miss, late interrupt, dodge thresholds and cooldown PASS')
+
+// Exact window, no impact grace and a single critical after a clean defense.
+for(const remain of [.301,.3,.299,.008]){
+ setup(0,68);weapon=0;attack(foe,enemies[0][3][0],hero);
+ foe.attack.t=foe.attack.wind-remain;
+ tap('guard');tick(41);
+ if(remain>.3){assert(hero.hp<105&&!hero.critical&&!foe.dizzy);continue}
+ assert(hero.hp===105&&hero.critical&&foe.dizzy>0&&foe.dizzy<=.8);
+ const blow={frame:1,fx:'jab',type:'中',reach:150,dash:0,dmg:8};
+ foe.guard=true;strike(hero,foe,blow);assert(hero.critical);
+ foe.guard=false;const hp=foe.hp;strike(hero,foe,blow);assert(!hero.critical&&hp-foe.hp===12);
+ strike(hero,foe,blow);assert.equal(hp-foe.hp,20)
+}
+setup();tap('guard');tick(29);tap('guard');assert(!hero.guard&&!has('guard'));tick(1);press(914,'guard');assert(hero.guard);release(914);
+console.log('V8.9: 300ms parry boundary, 800ms stagger, single critical, guard recovery PASS')
+for(const i of [0,1,2,3]){
+ setup(i,67);weapon=0;foe.cool=0;
+ const swing=()=>({frame:1,fx:'jab',type:'中',reach:105,dash:0,dmg:7});
+ const rand=Math.random;
+ try{
+  Math.random=()=>0;strike(hero,foe,swing());assert.equal(foe.max-foe.hp,7);
+  strike(hero,foe,swing());assert(foe.counterCD&&hero.dizzy&&foe.attack?.name==='防反追拳');
+  assert.equal(foe.max-foe.hp,7);tick(40);assert(hero.hp<105&&!foe.critical)
+ }finally{Math.random=rand}
+}
+for(const [id,total] of [[0,55],[1,56],[3,55],[4,59],[5,57],[6,59],[7,62]]){
+ setup(0,78);weapon=id;beginSuper(hero);superMove.plans.set(foe,'stay');
+ while(superMove)tick(1);
+ assert.equal(foe.max-foe.hp,total,'ultimate '+id)
+}
+console.log('V8.9: four ripostes and seven increased ultimate damage totals PASS')
+for(const id of playerGear)for(const high of [true,false])for(const delayed of [false,true])for(const side of [-1,1]){
+ setup(0);weapon=id;hero.x=span*.46;foe.x=hero.x+side*67;
+ const first=high?'punch':'kick',last=high?'kick':'punch';
+ tap(first);tap(first);tap(first);
+ if(delayed){for(let j=0;j<310&&!hero.finish;j++)tick(1);assert(hero.finish);tick(18)}
+ tap(high?'up':'duck');tap(last);tap(last);
+ for(let j=0;j<400&&record<5;j++)tick(1);
+ assert.equal(record,5,JSON.stringify([id,high,delayed,side,record,hero.attack?.name,hero.finish?.next]));
+ assert(foe.down&&foe.fall&&foe.fall.distance===74)
+}
+console.log('V8.9: both five-hit routes, all gear, buffered and delayed, both directions PASS')
+for(const side of [-1,1]){
+ setup(3);nextPhase(3);intro=0;weapon=3;
+ hero.x=span*.46;foe.x=hero.x+side*110;
+ for(const e of squad){e.delay=e.cool=8;if(e!==foe)e.x=hero.x-side*100}
+ const other=reinforcements[0];other.x=hero.x+side*180;
+ hero.energy=100;useSkill(foe,0);const shot=hero.attack;
+ tick(13);foe.x=hero.x-side*70;tick(40);
+ assert(shot.victim===other&&other.hp===other.max-11&&foe.hp===foe.max/2);
+ assert(other.ice>0&&other.ice<=.4);tick(60);assert(!other.ice);
+ setup(0);weapon=3;hero.energy=100;hero.x=span*.45;foe.x=hero.x+side*115;useSkill(foe,0);
+ const miss=hero.attack;foe.x=hero.x-side*100;
+ tick(84);assert(!miss.victim&&miss.distance===292)
+}
+console.log('V8.9: forward bottle flight, first contact, miss, thaw and both directions PASS')
+for(const high of [true,false])for(const rotated of [false,true]){
+ setup(0,68);weapon=3;window.matchMedia=()=>({matches:rotated});
+ const first=high?'punch':'kick',last=high?'kick':'punch';
+ tap(first);tick(2);tap(first);tick(1);tap(first);
+ const delta=high?-31:31;
+ const stickEvent={pointerId:811,clientX:50-(rotated?delta:0),clientY:50+(rotated?0:delta)};
+ stick.onpointerdown(stickEvent);tap(last);stick.onpointerup(stickEvent);
+ for(let j=0;j<340&&hero.attack?.extra!==4;j++)tick(1);
+ assert.equal(hero.attack?.extra,4);tap(last);tick(84);assert.equal(record,5);
+ setup(0,64);weapon=3;tap(first);tap(first);tap(first);
+ stick.onpointerdown(stickEvent);tap(last);tap(last);stick.onpointerup(stickEvent);
+ tick(2);interruptHit(hero,-1,.18);tick(330);assert(!record&&!hero.finish&&!hero.attack)
+}
+window.matchMedia=()=>({matches:false});
+for(const k of ['kick','punch']){
+ setup(0);weapon=3;hero.energy=100;tap(k);tick(1);
+ assert(!hero.attack.fixed&&!hero.attack.bottle&&hero.energy===100)
+}
+setup(3,72);weapon=3;hero.energy=100;foe.hp=435;beginSuper(foe);tick(68);tap('skill');tick(34);
+assert(superMove&&phase===1&&foe.hp<=434&&!foe.ice&&!foe.stun);
+while(superMove)tick(1);assert.equal(phase,2);
+console.log('V8.9: touch routes, cancellation, no basic throws and armored phase boundary PASS')

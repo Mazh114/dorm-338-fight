@@ -18,10 +18,57 @@ function setFlight(f,a){
  a.source=f.x;a.dir=f.face;
  a.mark=f.x+f.face*Math.min(a.reach,Math.abs(a.target.x-f.x));
  a.fixed=throwsAtMark.has(a.fx);
- if(a.fixed&&['ice','burstIce','returnFish'].includes(a.fx))a.wind=Math.max(a.wind,.15+Math.abs(a.mark-f.x)/995)
+ if(a.fx==='burstIce'){
+  a.bottle=true;a.releaseAt=.105;a.speed=545;a.distance=31;
+  a.wind=a.releaseAt+(a.reach-a.distance)/a.speed;
+  a.mark=a.source+a.dir*a.distance;
+  a.shotFloor=altitude(f);
+  return
+ }
+ if(a.fixed&&['ice','returnFish'].includes(a.fx))a.wind=Math.max(a.wind,.15+Math.abs(a.mark-f.x)/995)
 }
 function flightCurve(t){return t*(.64+t*(1.08-.72*t))}
+function bottleHeight(a,d){
+ return a.shotFloor+51+10*Math.sin(Math.PI*sat((d-31)/(a.reach-31)))
+}
+function advanceBottle(f,a){
+ if(a.t<a.releaseAt)return;
+ const start=a.distance,dist=Math.min(a.reach,31+(a.t-a.releaseAt)*a.speed);
+ let first=Infinity;
+ for(const t of squad){
+  if(!t.hp||t.safe||t.evade||t.down)continue;
+  const center=(t.x-a.source)*a.dir,entry=Math.max(start,center-26);
+  if(center+26<start||entry>dist||entry>=first)continue;
+  const dy=bottleHeight(a,entry)-altitude(t);
+  if(dy< -9||dy>(t.crouch?65:106))continue;
+  first=entry;a.victim=t
+ }
+ a.distance=Math.min(first,dist);a.mark=a.source+a.dir*a.distance;
+ if(a.victim){a.target=a.victim;a.wind=a.t}
+}
+function drawBottle(f,a){
+ if(a.t<a.releaseAt)return;
+ const p=sat((a.t-a.wind)/.2),y=f.floor-bottleHeight(a,a.distance);
+ ctx.save();
+ for(let j=1;j<=7;j++){
+  const d=a.distance-j*6;if(d<31)break;
+  ctx.globalAlpha=(1-p)*(8-j)*.10;ctx.fillStyle=j%2?aqua:white;
+  ctx.fillRect(a.source+d*a.dir,f.floor-bottleHeight(a,d)+Math.sin(j*4+time*21)*5,7,3)
+ }
+ if(!a.fired){
+  ctx.translate(a.mark,y);ctx.scale(a.dir,1);ctx.rotate((a.t-a.releaseAt)*15);
+  poseGear(3,-14,0,0,.75)
+ }else if(a.victim){
+  ctx.globalAlpha=1-p;
+  for(let i=0;i<10;i++){
+   ctx.fillStyle=i%2?white:aqua;
+   ctx.fillRect(a.mark+Math.cos(i*.628)*p*46,y+Math.sin(i*.628)*p*46,4,7)
+  }
+ }
+ ctx.restore()
+}
 function drawThrow(f,a){
+ if(a.bottle){drawBottle(f,a);return}
  const id=a.gear,fall=id===2,u=sat(a.t/a.wind),p=sat((a.t-a.wind)/a.recovery);
  const origin=a.source+a.dir*31;
  const land=a.mark-a.dir*(fall?6:12);
@@ -176,6 +223,7 @@ function useSkill(t,aim){
  let m=moveset[weapon][aim>0?1:0];
  if(aim<0)m=[skyNames[weapon],1,13+(weapon%3),134,.22,'高',0,weapon===3?'frost':'rising',.38];
  if(aim>0)m=[m[0],2,m[2],Math.max(131,m[3]-m[6]),m[4],'低',0,m[7],m[8]];
+ if(weapon){m=m.slice();m[2]=round(m[2]*1.1)}
  resetChain();h.crouch=false;
  attack(h,m,t);const a=h.attack;
  a.aim=aim;a.special=true;a.step=0;
@@ -191,7 +239,7 @@ function directionalArt(f,a,x,y){
  for(let j=6;j>=0;j--){
   const q=sat(k-j*.067),px=24+(dx-24)*q+Math.sin(q*Math.PI)*18,py=end*q;
   ctx.globalAlpha=fade*(1-j*.125);
-  if(j===0&&a.gear)poseGear(a.gear,px,py,(up?-1:1)*q*2.4,.8);
+  if(j===0&&a.gear)orb(px,py,16,c,time*7);
   else if(j===0)orb(px,py,11,c,time*8);
   else{ctx.fillStyle=j%2?c:white;ctx.fillRect(px-6,py-6,14-j,16-j)}
  }

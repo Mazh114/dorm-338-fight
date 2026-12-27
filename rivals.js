@@ -56,27 +56,43 @@ function rivalWeapon(f,x,y){
  }
  ctx.restore()
 }
-const dodgeChance=[0,.10,.17,.24,.32];
+const dodgeChance=[0,.16,.24,.32,.40];
+const counterChance=[0,.05,.07,.09,.11];
+function canRiposte(e,a){
+ // One roll per incoming strike, after a recent clean hit. No escape from ice, a fall or an ultimate.
+ if(!e.id||!e.pressure||e.counterCD||e.cool||e.parry||e.guard||e.ice||e.frozen||e.dizzy||e.y||e.attack&&!e.attack.chainStep||e.prep||armoredCast(e)||!facing(e,hero))return false;
+ if(a.antiAir||a.fixed||a.air||a.up||Math.abs(e.x-hero.x)>116||Math.abs(altitude(e)-altitude(hero))>46)return false;
+ return Math.random()<counterChance[e.id]*(e.summoned?.55:1)
+}
+function counterStrike(e){
+ const move=(e.id===2?jiaMelee:e.id===4&&phase===1?pianoMoves:enemies[e.id-1][3])[0].slice();
+ move[0]='防反追拳';move[2]=e.summoned?5:6+e.id;move[3]=135;move[4]=.19;move[6]=33;
+ attack(e,move,hero);e.attack.chainStep=0;
+ if(phase===3)groupReady=clock+.55
+}
 function aiTricks(e,gap){
  if(e.parry)return true;
  const a=hero.attack;
- if(a&&!a.fired&&e.delay<.31&&!e.safe&&!e.dashCD&&a.wind-a.t<=.155){
-  const projected=a.fixed?Math.abs(a.mark-e.x)<39:gap<=a.reach+6&&((e.x-hero.x)*hero.face>0||wideHits.has(a.fx));
+ if(a&&!a.fired&&e.delay<.34&&!e.safe&&(a.bottle||a.wind-a.t<=.155)){
+  const projected=a.bottle?(e.x-a.mark)*a.dir>=-23&&(e.x-a.mark)*a.dir<=92&&Math.abs(altitude(e)-a.shotFloor)<60:a.fixed?Math.abs(a.mark-e.x)<39:gap<=a.reach+6&&((e.x-hero.x)*hero.face>0||wideHits.has(a.fx));
   // One roll per genuine threat, never once per animation frame.
   const bit=1<<e.id;
   if(projected&&!(a.readBy&bit)){
    a.readBy=(a.readBy||0)|bit;
-   if(Math.random()<dodgeChance[e.id]*(e.summoned?.72:1)){
+   if(!e.dashCD&&Math.random()<dodgeChance[e.id]*(e.summoned?.72:1)){
     const away=e.x<hero.x?-1:1,room=away<0?e.x-(portraitMode?48:span*.187):(portraitMode?span-48:span*.735)-e.x;
     if(startDodge(e,room>58?away:-away))return true
+   }
+   if(a.type!=='低'&&facing(e,hero)&&Math.random()<(hero.seq?.25:.10)+e.id*.025){
+    e.guard=true;e.brace=e.delay=.23;return true
    }
   }
  }
  const early=a&&!a.fired&&a.target===e&&a.wind-a.t>.255;
  if(!e.cool&&!e.delay&&gap<145&&(!a||early)&&clock>=e.readAt){
-  e.readAt=clock+.74;
-  if(Math.random()<(early?.55:.09+e.id*.034)*(e.summoned?.5:1)){
-    e.prep=.24;e.cool=3.2;e.delay=.53;return true
+  e.readAt=clock+.56;
+  if(Math.random()<(early?.68:.14+e.id*.042)*(e.summoned?.5:1)){
+    e.prep=.22;e.cool=2.45;e.delay=.52;return true
   }
  }
  return false
@@ -352,7 +368,7 @@ function linkEnemyStrike(f,a){
  const name=third?(piano?'终止和弦':kick?'踏星终踢':'破阵重拳'):counterStrings[piano?5:f.id][+kick];
  const fx=piano?'chord':f.id===2?(kick?'starKick':'starFist'):'chain';
  const damage=round((third?12:5+f.id)*(f.summoned?.75:1));
- const wind=(third?.31:.225)+(f.summoned?.09:0);
+ const wind=(third?.31:f.id===4?.225:.195)+(f.summoned?.09:0);
  attack(f,[name,kick?2:1,damage,137,wind,'中',36,fx,third?.47:.34],hero);
  f.attack.chainStep=a.chainStep+1;
  if(phase===3)groupReady=clock+wind+.34;

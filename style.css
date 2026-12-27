@@ -150,3 +150,5 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 [data-mode=help] #box #ok{grid-area:1/2;margin:0;min-width:0;height:40px;font-size:16px}
 [data-mode=help] #details{grid-area:2/1/3/3;overflow-y:auto;overscroll-behavior:contain;border-top:2px solid #51476d;padding:8px 3px 12px}
 @media(orientation:portrait){[data-mode=help] #details,[data-mode=help] #details *{touch-action:pan-x pan-y}}
+
+#keys .guard.cooling{background:#263653;color:#bdd3e2;border-color:#849ab5}

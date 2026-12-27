@@ -1,8 +1,8 @@
 'use strict';
 const enemies=[
- ['赵逢奥',570,258,[['疾风拳',1,8,92,.48,'高',17],['回旋踢',2,12,114,.56,'中',29]]],
- ['贾子傲',690,264,[['赤焰球',1,10,148,.49,'高',0,'redOrb'],['冰蓝球',1,12,174,.59,'低',0,'blueOrb'],['两仪回旋',1,7,248,.61,'中',0,'twins',.58]]],
- ['马峥恒',810,270,[['猫爪直拳',1,12,100,.36,'高',20],['雨靴横扫',2,15,116,.49,'低',22],['凌空扑击',4,17,145,.6,'中',50],['钓竿连击',1,7,268,.77,'中',0,'hook',.76]]],
+ ['赵逢奥',605,258,[['疾风拳',1,8,92,.48,'高',17],['回旋踢',2,12,114,.56,'中',29]]],
+ ['贾子傲',730,264,[['赤焰球',1,10,148,.49,'高',0,'redOrb'],['冰蓝球',1,12,174,.59,'低',0,'blueOrb'],['两仪回旋',1,7,248,.61,'中',0,'twins',.58]]],
+ ['马峥恒',860,270,[['猫爪直拳',1,12,100,.36,'高',20],['雨靴横扫',2,15,116,.49,'低',22],['凌空扑击',4,17,145,.6,'中',50],['钓竿连击',1,7,268,.77,'中',0,'hook',.76]]],
  ['梁楚桐',868,276,[['鹿角冲拳',1,14,107,.34,'高',25],['破阵扫腿',2,16,128,.46,'低',29],['踏星飞踢',2,19,158,.57,'中',60],['宿舍长重击',4,23,180,.76,'中',78],['全屏激光',1,21,2000,.87,'中',0,'laser',.57]]]
 ];
 const jiaMoves=[...jiaMelee,...enemies[1][3]];
@@ -39,11 +39,11 @@ function panel(top,title,body,action,fn,extra){
  $('#more').hidden=!extra;$('#homeBtn').hidden=mode==='help';
  if(extra){$('#more').textContent=extra[0];$('#more').onclick=extra[1]}
 }
-function goHome(){contact=null;root.classList.remove('entering');level=0;inventory=[];weapon=0;items=[false,false,false];equipUI();hero=foe=null;setMode('home');effects=[];shake=0;stop=0}
+function goHome(){root.classList.remove('entering');level=0;inventory=[];weapon=0;items=[false,false,false];equipUI();hero=foe=null;setMode('home');effects=[];shake=0;stop=0}
 $('#homeBtn').onclick=goHome;
 function help(){
  let paused=mode==='pause';setMode('help');
- panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 沿移动方向闪避，静止时后撤，冷却 2 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。下推摇杆或按住 S / ↓ 下蹲，松开站起。二段跳登上床铺或云台。下推摇杆再点起跳，或按 S ＋ W，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　装备不同武器会改变普通拳脚。拳脚可混接三段，连续命中同一目标，第三击使其倒地。可连点三次脚踢，打空或受击会中断。<br><b>下推＋踢</b> 扫堂腿　<b>下推＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。大招会追踪，移动能避开部分伤害。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，在攻击将要命中时点按格挡。近战震晕 1.5 秒，飞行物半伤反弹。提前按住仅减伤，大招不可招架。「无量空处」从赵逢奥向外扩散，只有逃出宇宙边界才能避开，格挡和无敌道具无效。「冰冰冰」无法格挡，锁定后及时移开。雪花命中会冻结 3 秒。鱼钩命中后会强制追击两次。「轻松绷住」覆盖所有高度，需横向移开。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。攻击命中可打断双方大招，敌人有概率闪避。大招不显示预警区。标题消失 0.3 秒后锁定位置，首击前移出范围即可避开。倒地后起身短暂无敌。<br><b>武器</b>　战前选择，开战后锁定。主键盘或小键盘 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。左右移动＋拳脚仍为普通攻击。</div>'+moveList()+'<div class="roster"></div>','退出说明',paused?pause:goHome);
+ panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 沿移动方向闪避，静止时后撤，冷却 3 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。下推摇杆或按住 S / ↓ 下蹲，松开站起。二段跳登上床铺或云台。下推摇杆再点起跳，或按 S ＋ W，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　装备不同武器会改变普通拳脚。饮料瓶普攻近身挥击，点特殊向前投瓶，命中首个敌人。拳脚可混接三段，连续命中同一目标，第三击使其倒地。可连点或混接，打空或受击会中断。<br><b>五连击</b>　拳拳拳 → 上推 → 踢踢，或踢踢踢 → 下推 → 拳拳。第三次按键后即可预输入。<br><b>下推＋踢</b> 扫堂腿　<b>下推＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。松开后 0.25 秒可再次格挡。离开锁定区域可以避开大招。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，仅在命中前 0.3 秒内点按格挡。近战震晕 0.8 秒，飞行物半伤反弹。招架后首次未被格挡的命中造成 1.5 倍伤害。敌人连续挨打时可能防反。提前按住仅减伤，大招不可招架。「无量空处」从赵逢奥向外扩散，只有逃出宇宙边界才能避开，格挡和无敌道具无效。「冰冰冰」无法格挡，锁定后及时移开。雪花命中会冻结 2 秒，普通冰冻持续 0.4 秒。鱼钩命中后会强制追击两次。「轻松绷住」覆盖所有高度，需横向移开。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。你的大招可能被打断或闪避。敌方开大后仍会受伤，但不会被打断。大招不显示预警区。标题消失 0.3 秒后锁定位置，首击前移出范围即可避开。倒地后起身短暂无敌。<br><b>武器</b>　战前选择，开战后锁定。主键盘或小键盘 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。能量不足时改为普通拳击。左右移动＋拳脚仍为普通攻击。</div>'+moveList()+'<div class="roster"></div>','退出说明',paused?pause:goHome);
  $('#box').scrollTop=$('#details').scrollTop=0;
  if(ready)enemies.forEach(([name],i)=>{let b=document.createElement('span'),c=surface(64,64);portrait(c,i+1,true);b.append(c,name);$('.roster').append(b)})
 }
@@ -69,12 +69,9 @@ window.addEventListener('blur',()=>{clearControls();if(mode==='play')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
 const keyMap={ShiftLeft:'dash',ShiftRight:'dash',KeyI:'skill',KeyU:'ult',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'jump',ArrowUp:'up',Space:'jump',KeyS:'duck',ArrowDown:'duck',KeyJ:'punch',KeyK:'kick',KeyL:'guard'};
 function has(a){for(const key of held.values())if(key===a)return true;return false}
-// An impact is shown briefly before resolving damage, so taps on the contact frame count.
-let contact=null;
-const contactGrace=.085;
+const parryWindow=.30,parryStun=.8,playerDashCooldown=3,guardRecovery=.25;
 function openStrike(e){
- const m=e.attack;
- return e.hp&&m&&(!m.fired||contact?.attack===m)&&facing(hero,e)
+ return e.hp&&e.attack&&!e.attack.fired&&facing(hero,e)
 }
 function isHooked(){
  return squad.some(f=>f.hp&&f.attack?.caught&&f.attack.follow<2)
@@ -86,13 +83,15 @@ function tapGuard(){
  if(!canDefend())return;
  const threats=squad.filter(openStrike);
  if(!threats.length)return;
- // One tap covers one actual incoming hit. A shorter move that misses cannot steal it.
- hero.counters=new Set(threats.map(e=>e.attack));
- hero.parry=Math.max(...threats.map(e=>Math.max(0,e.attack.wind-e.attack.t)))+.035;
- hero.attack=null;hero.crouch=false;hero.guard=true;queue=null;
- tone(370,830,.09)
+ // Record each live move's clock. An orb can make contact before its nominal windup.
+ hero.counters=new Map(threats.map(e=>[e.attack,e.attack.t]));
+ hero.parry=parryWindow;
+ hero.attack=null;hero.crouch=false;hero.guard=true;queue=null
 }
-function armedAgainst(a){return hero.parry>0&&hero.counters?.has(a)}
+function armedAgainst(a){
+ const at=hero.counters?.get(a);
+ return at!=null&&a.wind>at&&a.wind-at<=parryWindow+1e-9
+}
 function clearCounter(){
  if(!hero)return;
  hero.counters=null;hero.parry=0
@@ -108,11 +107,10 @@ function startDodge(f,d){
  if(superMove){
   const s=superMove;
   if(f===s.f||s.caught.has(f)||s.count||s.t<castTitle)return false;
-  if(f===hero&&!s.voidCast&&(!s.snow||!s.locked))return false
  }
- f.stepDir=d;f.evade=.24;f.dashCD=f===hero?2:2.8-f.id*.18;
+ f.stepDir=d;f.evade=.24;f.dashCD=f===hero?playerDashCooldown:2.65-f.id*.18;
  f.guard=f.crouch=false;f.pass=f.brace=0;
- if(f===hero){clearCounter();queue=null}else f.delay=.29;
+ if(f===hero){clearCounter();queue=null;resetChain()}else f.delay=.29;
  tone(440,98,.13,'triangle',.065);return true
 }
 function dodgeStep(f,dt){
@@ -120,10 +118,42 @@ function dodgeStep(f,dt){
 }
 function motion(){return (Number(has('right'))-Number(has('left')))||dir}
 function aimInput(){return duckHeld()?1:stickUp||has('up')?-1:0}
+// A direction can be entered after the third button, even during its startup.
+// Keep the branch on this attack string, so a miss or interruption drops all buffered inputs.
+function captureBranch(input){
+ const h=hero;
+ if(!h||h.stun||h.down||h.y||superMove)return false;
+ const a=h.finish||h.attack?.route||h.attack||queue;
+ if(!a)return false;
+ const pattern=(a.pattern||(a.a==='punch'?'P':a.a==='kick'?'K':''))+(a.pending||[]).map(v=>v==='punch'?'P':'K').join('');
+ if(pattern!=='PPP'&&pattern!=='KKK')return false;
+ const high=pattern==='PPP';
+ if(aimInput()===(high?-1:1))a.branch??={high,presses:0};
+ if(!a.branch||input!==(high?'kick':'punch'))return false;
+ a.branch.presses=Math.min(2,a.branch.presses+1);return true
+}
+function continueBranch(dt){
+ const h=hero,b=h.finish;
+ if(!b)return false;
+ const t=b.target;
+ if((b.left-=dt)<=0||!t.hp||!squad.includes(t)||h.stun||h.down||h.y||h.evade||has('guard')||h.floor!==t.floor||Math.abs(t.x-h.x)>218){
+  h.finish=null;return false
+ }
+ const n=b.next;
+ if(!b.branch||b.branch.presses<n-3||h.attack&&(!h.attack.fired||h.attack.t<h.attack.wind+.115))return false;
+ const high=b.branch.high,final=n===5;
+ const name=high?(final?'凌空双踢':'挑空踢'):(final?'震地双拳':'俯身追拳');
+ const move=[name,high?2:1,final?16:9,225,final?.17:.13,'中',117,high?'skyPair':'groundPair',final?.37:.28];
+ attack(h,move,t);h.attack.extra=n;h.attack.route=b;h.crouch=false;queue=null;h.finish=null;
+ return true
+}
 function press(id,a){
  if(mode!=='play'||held.has(id))return;
+ if(a==='guard'&&(hero.guardCD>0||has('guard')))return;
  held.set(id,a);light();
  if(hero?.frozen||isHooked())return;
+ if(captureBranch(a))return;
+ if(a==='guard'||a==='dash'||a==='jump'||a==='skill'||a==='ult')hero.finish=null;
  if(a==='left'||a==='right')directionInput(a==='right'?1:-1);
 
  if(a==='dash'){
@@ -140,18 +170,23 @@ function press(id,a){
   tapGuard();hero.attack=null;hero.guard=true;hero.crouch=false;hero.evade=0;queue=null;
   return
  }
- // Queue at most the remaining kicks. A miss, interruption or guard cancels them.
- if(a==='kick'&&!aimInput()&&!hero.y&&!superMove&&!hero.stun&&!hero.down){
+ // Buffer a three-hit string, including rapid mixed inputs.
+ if((a==='kick'||a==='punch')&&!aimInput()&&!hero.y&&!superMove&&!hero.stun&&!hero.down){
   const current=hero.attack;
-  if(current?.step&&current.frame===2&&!queue){
-   current.nextKicks=Math.min(3-current.step,(current.nextKicks||0)+1);return
+  if(current?.step&&!queue){
+   const pending=current.pending??=[];
+   if(pending.length<3-current.step)pending.push(a);
+   return
   }
-  if(queue?.a==='kick'&&!queue.aim&&!queue.jumpTap){
-   queue.nextKicks=Math.min(2,(queue.nextKicks||0)+1);return
+  if((queue?.a==='kick'||queue?.a==='punch')&&!queue.aim&&!queue.jumpTap){
+   const pending=queue.pending??=[];
+   if(pending.length<2)pending.push(a);
+   return
   }
  }
- if(a==='skill'&&(hero.skillCD||hero.energy<specialCost)){
-  if(!superMove)pop(hero.x,altitude(hero)+118,hero.skillCD?'冷却中':'需要 30 能量',aqua,13);
+ if(a==='skill'&&!hero.skillCD&&hero.energy<specialCost)a='punch';
+ if(a==='skill'&&hero.skillCD){
+  if(!superMove)pop(hero.x,altitude(hero)+118,'冷却中',aqua,13);
   return
  }
  if(['jump','kick','punch','ult','skill'].includes(a))queue={a,ttl:.24,duck:duckHeld(),drop:a==='jump'&&canDrop(),jumpTap:queue?.a==='jump',aim:aimInput()}
@@ -160,7 +195,10 @@ function light(){all('#keys button').forEach(b=>b.classList.toggle('down',has(b.
 function release(id){
  const wasGuard=held.get(id)==='guard';
  if(held.delete(id))light();
- if(wasGuard&&hero&&!has('guard')&&!hero.parry&&!superMove)hero.guard=false
+ if(wasGuard&&hero&&!has('guard')){
+  hero.guardCD=guardRecovery;
+  if(!hero.parry&&!superMove)hero.guard=false
+ }
 }
 let stickPointer=null;
 function clearControls(){stickSide=0;stickUp=stickDown=false;held.clear();queue=null;dir=0;stickPointer=null;$('#base i').style.transform='';light()}
@@ -184,7 +222,7 @@ for(let [a,title,k,cls] of [['guard','格挡','L','guard'],['jump','起跳','W',
  b.onpointerdown=e=>{e.preventDefault();press(e.pointerId,a);if(b.hasPointerCapture?.(e.pointerId)===false&&e.isTrusted)b.setPointerCapture(e.pointerId)};
  b.onlostpointercapture=e=>release(e.pointerId);$('#keys').append(b)
 }
-const skillButton=$('#keys .skill'),skillLabel=skillButton.querySelector('span');
+const guardButton=$('#keys .guard'),skillButton=$('#keys .skill'),skillLabel=skillButton.querySelector('span');
 const dodgeLabel=$('#keys .dodge span');
 const jumpLabel=$('#keys [data-a="jump"] span');
 const punchLabel=$('#keys .power span'),kickLabel=$('#keys .heavy span');
@@ -197,6 +235,7 @@ function moveStick(e){
  // Keep a small dead zone for thumb drift when pulling straight down.
  stickDown=dy>=(stickDown ? .10 : .16)&&dy>=Math.abs(dx)*.85;
  stickUp=-dy>=(stickUp ? .10 : .16)&&-dy>=Math.abs(dx)*.85;
+ captureBranch();
  dir=Math.abs(dx)<.075||((stickUp||stickDown)&&Math.abs(dx)<Math.abs(dy)*.55)?0:clamp(dx*3.4,-1,1);
  const side=Math.abs(dir)>.46?Math.sign(dir):dir===0?0:stickSide;
  if(side!==stickSide){stickSide=side;directionInput(side)}
@@ -234,10 +273,10 @@ function finish(){
  awardBoss();
  melody(won?[392,494,587,784]:[294,247,196,147])
 }
-function fighter(id,x,hp,face){return {id,x,hp,max:hp,face,floor:0,jumpAt:-1,y:0,vy:0,airSpent:false,v:0,stun:0,flash:0,attack:null,guard:false,crouch:false,parry:0,cool:0,walk:0,delay:.42,last:-1,stagger:0,down:0,safe:0,energy:0,rest:0,brace:0,ice:0,frozen:0,seq:0,link:0,dizzy:0,warning:0,thinkAt:0,purpleAt:0,antiAirAt:0,readyAt:0,impactTime:0,evade:0,dashCD:0,skillCD:0,prep:0,readAt:0,pass:0,stepAt:3+id*.35,running:false}}
+function fighter(id,x,hp,face){return {id,x,hp,max:hp,face,floor:0,jumpAt:-1,y:0,vy:0,airSpent:false,v:0,stun:0,flash:0,attack:null,guard:false,crouch:false,parry:0,cool:0,walk:0,delay:.42,last:-1,stagger:0,down:0,safe:0,energy:0,rest:0,brace:0,ice:0,frozen:0,critical:false,guardCD:0,stride:0,pressure:0,counterCD:0,seq:0,link:0,dizzy:0,warning:0,thinkAt:0,purpleAt:0,antiAirAt:0,readyAt:0,impactTime:0,evade:0,dashCD:0,skillCD:0,prep:0,readAt:0,pass:0,stepAt:3+id*.35,running:false}}
 function geometry(){unit=scale*.79;span=W/unit}
 function start(n){
- contact=null;
+
  if(!ready)return;
  bossLoss=0;unlock();geometry();level=n;phase=1;setMode('play');hero=fighter(0,span*.29,105,1);foe=fighter(n+1,span*.71,enemies[n][1],-1);
  if(n===0&&weapon&&!inventory.includes(weapon))inventory.push(weapon);
@@ -290,11 +329,11 @@ function end(win){
  won=win;superMove=null;setMode('ko');endTime=1.05;stop=.08;shake=6;melody([220,164,110])
 }
 function nextPhase(n){
- contact=null;
+
  castFrom={x:foe.x,h:hero.x,dir:foe.face,hd:hero.face,y:hero.y};phase=n;superMove=null;beginScene(n===2?3.65:3.6);stop=shake=chain=combo=0;effects=[];queue=null;
  returns=[];const old=hero;
  hero=fighter(0,span*(n===2?.3:.46),105,1);
- hero.hp=old.hp;hero.energy=old.energy;hero.partialEnergy=old.partialEnergy;hero.dashCD=old.dashCD;hero.skillCD=old.skillCD;
+ hero.hp=old.hp;hero.critical=old.critical;hero.guardCD=old.guardCD;hero.energy=old.energy;hero.partialEnergy=old.partialEnergy;hero.dashCD=old.dashCD;hero.skillCD=old.skillCD;
  const hp=foe.hp,energy=foe.energy,partial=foe.partialEnergy;
  foe=fighter(4,span*.715,enemies[3][1],-1);squad=[foe];
  if(n===2){foe.hp=Math.max(1,Math.min(hp,foe.max/2));phaseText='第二形态 · 肌肉宿舍长';stageText='山巅 · 肌肉宿舍长';portrait(bars[1].querySelector('canvas'),5,true)}
@@ -313,6 +352,10 @@ function nextPhase(n){
 }
 function resolve(){
  if(!hero.hp){end(false);return}
+ if(superMove?.f.id){
+  if(superMove.f.hp)return;
+  breakCast(superMove)
+ }
  if(level===3&&phase===1&&foe.hp<=foe.max/2){nextPhase(2);return}
  if(level===3&&phase===2&&foe.hp<=foe.max/4){nextPhase(3);return}
  const finalBlow=squad.every(f=>!f.hp);
@@ -340,7 +383,7 @@ function knock(f,dir){
  if(f===hero){resetChain();clearCounter();queue=null}
 }
 const castTitle=.55,lockDelay=.3,castStart=castTitle+lockDelay;
-const superDodgeChance=[0,.12,.18,.24,.30];
+const superDodgeChance=[0,.18,.25,.32,.39];
 function breakCast(s){
  superMove=null;queue=null;
  for(const t of s.caught){
@@ -493,7 +536,10 @@ function burst(dt){
  }
  if(s.t<castTitle)return;
  if(returns.length){updateReturns(dt);if(superMove!==s)return}
- if(s.voidCast&&hero.dashCD>0)hero.dashCD=Math.max(0,hero.dashCD-dt);
+ // Once the title clears, fighters can move and cooldowns advance normally.
+ for(const actor of [hero,...squad]){
+  for(const k of ['guardCD','dashCD','skillCD'])actor[k]=actor[k]<=dt+1e-9?0:actor[k]-dt
+ }
  const elapsed=s.t-castStart;
  if(s.snow&&s.count){
   if(!s.caught.has(hero))dodgeDuringSuper(s,hero,dt);
@@ -550,8 +596,8 @@ function burst(dt){
   if(s.caught.has(hero)){
    interruptHit(hero,-hero.face,0);
    hero.impactTime=hero.stun=hero.evade=0;
-   hero.frozen=hero.ice=3;
-   const dmg=f.summoned?12:16;
+   hero.frozen=hero.ice=2;
+   const dmg=outgoing(f,hero,f.summoned?12:16);
    loseHP(hero,dmg);charge(hero,12);chain=combo=0;
    pop(hero.x,129+altitude(hero),'−'+dmg,aqua);
    if(!hero.hp)knock(hero,Math.sign(hero.x-f.x));
@@ -572,10 +618,11 @@ function burst(dt){
     continue
    }
    if(t===hero&&shield>0&&!s.voidCast)continue;
-   if(s.gear===3&&!s.blocked.has(t))t.ice=.62;
+   if(s.gear===3&&!s.blocked.has(t))t.ice=.40;
    const blocked=s.blocked.has(t);
    const full=f===hero?arts[s.gear][2][s.count-1]:(s.count===6?7+f.id:3+Math.floor(f.id/2));
-   const dmg=Math.max(1,round(full*(blocked?.2:1)*(f.summoned?.8:1)));
+   const base=Math.max(1,round(full*(blocked?.2:1)*(f.summoned?.8:1)));
+   const dmg=blocked?base:outgoing(f,t,base);
    if(!blocked)interruptHit(t,Math.sign(t.x-f.x),1,s.count===6?1.35:.84);
    loseHP(t,dmg);t.flash=blocked?.026:.064;charge(t,blocked?1:3);
    if(s.voidCast){
@@ -587,7 +634,7 @@ function burst(dt){
    sparks(t.x,t.floor+50+6*(s.count%3),blocked?blue:f.id?hues[f.id]:weapons[s.gear][6],blocked?4:7);
    if(f===hero)countHit();else chain=combo=0;
    if(s.count===6){
-    if(!blocked||!t.hp){knock(t,Math.sign(t.x-f.x));if(s.gear===3){t.down+=.33;t.ice=.62}if(s.gear===1||s.gear===4)t.fall.distance=53}
+    if(!blocked||!t.hp){knock(t,Math.sign(t.x-f.x));if(s.gear===3){t.down+=.2;t.ice=.40}if(s.gear===1||s.gear===4)t.fall.distance=53}
     pop(t.x,t.floor+140,blocked?'减伤':'6 连击',blocked?blue:gold)
    }
   }
@@ -606,7 +653,10 @@ function countHit(){combo=chain>0?combo+1:1;chain=1.12;record=Math.max(record,co
 function attack(f,move,target){
  const [name,frame,dmg,reach,wind,type,dash,fx='',recovery=.38]=move;
  f.attack={name,frame,dmg,reach,wind,type,dash,fx,recovery,target,moved:0,t:0,fired:false,gear:f===hero?weapon:0,mark:target.x};
- if(f.id&&chainOpeners.has(name))f.attack.chainStep=1;
+ if(f.id&&chainOpeners.has(name)){
+  f.attack.chainStep=1;
+  if(f.id<=3){f.attack.wind*=.91;f.attack.recovery*=.82}
+ }
  f.guard=false;f.face=target.x>=f.x?1:-1;setFlight(f,f.attack)
 }
 function playerAttack(kick,t){
@@ -630,18 +680,30 @@ function playerAttack(kick,t){
  }
  attack(h,m,t);const a=h.attack;
  if(basic&&kick){
-  a.recovery+=.06;
+  a.recovery+=.15;
   if(!weapon&&step===3){a.name='腾空重踢';a.reach+=14;a.dash+=8}
  }
  a.step=basic?step:0;
+ if(basic)a.pattern=(step>1?h.pattern:'')+(kick?'K':'P');
  if(!basic)resetChain();
  a.air=h.y>0;a.special=false;
  if(a.air){a.startY=h.y;a.startV=h.vy;a.dropX=clamp(Math.abs(t.x-h.x)-58,0,a.dash);a.gear=0}
  h.crouch=false
 }
+// The warning and cast resist control effects, but take normal damage.
+function armoredCast(f){return f!==hero&&(f.warning>0||superMove?.f===f)}
+function outgoing(f,t,damage){
+ if(!f.critical)return damage;
+ f.critical=false;
+ pop(t.x,altitude(t)+135,'暴击',gold,19);
+ burstFX(t.x,altitude(t)+53,gold,Math.sign(t.x-f.x)||1,1.28);
+ tone(870,175,.11,'triangle',.12);
+ return round(damage*1.5)
+}
 function facing(t,f){return (f.x-t.x)*t.face>0}
-function strike(f,t,a,allowGrace=false){
- if(!t.hp||t.down||t.safe||t.evade||t===hero&&shield>0||a.hitTargets?.has(t))return;
+function strike(f,t,a){
+ if(a.extra&&a.target!==t||a.bottle&&a.victim!==t)return;
+ if(!t.hp||t.down&&a.extra!==4||t.safe||t.evade||t===hero&&shield>0||a.hitTargets?.has(t))return;
  const d=(t.x-f.x)*f.face;
  if(a.ball){
    if(!ballOverlaps(f,a,t,a.ball))return
@@ -649,6 +711,7 @@ function strike(f,t,a,allowGrace=false){
  else if(a.antiAir){
    if(Math.abs(t.x-a.mark)>36||Math.abs(altitude(t)-f.floor-a.aimHeight)>38)return
  }
+ else if(a.bottle){/* The swept flight already selected a single target. */}
  else if(a.fixed){
    const radius=a.fx==='grand'?61:a.fx==='twins'||a.fx==='bolt'?40:32;
    if(Math.abs(t.x-a.mark)>radius)return
@@ -661,37 +724,51 @@ function strike(f,t,a,allowGrace=false){
  else if(a.antiAir){if(dy<=0)return}
  else if(a.up){if(dy< -18||dy>166)return}
  else if(a.air){if(dy>43||dy< -205)return}
- else if(!a.ball&&(dy< -54||dy>(a.type==='低'?16:a.type==='高'?84:65)||a.type==='高'&&t.crouch)){
+ else if(!a.ball&&!a.bottle&&(dy< -54||dy>(a.type==='低'?16:a.type==='高'?84:65)||a.type==='高'&&t.crouch)){
    if(t===hero)pop(t.x,100+altitude(t),'闪避',blue);return
- }
- if(allowGrace&&t===hero&&canDefend()&&facing(t,f)&&!armedAgainst(a)&&!has('guard')){
-   contact={f,attack:a,left:contactGrace};return
  }
  if(a.step)(a.hitTargets??=new Set()).add(t);
  const direction=t.x>f.x?1:-1,x=t.x-direction*22,y=a.ball?f.floor+a.ball.h:altitude(t)+(a.type==='低'?22:a.type==='高'?83:60);
- if(t.parry>0&&facing(t,f)&&(t!==hero||armedAgainst(a))){
-   burstFX(x,y,blue,direction,1.3,'guard');t.parry=0;if(t===hero)clearCounter();t.cool=t===hero?.13:3.6;
+ const riposte=f===hero&&!a.extra&&canRiposte(t,a);
+ if(facing(t,f)&&(t===hero?armedAgainst(a):t.parry>0||riposte)){
+   t.critical=true;t.pressure=0;
+   if(riposte){t.stun=t.impactTime=t.brace=t.prep=0;t.counterCD=3;t.v=0}
+   burstFX(x,y,blue,direction,1.3,'guard');t.parry=0;if(t===hero)clearCounter();t.cool=t===hero?.13:2.6;
    if(a.antiAir||a.fx==='purple'||isNote(a.fx)||['ice','burstIce','returnFish','redOrb','blueOrb','twins'].includes(a.fx)){
     a.reflected=true;reflectShot(f,t,a);charge(t,32);sparks(x,y,blue);pop(t.x,t.floor+128,'反弹',blue,16);melody([810,1210]);hud();return
    }
-   f.attack=null;f.stun=f.dizzy=1.5;f.seq=0;f.v=-direction*110;shake=4;stop=.075;
-   sparks(x,y,blue,19);charge(t,32);pop(t.x,t.floor+138,'完美招架',blue,18);melody([1000,1500]);hud();return
+   interruptHit(f,-direction,parryStun);f.stun=f.dizzy=parryStun;f.seq=0;f.v=-direction*92;shake=4;stop=.06;
+   if(riposte)counterStrike(t);
+   sparks(x,y,blue,19);charge(t,32);pop(t.x,t.floor+138,riposte?'防反':'完美招架',blue,18);melody([1000,1500]);hud();return
  }
  if(a.chainStep)a.connected=true;
  let dmg=a.dmg;
  if(t.guard&&facing(t,f)&&!(t.id&&a.type==='低')){
    burstFX(x,y,blue,direction,.9,'guard');dmg=Math.max(1,round(dmg*.18));sparks(x,y,blue,7);tone(580,250);pop(t.x,t.floor+124,'格挡',blue,14);charge(t,3);t.v=direction*53
  }else{
+   if(a.extra===4){
+    t.down=0;t.fall=null;t.stagger=0;t.vy=0;
+    hero.finish={...a.route,next:5,left:.46}
+   }
+   dmg=outgoing(f,t,dmg);
    const freeze=['ice','frost','burstIce'].includes(a.fx);
    t.flash=.08;shake=a.frame===1?2:4;stop=a.frame===1?.032:.052;
    const color=freeze?blue:f===hero?weapons[a.gear||0][6]:hues[f.id];
    const weight=a.up||a.fx==='heavyPunch'||a.dmg>=14?1.22:a.dmg>=9?1:.76;
-   interruptHit(t,direction,freeze?.62:t===hero?.34:a.frame===1?.18:.23,weight);
-   if(freeze)t.ice=.62;
+   if(!armoredCast(t)){
+    interruptHit(t,direction,freeze?.40:t===hero?.34:a.frame===1?.13:.17,weight);
+    if(t.id)t.pressure=1.25;
+    if(freeze)t.ice=.40
+   }
    burstFX(x,y,color,direction,weight);sparks(x,y,color,round(weight*10));
    stop=Math.max(stop,.042*weight);shake=Math.max(shake,3.1*weight);
    tone(162/weight,36,.12,'triangle',.116);
    if(a.gear)weaponImpact(a,x,y,direction,color);
+   if(armoredCast(t)){
+    charge(f,7);charge(t,6);countHit();hLink(a,t);
+    if(a.fx==='thunder'&&!a.paid){a.paid=true;loseHP(f,2,1)}
+    loseHP(t,dmg);pop(t.x+direction*20,100+altitude(t),'−'+dmg,white,17);hud();return
+   }
    t.stagger+=['slam','grand','quake'].includes(a.fx)?6:['low','fish','fire','thunder','slide','tide','bolt'].includes(a.fx)?3:a.frame===1?1:2;t.rest=2.1;
    if(a.fx==='twins'){a.spinHits=0;t.stun=.42}
    if(a.fx==='hook'){
@@ -705,29 +782,39 @@ function strike(f,t,a,allowGrace=false){
    }else{chain=combo=t.seq=0;queue=null;charge(t,12);charge(f,10)}
    t.v=a.fx==='twins'||a.caught?0:direction*(['sweep','whirl','rush','tide','jet'].includes(a.fx)?305:a.fx==='pinwheel'?-150:a.frame===1?74:126);
    if(a.aim>0&&t.y)t.vy=-340;
-   if(a.up||a.aim<0){t.vy=(a.frame===2?305:259);t.y=Math.max(1,t.y);t.stun=.30}
-   if(a.step===3&&a.target===t){
-    knock(t,direction);t.fall.distance=a.frame===2?57:a.gear?51:45;shake=Math.max(shake,5);stop=Math.max(stop,.068);
+   if(a.up||a.aim<0){t.vy=(a.frame===2?305:259);t.y=Math.max(1,t.y);t.stun=Math.max(t.stun,t.id?.22:.30)}
+   if(a.extra===4){
+    t.stun=.44;t.v=0;t.y=a.route.branch.high?Math.max(1,t.y):0;t.vy=a.route.branch.high?238:0;
+    pop(t.x,altitude(t)+137,a.name,gold,15)
+   }
+   if((a.step===3||a.extra===5)&&a.target===t){
+    knock(t,direction);t.fall.distance=a.extra===5?74:a.frame===2?57:a.gear?51:45;shake=Math.max(shake,5);stop=Math.max(stop,.068);
     burstFX(x,y,gold,direction,1.5);tone(152,28,.18,'triangle',.17)
    }
    if(a.fx==='heavyPunch'){
-    t.v=direction*210;t.stun=Math.max(t.stun,.26);
+    t.v=direction*210;t.stun=Math.max(t.stun,.20);
     shake=5;stop=.064;sparks(x,y,gold,18);tone(98,32,.17,'triangle',.18)
    }
-   if(a.fx==='bolt')t.stun=Math.max(t.stun,.55);
+   if(a.fx==='bolt')t.stun=Math.max(t.stun,.42);
    if(a.fx==='bass')t.stun=Math.max(t.stun,.4);
    if(a.fx==='returnFish'||a.fx==='echo')(a.followUps??=[]).push(t);
    if(!t.down&&(!a.step||t!==a.target)&&t.stagger>=(t.id===4?6:4))knock(t,direction)
  }
  loseHP(t,dmg);if(!t.hp&&!t.down)knock(t,direction);pop(t.x+direction*20,100+altitude(t),'−'+dmg,t===hero?'#ff8065':white,17);hud()
 }
-function resetChain(){hero.seq=hero.link=0;hero.chainTarget=null}
+function resetChain(){hero.seq=hero.link=0;hero.chainTarget=null;hero.pattern='';hero.finish=null}
 function hLink(a,t){
  if(!a.step||a.target!==t)return;
- if(a.step===3){resetChain();return}
- hero.seq=a.step;hero.chainTarget=t;hero.link=1.25
+ if(a.step===3){
+  resetChain();
+  if(!armoredCast(t)&&(a.pattern==='PPP'||a.pattern==='KKK')){
+   hero.finish={target:t,pattern:a.pattern,branch:a.branch,left:.55,next:4}
+  }
+  return
+ }
+ hero.pattern=a.pattern;hero.seq=a.step;hero.chainTarget=t;hero.link=1.25
 }
-const timers=['impactTime','evade','dashCD','skillCD','flash','stun','cool','parry','delay','down','safe','rest','brace','ice','link','dizzy'];
+const timers=['guardCD','pressure','counterCD','impactTime','evade','dashCD','skillCD','flash','stun','cool','parry','delay','down','safe','rest','brace','ice','link','dizzy'];
 function tickFighter(f,dt){
  const down=f.down,ice=f.ice;
  for(const k of timers)f[k]=f[k]<=dt+1e-9?0:f[k]-dt;
@@ -737,11 +824,16 @@ function tickFighter(f,dt){
  if(down&&!f.down){f.safe=f===hero?1.15:.82;pop(f.x,125+f.floor,'起身无敌',blue,14)}
  if(f.frozen&&f.hp){f.v=f.vy=0}
  else if(f.fall)fallStep(f,dt);else{f.x+=f.v*dt;f.v*=Math.exp(-9*dt);verticalStep(f,dt)}
+ if(f.walk&&!f.y&&!f.down&&!f.stun&&!f.evade){
+  const speed=f.id?enemies[f.id-1][2]:248*(haste?1.5:1);
+  f.stride=(f.stride+f.walk*f.face*speed*dt/13)%(Math.PI*2)
+ }
  f.running=false;f.walk=0;f.guard=f.brace>0;f.crouch=false
 }
 function advance(f,dt){
  const a=f.attack;if(!a||!f.hp)return;
  a.t+=dt;if(!a.fired)lunge(f,a);
+ if(a.bottle&&!a.fired)advanceBottle(f,a);
  if(a.fx==='purple'&&!a.fired)advancePurple(f,a);
  if(f.id===2&&!a.fired&&(a.fx==='twins'||a.fx==='redOrb'||a.fx==='blueOrb'))advanceBalls(f,a);
  if(a.air&&a.frame===2&&!a.fired){
@@ -767,8 +859,8 @@ function advance(f,dt){
    // The intended opponent is resolved first. A parry interrupts the rest of a sweep.
    strike(f,t,a);
    for(const other of squad){if(!f.attack)break;if(other!==t)strike(f,other,a)}
-  }else strike(f,t,a,true);
-  hud();resolve();if(mode!=='play'||intro||contact||f.attack!==a)return
+  }else strike(f,t,a);
+  hud();resolve();if(mode!=='play'||intro||f.attack!==a)return
  }
  if(f===hero&&a.step&&a.fired&&!a.fixed&&a.t-a.wind<=.075){
   for(const target of squad){
@@ -820,24 +912,25 @@ function advance(f,dt){
   if(linkEnemyStrike(f,a))return
  }
  if(a.t>a.wind+a.recovery){
-  if(f===hero&&a.nextKicks&&!queue&&a.step===f.seq&&f.link&&f.chainTarget===a.target&&a.target.hp&&!a.target.down){
-   queue={a:'kick',ttl:.2,aim:0,nextKicks:a.nextKicks-1}
+  if(f===hero&&a.pending?.length&&!queue&&a.step===f.seq&&f.link&&f.chainTarget===a.target&&a.target.hp&&!a.target.down){
+   queue={a:a.pending.shift(),ttl:.2,aim:0,pending:a.pending,branch:a.branch,buffered:true}
   }
   f.attack=null;
-  if(f.id){f.delay=rnd(.21,.46)-f.id*.031;if(f.summoned)f.delay+=.55;
-   if(Math.random()<.14+f.id*.065)f.brace=f.delay+.12}
+  if(f.id){f.delay=rnd(.16,.35)-f.id*.025;if(f.summoned)f.delay+=.43;
+   if(Math.random()<.24+f.id*.07)f.brace=f.delay+.12}
  }
 }
 function command(dt){
  const h=hero,t=nearest();
  if(h.frozen||isHooked()){h.guard=false;queue=null;return}
- if(h.counters&&!squad.some(e=>openStrike(e)&&h.counters.has(e.attack)))clearCounter();
+ if(h.counters&&!squad.some(e=>openStrike(e)&&h.counters.has(e.attack)&&e.attack.t-h.counters.get(e.attack)<parryWindow-1e-9))clearCounter();
  if(has('guard')&&!h.down){
    h.guard=true;h.crouch=false;h.attack=null;
    if(Math.abs(motion())>.25)h.face=Math.sign(motion());
    queue=null;return
  }
  if(!t)return;
+ if(h.finish&&continueBranch(dt))return;
  if(h.evade>0){
   dodgeStep(h,dt);return
  }
@@ -845,7 +938,7 @@ function command(dt){
    upperAttack(h.attack.frame===2,t);queue=null
  }
  if(!h.attack&&!h.stun&&!h.down&&!h.parry&&!has('guard'))h.face=t.x>=h.x?1:-1;
- if(h.attack&&!h.attack.up&&!h.attack.air&&!h.attack.special&&!h.attack.fired&&h.attack.t<.085&&!h.y&&h.attack.type!=='低'){
+ if(h.attack&&!h.attack.extra&&!h.attack.branch&&!h.attack.up&&!h.attack.air&&!h.attack.special&&!h.attack.fired&&h.attack.t<.085&&!h.y&&h.attack.type!=='低'){
    const elapsed=h.attack.t,kick=h.attack.frame===2;
    if(aimInput()<0)upperAttack(kick,t);
    else if(aimInput()>0){h.crouch=true;playerAttack(kick,t);h.attack.t=elapsed}
@@ -862,12 +955,12 @@ function command(dt){
     useSkill(t,queue.aim||aimInput());queue=null
    }
    else if(a==='kick'||a==='punch'){
-    const aim=queue.aim||aimInput();
+    const aim=queue.branch||queue.buffered?0:queue.aim||aimInput();
     if(((queue.jumpTap||aim<0)&&!h.y)||(h.y&&clock-h.jumpAt<=.085))upperAttack(a==='kick',t);
     else{
      if(queue.jumpTap)takeOff(h);
-     h.crouch=h.crouch||queue.duck||aim>0;playerAttack(a==='kick',t);
-     if(h.attack?.step&&queue.nextKicks)h.attack.nextKicks=queue.nextKicks
+     h.crouch=!queue.branch&&!queue.buffered&&(h.crouch||queue.duck||aim>0);playerAttack(a==='kick',t);
+     if(h.attack?.step){h.attack.pending=queue.pending;h.attack.branch=queue.branch}
     }
     queue=null
    }
@@ -886,7 +979,7 @@ function ai(e,dt){
  if(!e.attack&&!e.prep&&!e.parry&&!e.brace||e.attack?.fired&&e.attack.t>e.attack.wind+e.attack.recovery*.72)e.face=direction;
  else if(e.attack&&!e.attack.fixed&&!e.attack.fired&&e.attack.t<e.attack.wind*.48)e.face=direction;
  if(e.prep>0){
-   e.prep=Math.max(0,e.prep-dt);if(!e.prep)e.parry=.21;return
+   e.prep=Math.max(0,e.prep-dt);if(!e.prep)e.parry=parryWindow;return
  }
  if(e.warning>0){
   if(!e.hp||e.stun||e.down||hero.down||hero.safe){e.warning=0;e.readyAt=clock+.65;return}
@@ -936,12 +1029,18 @@ function ai(e,dt){
    }
    const practical=choices.filter(m=>!(hero.crouch&&m[5]==='高')&&!(hero.y>14&&m[5]==='低'));
    if(practical.length)choices=practical;
-   const punish=hero.attack?.fired&&Math.random()<.72;
+   // Prefer a quick punish after a miss and reach far enough to catch a retreat.
+   const retreat=hero.walk*e.face>.3&&gap>82;
+   if(retreat){
+    const chase=choices.filter(m=>m[3]>=gap+Math.min(50,m[4]*110));
+    if(chase.length)choices=chase
+   }
+   const punish=(hero.attack?.fired||hero.stun||hero.skillCD>1.25)&&Math.random()<.88;
    const move=(punish?choices.reduce((a,b)=>a[4]<b[4]?a:b):choices[Math.floor(Math.random()*choices.length)]).slice();e.last=moves.findIndex(m=>m[0]===move[0]);
    if(e.id===4&&phase>1){move[2]+=3;move[4]*=.88}
    if(e.summoned){move[4]+=.1;move[2]=round(move[2]*.8)}
    attack(e,move,hero);
-   if(phase===3)groupReady=clock+move[4]+.34
+   if(phase===3)groupReady=clock+move[4]+.25
  }else if(gap>69){e.walk=e.face;e.x+=e.face*(speed+(e.id===4&&phase>1?6:0))*dt}
 }
 function bounds(){
@@ -966,13 +1065,6 @@ function bounds(){
 }
 function update(dt){
  if(mode!=='play'&&mode!=='ko')return;
- if(contact){
-   contact.left-=dt;
-   if(contact.left>0&&!armedAgainst(contact.attack))return;
-   const {f,attack:a}=contact;contact=null;
-   if(f.hp&&f.attack===a){strike(f,hero,a);hud();resolve()}
-   return
- }
  if(stop>0){stop-=dt;return}
  shake=Math.max(0,shake-dt*32);
  for(let i=effects.length-1;i>=0;i--){const s=effects[i];s.x+=s.dx*dt;s.y-=s.dy*dt;if((s.life-=dt)<=0)effects.splice(i,1)}
@@ -993,32 +1085,8 @@ function update(dt){
  command(dt);if(superMove)return;
  for(const e of squad){ai(e,dt);if(superMove)return}
  advance(hero,dt);if(mode!=='play'||intro>0)return;
- for(const e of squad){advance(e,dt);if(contact||mode!=='play')return}
+ for(const e of squad){advance(e,dt);if(mode!=='play')return}
  bounds()
-}
-function drawGear(f,a,x,y){
- const id=a?a.gear:weapon;if(!id||!gearIcons[id])return;
- const p=a?clamp((a.t-a.wind)/a.recovery,0,1):0;
- ctx.save();ctx.translate(x,-y);ctx.scale(f.face,1);
- const wind=a?sat(a.t/a.wind):0;
- const reach=a?.frame===1;
- const swing=reach?ease(sat((wind-.35)/.65))*(1-ease(sat((p-.24)/.76))):0;
- if(reach&&(a.fx==='slam'||a.fx==='ice')){
-   const slam=a.fx==='slam',target=a.fired?a.mark:a.target.x;
-   const tx=clamp((target-x)*f.face,0,a.reach)-9;
-   const travel=slam?ease(sat(wind*1.4)):wind;
-   const arc=slam?140:55;
-   ctx.translate(32+(tx-32)*travel,-48-arc*4*wind*(1-wind)-Math.sin(p*Math.PI)*12);
-   ctx.rotate(slam?-.24*(1-wind):wind*6.28);
-   const k=(.72+(slam?.57:.22)*wind)*(1-ease(sat((p-.22)/.55)));
-   ctx.scale(k,k)
- }else{
-  const extension=a&&reach?clamp(a.reach-a.dash-92,12,53):0;
-  ctx.translate(30+extension*swing,-43-15*swing);
-  ctx.rotate(-.53+swing*(a?.fx==='lance'?.53:.76)-.52*Math.sin(wind*Math.PI));
-  const k=.71+.29*swing;ctx.scale(k,k)
- }
- ctx.drawImage(gearIcons[id],id===5?-36:-32,-32);ctx.restore()
 }
 function accent(f,a){
  const x=f.x,p=clamp((a.t-a.wind)/a.recovery,0,1),col=a.fx==='fire'?'#ff7133':a.fx==='beam'||a.fx==='frost'?blue:weapons[a.gear][6];
@@ -1070,7 +1138,7 @@ function drawActor(f){
    return
  }
  if(f.frozen&&f.hp){drawFrozen(f);return}
- if(f.impactTime>0&&!f.guard&&!f.ice){drawHurt(f,id,size);return}
+ if(f.impactTime>0&&!f.attack&&!f.guard&&!f.ice){drawHurt(f,id,size);return}
  if(superMove?.f===f){
    const s=superMove,p=sat((s.t-castStart)/Math.max(.12,s.beats[0]));
    frame=p<.38?0:(s.gear||f.id)?1:s.count%2?2:1;
@@ -1100,9 +1168,9 @@ function drawActor(f){
    const recoil=sat(f.flash/.08);
    angle=-.04-.075*recoil;frame=f.dizzy||f.stun>.14?3:0;x-=5*f.face*recoil
  }
- else if(f.walk&&!y){y+=Math.abs(Math.sin(clock*15))*5;angle=f.walk*f.face*.075}
+ else if(f.walk&&!y){y+=Math.sin(f.stride)**2*3;angle=f.walk*f.face*.045}
  else if(!y)y+=Math.sin(time*4+f.id)*1.2;
- if(f===hero&&a&&!a.step&&superMove?.f!==f)bladeTrail(f,a);
+
  if(f.guard||f.parry||f.safe||f===hero&&shield){
    ctx.strokeStyle=f.parry?white:blue;ctx.lineWidth=f.parry?5:2;
    ctx.beginPath();const bubble=f.safe||f===hero&&shield;ctx.ellipse(x+(bubble?0:f.face*31),-50-y,bubble?55:17,bubble?63:42,0,0,Math.PI*2);ctx.stroke()
@@ -1118,6 +1186,16 @@ function drawActor(f){
   x=f.x+f.face*(drive*(a.step===3?13:8)-load*7)*weight;
   angle=(-load*.13+drive*(a.type==='低'?.16:.075))*weight;
   y=f.y-load*4+(a.frame===2&&a.type!=='低'?drive*5:0)
+ }
+ if(a?.extra){
+  const drive=ease(sat(a.t/a.wind))*(1-ease(sat((a.t-a.wind)/a.recovery)));
+  const high=a.route.branch.high;
+  if(high)y+=drive*(a.extra===4?12:24);else y-=drive*8;
+  angle=drive*(high?-.19:.23);
+  ctx.save();ctx.translate(f.x,-f.y-(high?54:20));ctx.scale(f.face,high?1:.52);
+  ctx.globalAlpha=drive;
+  for(let i=0;i<3;i++)sweepArc(0,0,78+8*i,high?-1.3:-.76,drive*1.66,i===1?white:high?aqua:gold,5-i);
+  ctx.restore()
  }
  if(a?.caught){
   const p=a.t-a.wind,kick=p>.365;
@@ -1144,8 +1222,12 @@ function drawActor(f){
    ctx.globalAlpha=1;angle=f.evade?.13*f.stepDir*f.face:.13;y+=Math.abs(Math.sin(clock*18))*3
  }
  if(f.safe||f.evade)ctx.globalAlpha=f.evade?.55:.82;
+ const armed=f===hero&&weapon&&superMove?.f!==f&&!f.stun&&!f.evade;
+ const walking=f.walk&&!f.y&&!a&&!f.guard&&!f.parry&&!f.evade&&!f.stun&&!f.pass&&!f.warning&&!f.prep&&superMove?.f!==f;
  const usePose=f===hero&&superMove?.f!==f&&!f.guard&&(!f.crouch||a)&&!f.stun&&!f.parry&&(a||f.y>0);
- if(usePose){
+ if(armed)drawEquipped(f,a,weapon);
+ else if(walking)drawStride(f,id,size,x,y);
+ else if(usePose){
   const key=actionPose(a);
   if(a?.frame===2&&a.step===3){
    const rise=ease(sat(a.t/a.wind))*(1-ease(sat((a.t-a.wind)/a.recovery)));
@@ -1164,15 +1246,13 @@ function drawActor(f){
  if(a?.fx==='purple'&&!a.reflected&&superMove?.f!==f)drawPurple(a);
  if(f===hero&&!f.stun&&superMove?.f!==f&&!f.evade){
   if(a?.step&&a.frame===2)kickTrail(f,a,x,y);
-  if(a?.gear&&a.step&&!a.fixed)drawBasicGear(f,a,x,y);
-  else if(a?.up)upperArt(f,a,x,y);
+  if(a?.up)upperArt(f,a,x,y);
   else if(a?.air)airAttack(f,a,x,y);
   else if(a?.special&&a.aim)directionalArt(f,a,x,y);
   else if(a?.special){
-   if(['whirl','spear','mirror','bolt'].includes(a.fx))drawGear(f,a,x,y);
    if(!a.reflected)specialArt(f,a,x,y)
   }else if(a?.fixed){if(!a.reflected)drawThrow(f,a)}
-  else drawGear(f,a,x,y)
+
  }
  if(f.ice){
    ctx.fillStyle='#defaff';
@@ -1237,6 +1317,7 @@ function fightScene(){
  if(mode==='ko')label('K.O.',span/2,-ground/unit*.59,52,gold,8);
  ctx.restore();
  if(superMove)cutIn(superMove);
+ guardButton.classList.toggle('cooling',hero.guardCD>0);
  const dashText=hero.dashCD?(Math.ceil(hero.dashCD*10)/10).toFixed(1)+'s':'闪避';
  if(dodgeLabel.textContent!==dashText)dodgeLabel.textContent=dashText;
  $('#keys .dodge').classList.toggle('cooling',hero.dashCD>0);
@@ -1247,8 +1328,9 @@ function fightScene(){
  if(skillLabel.textContent!==text)skillLabel.textContent=text;
  skillButton.classList.toggle('cooling',hero.skillCD>0||hero.energy<specialCost);
  const step=hero.seq&&hero.chainTarget===nearest()&&!hero.y&&!aim&&!superMove?hero.seq+1:1;
- const p=aim<0?'升龙':aim>0?'冰刺':['','拳打','二拳','三拳'][step];
- const k=aim<0?'上挑':aim>0?'扫腿':['','脚踢','二踢','三踢'][step];
+ const branch=hero.finish?.branch||hero.attack?.route?.branch;
+ const p=branch&&!branch.high?'追拳':aim<0?'升龙':aim>0?'冰刺':['','拳打','二拳','三拳'][step];
+ const k=branch?.high?'追踢':aim<0?'上挑':aim>0?'扫腿':['','脚踢','二踢','三踢'][step];
  if(punchLabel.textContent!==p)punchLabel.textContent=p;
  if(kickLabel.textContent!==k)kickLabel.textContent=k;
 }

@@ -4,7 +4,7 @@ const weapons=[
  ['徒手','重拳击退近敌',6,95,.075,.175,'#ffe18f','jab'],
  ['扫把','横扫两侧，击退近敌',9,142,.14,.26,'#ffb544','sweep'],
  ['钢琴','从上方砸落，直接击倒',16,215,.42,.52,'#ffd269','slam'],
- ['塑料饮料瓶','投出冰瓶，冻住目标',7,256,.16,.34,'#69dcff','ice'],
+ ['塑料饮料瓶','普通攻击近身挥瓶，特殊技向前投出冰瓶',7,256,.16,.34,'#69dcff','ice'],
  ['咸鱼','两面拍击，叠加失衡',10,115,.12,.26,'#a4e3f9','fish'],
  ['流霞双刃枪','双头贯穿，向前突进',11,179,.19,.29,'#fc7961','lance'],
  ['琉光镜剑','闪到对手身后斩击',10,188,.15,.33,'#78f9df','blink'],
@@ -105,15 +105,18 @@ function itemUI(){
 // Each pair shares the three-hit counter, but uses its own tempo and reach.
 const weaponBasics={
  1:[['扫帚横抡','反手扫','大回旋'],['扫帚绊脚','低身回扫','卷尘踢'],10,144,.16,'低',27,'brushKick',.28],
- 3:[['冰瓶投掷','寒流投掷','碎冰爆投'],['汽水弹踢','瓶盖连射','高压爆踢'],9,162,.13,'中',24,'fizzKick',.23],
+ 3:[['瓶身直击','反手横敲','高压喷击'],['汽水弹踢','瓶盖连射','高压爆踢'],9,162,.13,'中',24,'fizzKick',.23],
  4:[['咸鱼拍击','反手鱼拍','巨浪重拍'],['鱼尾踢','浪花踢','浪涌翻踢'],11,128,.17,'中',26,'tailKick',.28],
  5:[['直刺','回马枪','贯星刺'],['枪托横踢','旋杆踢','破阵飞踢'],12,166,.18,'中',42,'poleKick',.3],
- 6:[['镜闪','折光斩','残镜斩'],['镜影踢','折返踢','碎镜连踢'],10,149,.12,'中',46,'mirrorKick',.24],
+ 6:[['镜刃横切','折光上斩','残镜斩'],['镜影踢','折返踢','碎镜连踢'],10,149,.12,'中',46,'mirrorKick',.24],
  7:[['紫电斩','回身劈','落雷斩'],['震雷踏','电弧踢','裂地重踏'],14,143,.205,'低',26,'stormKick',.34]
 };
 function armedBasic(id,kick,step,base){
  const [punches,kicks,...params]=weaponBasics[id];
- const m=kick?['',2,...params]:base.slice();
+ let m=kick?['',2,...params]:base.slice();
+ // Teleportation, freezing throws and returning projectiles belong to specials.
+ if(!kick&&id===3)m=['',1,7,step===3?162:106,.13,'中',18,'bottleJab',.21];
+ if(!kick&&id===6)m=['',1,10,133,.135,'中',28,'glassCut',.24];
  m[0]=(kick?kicks:punches)[step-1];
  return m
 }
@@ -129,57 +132,179 @@ function weaponImpact(a,x,y,dir,color){
   effects.push({x,y,dx:dir*speed*(.5+.4*Math.cos(i)),dy:speed*Math.sin(i*2.4),size:i%3+2,color:i%2?color:white,life,max:life})
  }
 }
-// Sample the same handle motion for the active weapon and its fading trail.
-function drawBasicGear(f,a,x,y){
- const id=a.gear,kick=a.frame===2,back=a.step===2,heavy=a.step===3;
- const u=sat(a.t/a.wind),p=sat((a.t-a.wind)/a.recovery),c=weapons[id][6];
- const recover=1-ease(sat((p-.13)/.87)),low=a.type==='低',reach=a.reach-a.dash;
- const thrust=id===5&&!kick,flat=id===1||id===4;
- ctx.save();ctx.translate(x,-y);ctx.scale(f.face,1);
- const pose=v=>{
-  const launch=ease(sat((v-.28)/.72))*recover,coil=Math.sin(Math.PI*sat(v/.8))*recover;
-  const lift=back?1:-1;
-  const start=-.53+lift*coil*(flat?.86:1.04);
-  let angle=start*(1-launch)+launch*(low?.32:thrust?0:back?-.3:.2);
-  const grip=29-10*coil+launch*(thrust?20:kick?5:13);
-  const h=-44+lift*coil*11+launch*(low?15:kick?1:-12);
-  const size=.72+launch*(heavy?.44:.31);
-  if(kick&&id===3)angle-=launch*2.45;
-  if(kick&&id===5)angle+=Math.PI*launch;
-  return [grip,h,angle,size]
- };
- const strength=ease(sat((u-.32)/.68))*(1-ease(sat(p/.68)));
- if(strength>0){
-  for(let i=3;i>=1;i--){
-   const [gx,gy,angle,k]=pose(sat(u-i*.095));
-   ctx.globalAlpha=(4-i)*.083*strength;poseGear(id,gx,gy,angle,k)
-  }
-  const r=reach-9,cy=low?-23:kick?-46:-56;
-  ctx.globalAlpha=strength;
-  if(kick&&id===3){
-   for(let i=0;i<10;i++){
-    const q=(i/10+a.t*3)%1;ctx.fillStyle=i%2?c:white;
-    ctx.fillRect(36+(r-30)*q,cy+Math.sin(i*21)*q*19,5+i%4,3)
-   }
-  }else if(thrust){
-   for(let i=-1;i<=1;i++)ray(26,cy+i*6,26+(r-26)*u,i===0?5:2,i?c:white)
-  }else{
-   ctx.save();ctx.translate(0,cy);ctx.scale(1,low?.26:flat?.4:.58);
-   const start=back?-.24:-1.26;
-   for(let i=0;i<3;i++)sweepArc(0,0,r-i*5,start+i*.08,1.52*u,i===1?white:c,5-i);
-   ctx.restore()
-  }
-  if(id===7){
-   ctx.strokeStyle='#f6ecff';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(25,cy);
-   for(let i=1;i<=8;i++)ctx.lineTo(25+(r-25)*i/8,cy+Math.sin(i*15+time*45)*12);
-   ctx.stroke()
-  }
-  if(id===6){ctx.globalAlpha=strength*.32;drawFighter(6,kick?4:1,23,-3,1,108)}
-  if(id===4||id===1)for(let i=0;i<7;i++){
-   ctx.fillStyle=i%2?c:white;ctx.fillRect(44+i*10,cy+Math.sin(i+u*5)*14,3,3)
-  }
+// Local coordinates use the supporting foot as ground. Each pose sets the hand,
+// shaft angle, weight transfer, hip drop and leading ankle. The off-hand follows the shaft.
+const stances={
+ 1:{grip:[12,-44,-1.04,2,1,29,-6],two:18,scale:1.18,load:-1.63,
+    fist:[[35,-50,.05,11,4],[28,-43,-.46,6,6],[39,-33,.22,15,8]],
+    boot:[[10,-48,-1.43,-4,5,61,-14],[2,-49,-1.85,-7,9,65,-20],[13,-56,-1.56,-8,3,68,-30]],cast:[25,-46,.16,8,6]},
+ 3:{grip:[28,-49,-1.27,-1,0,23,-6],two:0,scale:.68,load:-2.4,
+    fist:[[48,-56,-.15,9,0],[35,-45,-.7,4,4],[47,-52,.06,14,6]],
+    boot:[[2,-45,-1.1,-6,0,56,-44],[15,-57,-.32,-4,2,61,-35],[0,-57,-1.85,-10,-3,57,-65]],cast:[42,-55,-.32,13,4]},
+ 4:{grip:[19,-37,.31,4,3,32,-6],two:0,scale:1.02,load:-1.92,
+    fist:[[42,-46,.27,12,6],[31,-54,-.42,7,0],[39,-42,.47,17,8]],
+    boot:[[18,-54,-1.63,-5,2,57,-37],[0,-46,-2.56,-6,5,66,-26],[-8,-47,-2.85,-10,0,63,-52]],cast:[44,-47,-.24,11,2]},
+ 5:{grip:[9,-39,-.18,6,4,34,-6],two:23,scale:1.22,load:-.45,
+    fist:[[32,-53,-.04,14,4],[23,-42,-.26,9,6],[42,-55,0,17,5]],
+    boot:[[11,-50,-1.5,-3,2,62,-35],[0,-37,-2.87,-6,3,66,-41],[13,-57,-1.35,0,-6,72,-52]],cast:[44,-50,-.04,17,7]},
+ 6:{grip:[24,-43,-.73,0,0,26,-6],two:0,scale:.97,load:-2.12,
+    fist:[[42,-50,-.05,10,1],[37,-53,-.77,7,0],[45,-39,.23,13,7]],
+    boot:[[4,-48,-2.3,-6,1,62,-48],[-4,-43,-2.7,-8,0,59,-59],[9,-57,-1.8,-8,-5,72,-42]],cast:[40,-39,.37,16,10]},
+ 7:{grip:[26,-43,-1.12,4,6,35,-6],two:13,scale:1.08,load:-2.23,
+    fist:[[34,-41,.21,14,7],[25,-47,-.43,8,5],[36,-30,.31,15,11]],
+    boot:[[8,-56,-1.9,3,7,54,-10],[15,-46,-1.48,-6,6,59,-26],[2,-50,-2.01,6,12,63,-8]],cast:[34,-31,.43,14,10]}
+};
+const legColors=[
+ ['#242340','#484c77','#da2639'],['#221932','#473148','#392339'],
+ ['#ffe2d3','#fff2de','#76bade'],['#52332f','#996128','#f3aa20'],
+ ['#162240','#315b82','#99e8ff'],['#151932','#485584','#d8eeff']
+];
+function jointLine(points,width,color){
+ ctx.lineJoin='round';ctx.lineCap='round';ctx.strokeStyle=color;ctx.lineWidth=width;
+ ctx.beginPath();ctx.moveTo(round(points[0]),round(points[1]));
+ for(let i=2;i<points.length;i+=2)ctx.lineTo(round(points[i]),round(points[i+1]));
+ ctx.stroke()
+}
+function bootLeg(id,hx,hy,ax,ay,bend,tilt=0){
+ const [dark,light,shoe]=legColors[id],w=id===2?10:id===3?12:16;
+ const kx=(hx+ax)*.5+bend,ky=(hy+ay)*.5-Math.max(0,-ay-10)*.18;
+ const path=[hx,hy,kx,ky,ax,ay];
+ jointLine(path,w+5,ink);jointLine(path,w,dark);
+ jointLine([hx,hy-4,kx+2,ky-3,ax+2,ay-2],w*.38,light);
+ if(!id)jointLine([hx-4,hy-3,kx-5,ky,ax-4,ay],2.5,white);
+ ctx.save();ctx.translate(round(ax),round(ay));ctx.rotate(tilt);
+ ctx.fillStyle=ink;ctx.fillRect(-10,-6,20,11);ctx.fillRect(-10,-2,25,9);
+ ctx.fillStyle=shoe;ctx.fillRect(-7,-4,15,8);ctx.fillRect(5,0,7,4);
+ ctx.fillStyle=white;ctx.fillRect(-7,3,19,2);ctx.fillRect(1,-3,5,2);ctx.restore()
+}
+function gait(f){
+ const s=Math.sin(f.stride),q=Math.cos(f.stride);
+ return [s*22,-6-12*Math.max(0,q),-6-12*Math.max(0,-q)]
+}
+function drawStride(f,id,size,x,y){
+ const s=sprites[id][0],w=round(s.w*size/224),h=round(s.h*size/224);
+ const [step,front,rear]=gait(f),lift=y-f.y,hip=-h*(id===3?.19:.25)-lift;
+ ctx.save();ctx.translate(round(x),-round(f.y));ctx.scale(f.face,1);
+ const k=size/110;ctx.scale(k,k);
+ bootLeg(id,-8,hip/k,-12-step,rear,5+Math.max(0,-rear-6));
+ bootLeg(id,9,hip/k,12+step,front,8+Math.max(0,-front-6));
+ ctx.scale(1/k,1/k);
+ const crop=id===3?.83:id===2?.79:.743;
+ ctx.translate(0,-lift);ctx.rotate(.035*f.walk*f.face);
+ ctx.drawImage(s.img,0,0,s.img.width,round(s.img.height*crop),-round(w/2),-h,w,round(h*crop));
+ ctx.restore()
+}
+function armedPose(f,a,id){
+ const spec=stances[id],v=spec.grip.slice(),walking=!a&&f.walk&&!f.y;
+ let load=0,drive=0,recover=0,rear=-v[5],ry=-6;
+ if(walking){
+  const [step,front,back]=gait(f);v[5]=12+step;rear=-12-step;v[6]=front;ry=back;
+  v[3]+=f.face*f.walk*3;v[4]-=Math.sin(f.stride)**2*3;v[2]+=Math.sin(f.stride)*.10
+ }else if(f.guard||f.parry){v[0]=22;v[1]=-46;v[2]=-1.36;v[4]+=6}
+ else if(f.crouch){v[4]=19;v[1]+=17;v[2]=-.38;v[5]+=5}
+ else if(!a){v[1]+=Math.sin(time*4)*1.6;v[4]+=Math.sin(time*4)*1.1}
+ if(f.y){ry=-17;rear=-19;v[5]=22;v[6]=-27}
+ if(a){
+  const u=sat(a.t/(a.bottle?a.releaseAt:a.wind)),p=sat((a.t-a.wind)/a.recovery),kick=a.frame===2;
+  const back=a.step===2,heavy=a.step===3;
+  recover=ease(sat((p-.11)/.89));
+  load=Math.sin(Math.PI*sat(u/.68))*(1-recover);
+  drive=ease(sat((u-.32)/.68))*(1-recover);
+  let pose=a.special?spec.cast:kick?spec.boot[(a.step||1)-1]:spec.fist[(a.step||1)-1];
+  if(a.aim<0||a.up)pose=[25,-72,-1.12,1,-3,31,-22];
+  else if(a.aim>0)pose=[27,-30,.98,8,11,41,-13];
+  else if(a.air)pose=kick?[5,-41,-2.1,-7,3,48,-4]:[39,-44,.67,12,2,26,-19];
+  else if(!a.step&&!a.special&&a.type==='低')pose=kick?[8,-29,-1.88,-6,17,67,-8]:[31,-26,.29,13,16];
+  if(a.extra)pose=a.route.branch.high?(a.extra===4?[10,-48,-1.38,-3,1,52,-50]:[20,-51,-1.28,-9,-6,63,-66]):(a.extra===4?[37,-30,.18,14,10]:[43,-23,.38,17,14]);
+  for(let j=0;j<pose.length;j++)v[j]+=(pose[j]-v[j])*drive;
+  v[0]-=load*(back?7:15);v[1]+=load*(kick?2:back?10:-9);
+  v[2]+=load*((back&&!kick?.72:spec.load)-spec.grip[2]);
+  v[3]-=load*(heavy?10:6);v[4]+=load*(heavy?8:4);
+  if(kick){v[5]-=load*9;v[6]-=load*22;rear+=drive*14}
+  if(a.fx==='whirl')v[2]-=Math.PI*2*ease(sat((u+p*.65)/1.42));
+  if(a.fx==='bolt')v[2]-=.66*load;
+  if(a.bottle)v[0]-=10*drive
  }
- ctx.globalAlpha=1;
- const [gx,gy,angle,k]=pose(u);poseGear(id,gx,gy,angle,k);
+ return {v,load,drive,recover,rear,ry}
+}
+function sleeve(sx,sy,hx,hy,near){
+ const reach=Math.hypot(hx-sx,hy-sy),bend=Math.sqrt(Math.max(0,22*22-reach*reach*.25));
+ const ex=(sx+hx)*.5-bend*.52,ey=(sy+hy)*.5+bend*.83;
+ const path=[sx,sy,ex,ey,hx,hy];
+ jointLine(path,20,ink);jointLine(path,15,near?'#be1729':'#881434');
+ jointLine([sx,sy-4,ex,ey-4,hx,hy-4],5,near?'#fc4633':'#e02a32');
+ jointLine([sx,sy-5,ex,ey-5,hx,hy-5],2,white)
+}
+function knuckles(x,y){
+ x=round(x);y=round(y);
+ ctx.fillStyle=ink;ctx.fillRect(x-8,y-7,16,15);ctx.fillRect(x-6,y-9,12,18);
+ ctx.fillStyle='#ef854f';ctx.fillRect(x-6,y-5,12,11);
+ ctx.fillStyle='#ffcca1';ctx.fillRect(x-5,y-6,10,8);
+ ctx.fillStyle='#fff1bb';ctx.fillRect(x-4,y-5,6,2)
+}
+function drawEquipped(f,a,id){
+ const spec=stances[id],{v,load,drive,recover,rear,ry}=armedPose(f,a,id);
+ const [gx,gy,angle,lean,drop,foot,fy]=v,kick=a?.frame===2;
+ const hip=lean*.42,hy=-32+drop,shoulder=lean,sy=hy-22;
+ const two=spec.two&&!(a?.fixed&&id!==7),reach=two?spec.two*spec.scale:0;
+ const ox=two?gx+Math.cos(angle)*reach:lean+17-drive*18;
+ const oy=two?gy+Math.sin(angle)*reach:sy+4+load*5;
+ const color=weapons[id][6],throwing=a?.special&&(a.fx==='burstIce'||a.fx==='returnFish');
+ ctx.save();ctx.translate(round(f.x),-round(f.y));ctx.scale(f.face,1);
+ if(a?.step&&drive>.04){
+  ctx.save();ctx.globalAlpha*=drive*.81;
+  const reach=a.reach-a.dash-10;
+  if(!kick){
+   if(id===5||id===3){
+    const end=gx+Math.cos(angle)*32;
+    for(let i=-2;i<=2;i++)ray(end,gy+i*4,end+(reach-end)*drive,2,i?color:white)
+   }else{
+    ctx.save();ctx.translate(gx,gy);ctx.scale(1,id===1?.48:.82);
+    for(let j=0;j<3;j++)sweepArc(0,0,Math.max(15,reach-gx-j*5),angle-(a.step===2?.15:1.24),1.46*drive,j===1?white:color,4-j);
+    ctx.restore()
+   }
+  }
+  if(id===7)for(let j=0;j<7;j++){
+   const x=22+j*11;ctx.fillStyle=j%2?white:color;ctx.fillRect(x,(kick?fy:gy)+Math.sin(28*time+7*j)*7,10,3)
+  }
+  if(id===1||id===4||id===3)for(let i=0;i<8;i++){
+   ctx.fillStyle=i%2?color:white;ctx.fillRect(33+8*i,(kick?fy:gy)+Math.sin(i+drive*5)*14,3,3)
+  }
+  ctx.restore()
+ }
+ bootLeg(0,hip-7,hy,rear,ry,-6+Math.max(0,-ry-6)*.6);
+ bootLeg(0,hip+7,hy,foot,fy,9+load*5-(kick?drive*8:0),kick?-.92*drive:0);
+ sleeve(shoulder+10,sy,ox,oy,false);
+ const body=[hip,hy-1,shoulder,sy];
+ jointLine(body,39,ink);jointLine(body,34,'#9e1128');
+ jointLine([hip,hy-5,shoulder,sy],29,'#df2128');
+ jointLine([hip+5,hy+1,shoulder+7,sy],3,ink);
+ jointLine([hip+6,hy-4,shoulder+8,sy],2,white);
+ jointLine([hip-14,hy+1,hip+13,hy+1],5,ink);
+ ctx.fillStyle='#ffab2e';ctx.fillRect(round(hip+3),round(hy-1),6,4);
+ const keyX=hip-12+Math.sin(f.stride)*2+load*4;
+ sweepArc(keyX,hy+7,4,0,6.284,gold,3);
+ jointLine([keyX,hy+10,keyX+2,hy+19,keyX+5,hy+18],3,gold);
+ // Keep the original face and hair. The torso, limbs, hands and weapon share one pose.
+ const head=sprites[0][drive>.54?1:0].img;
+ ctx.save();ctx.translate(round(shoulder-3),round(sy-1));ctx.rotate((lean-3)*.011);
+ ctx.beginPath();ctx.moveTo(-31,-54);ctx.lineTo(31,-54);ctx.lineTo(31,-14);ctx.lineTo(19,1);ctx.lineTo(-16,1);ctx.lineTo(-31,-18);ctx.closePath();ctx.clip();
+ ctx.drawImage(head,round(head.width*.115),0,round(head.width*.675),round(head.height*.475),-31,-54,62,55);
+ ctx.restore();
+ sleeve(shoulder-13,sy+2,gx,gy,true);
+ if(!throwing||a.bottle&&a.t<a.releaseAt){
+  ctx.save();ctx.translate(round(gx),round(gy));ctx.rotate(angle);
+  ctx.scale(spec.scale,spec.scale);
+  if(id===1||id===5)jointLine([-17,0,40,0],6,ink);
+  if(id===5){
+   jointLine([-27,0,41,0],4,gold);
+   ctx.translate(25,0);ctx.scale(.65,.78)
+  }
+  gearShape(ctx,id);
+  if(id===7){ctx.fillStyle='#6f43ab';ctx.fillRect(15,3,26,5);ctx.fillStyle='#fff3fe';ctx.fillRect(17,-7,23,2)}
+  if(id===5||id===6){ctx.fillStyle=color;ctx.fillRect(-14,-4,9,8);ctx.fillStyle=white;ctx.fillRect(-12,-3,4,2)}
+  ctx.restore()
+ }
+ knuckles(ox,oy);knuckles(gx,gy);
  ctx.restore()
 }

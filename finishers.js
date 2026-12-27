@@ -10,6 +10,15 @@ const arts=[
  ['镜影千斩',[.17,.32,.47,.62,.77,1.02],[7,6,6,6,6,14]],
  ['暮雷天坠',[.29,.43,.57,.71,.85,1.17],[5,5,5,5,5,23]]
 ];
+// Scale cumulative damage, so six rounds of rounding cannot distort a full combo.
+for(const id of [0,1,3,4,5,6,7]){
+ let total=0,paid=0;
+ arts[id][2]=arts[id][2].map(hit=>{
+  total+=hit;
+  const next=Math.round(total*1.3),damage=next-paid;
+  paid=next;return damage
+ })
+}
 const enemyBeats=[0,.13,.26,.39,.52,.65];
 const sat=x=>clamp(x,0,1),ease=x=>x*x*(3-2*x);
 function poseGear(id,x,y,angle,scale=1,face=1){
