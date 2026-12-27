@@ -1,7 +1,7 @@
 'use strict';
 // Autonomous projectiles use arena coordinates, independent of the caster after release.
 let volleys=[],speech=null;
-const flightRate=1.22;
+const flightRate=1.12;
 const summonOrder=[1,3,2];
 const summonLines=['赵逢奥老师，我还记得你','愤怒的哈基米','冰冰冰冰冰'];
 const specials=new Set(['purple','counterBlink','redOrb','blueOrb','twins','keys','hook','laser','treble','bassNote','rain','keyBlock','dive','ambush']);
@@ -44,7 +44,7 @@ function allyStep(e,dt){
   e.floor=0;e.y=k.start+(k.floor-k.start)*ease(p)+94*4*p*(1-p);
   e.face=hero.x>e.x?1:-1;
   if(p>=1){
-   e.leap=null;e.floor=k.floor;e.y=e.vy=0;e.nextLeap=clock+rnd(1.8,2.65);
+   e.leap=null;e.floor=k.floor;e.y=e.vy=0;e.nextLeap=clock+rnd(1.8,2.65)+(e.id===2?.45:0);
    const kick=e.id===3;
    attack(e,[[null,'闪身追拳','冰星突袭','飞扑追踢'][e.id],kick?2:1,6+e.id,135,.24,'中',28,'ambush',.32],hero);
    sparks(e.x,e.floor+6,hues[e.id],7)
@@ -70,7 +70,7 @@ function enemyTechnique(e,gap){
  }
  if(e.id===2&&clock>=e.keysAt&&gap<410){
   attack(e,['键语',1,0,410,.26,'中',0,'keys',.35],hero);
-  e.keysAt=clock+rnd(4.1,6.4);return true
+  e.keysAt=clock+rnd(5.3,7.6);return true
  }
  if(e.id===3){
   if(clock>=e.prismAt){

@@ -1,5 +1,5 @@
 'use strict';
-const playerMaxHP=150;
+const playerMaxHP=180;
 const enemies=[
  ['赵逢奥',605,258,[['疾风拳',1,8,92,.48,'高',17],['回旋踢',2,12,114,.56,'中',29]]],
  ['贾子傲',730,264,[['赤焰球',1,10,148,.49,'高',0,'redOrb'],['冰蓝球',1,12,174,.59,'低',0,'blueOrb'],['两仪回旋',1,7,248,.61,'中',0,'twins',.58]]],
@@ -44,7 +44,7 @@ function goHome(){root.classList.remove('cinema');sequence=null;mirrorFight=fals
 $('#homeBtn').onclick=goHome;
 function help(){
  let paused=mode==='pause';setMode('help');
- panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 沿移动方向闪避，静止时后撤，冷却 3 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。下推摇杆或按住 S / ↓ 下蹲，松开站起。二段跳登上床铺或云台。下推摇杆再点起跳，或按 S ＋ W，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　装备不同武器会改变普通拳脚。饮料瓶普攻近身挥击，点特殊向前投瓶，命中首个敌人。拳脚可混接三段，三连拳或三连踢命中后可追击，不续招则击倒。可连点或混接，打空或受击会中断。<br><b>五连击</b>　拳拳拳踢踢，或踢踢踢拳拳。无需方向，可提前输入。第三击后 0.55 秒内接第四击，再于 0.46 秒内接第五击，最后一击击飞倒地。<br><b>下推＋踢</b> 扫堂腿　<b>下推＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。松开后 0.25 秒可再次格挡。离开锁定区域可以避开大招。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，仅在命中前 0.3 秒内点按格挡。近战震晕 0.8 秒，飞行物半伤反弹。招架后首次未被格挡的命中造成 1.5 倍伤害。敌人连续挨打时可能防反。提前按住仅减伤，大招不可招架。「无量空处」从赵逢奥向外扩散，逃出边界可避开。面朝赵逢奥按住格挡可减伤并免于倒地，无敌道具无效。「冰冰冰」无法格挡，锁定后及时移开。雪花命中会冻结 2 秒，普通冰冻持续 0.4 秒。鱼钩命中后会强制追击两次。「轻松绷住」覆盖所有高度，需横向移开。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。普通攻击只扣血，敌方特殊攻击打断你的大招会返还 70 点能量。冰冻中的敌人无法闪避大招。敌方开大后仍会受伤，但不会被打断。大招不显示预警区。标题消失 0.3 秒后锁定位置，首击前移出范围即可避开。起身后玩家无敌 0.75 秒，敌人无敌 0.5 秒。<br><b>武器</b>　战前选择，开战后锁定。主键盘或小键盘 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。能量不足时改为普通拳击。左右移动＋拳脚仍为普通攻击。<br><b>受击还击</b>　普通受击时按 I 或点「还击」，消耗 50 能量抢回先手，接拳脚连招。<br><b>优绩主义</b>　当前浏览器累计通关三次解锁。命中后无敌掌掴六次。大招撕碎试卷并进入镜像战，之后需四关全程无伤才能取回。</div>'+moveList()+'<div class="roster"></div>','退出说明',paused?pause:goHome);
+ panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 向面朝的方向闪避，冷却 3 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。下推摇杆或按住 S / ↓ 下蹲，松开站起。二段跳登上床铺或云台。下推摇杆再点起跳，或按 S ＋ W，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　装备不同武器会改变普通拳脚。饮料瓶普攻近身挥击，点特殊向前投瓶，命中首个敌人。拳脚可混接三段，三连拳或三连踢命中后可追击，不续招则击倒。可连点或混接，打空或受击会中断。<br><b>五连击</b>　拳拳拳踢踢，或踢踢踢拳拳。无需方向，可提前输入。第三击后 0.55 秒内接第四击，再于 0.46 秒内接第五击，最后一击击飞倒地。<br><b>下推＋踢</b> 扫堂腿　<b>下推＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。松开后 0.25 秒可再次格挡。离开锁定区域可以避开大招。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，仅在命中前 0.3 秒内点按格挡。近战震晕 0.8 秒，飞行物半伤反弹。招架后首次未被格挡的命中造成 1.5 倍伤害。敌人连续挨打时可能防反。提前按住仅减伤，大招不可招架。「无量空处」从赵逢奥向外扩散，逃出边界可避开。面朝赵逢奥按住格挡可减伤并免于倒地，无敌道具无效。「冰冰冰」无法格挡，锁定后可跑出范围，或在雪花命中前闪避穿过。雪花命中会冻结 2 秒，普通冰冻持续 0.4 秒。鱼钩命中后会强制追击两次。「轻松绷住」覆盖所有高度，需横向移开。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。普通攻击只扣血，敌方特殊攻击打断你的大招会返还 70 点能量。冰冻中的敌人无法闪避大招。敌方开大后仍会受伤，但不会被打断。大招不显示预警区。标题消失 0.3 秒后锁定位置，首击前移出范围即可避开。起身后玩家无敌 0.75 秒，敌人无敌 0.5 秒。<br><b>武器</b>　战前选择，开战后锁定。主键盘或小键盘 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。能量不足时改为普通拳击。左右移动＋拳脚仍为普通攻击。<br><b>受击还击</b>　普通受击时按 I 或点「还击」，消耗 50 能量抢回先手，接拳脚连招。<br><b>优绩主义</b>　当前浏览器累计通关三次解锁。命中后无敌掌掴六次。大招撕碎试卷并进入镜像战，之后需四关全程无伤才能取回。</div>'+moveList()+'<div class="roster"></div>','退出说明',paused?pause:goHome);
  $('#box').scrollTop=$('#details').scrollTop=0;
  if(ready)enemies.forEach(([name],i)=>{let b=document.createElement('span'),c=surface(64,64);portrait(c,i+1,true);b.append(c,name);$('.roster').append(b)})
 }
@@ -103,14 +103,19 @@ let stickSide=0,stickDown=false,stickUp=false;
 function duckHeld(){return stickDown||has('duck')}
 function canDrop(){return hero.floor&&!hero.y&&duckHeld()}
 function directionInput(side){
- if(side&&superMove?.f&&superMove.f!==hero&&!superMove.count)hero.face=side
+ if(side&&!hero.evade&&superMove?.f&&superMove.f!==hero&&!superMove.count)hero.face=side
 }
 function startDodge(f,d){
- if(!d||intro||f.leap||f.ice||f.frozen||f.dashCD||f.evade||f.stun||f.attack||f.down||f.y||f.parry||f.prep||f.warning)return false;
+ const snowDodge=f===hero&&superMove?.snow;
+ if(f===hero)d=f.face;
+ const cancelRecovery=snowDodge&&f.attack?.fired;
+ if(!d||intro||f.leap||f.ice||f.frozen||f.dashCD||f.evade||f.stun||(f.attack&&!cancelRecovery)||f.down||f.y||f.parry||f.prep||f.warning)return false;
  if(superMove){
   const s=superMove;
   if(f===s.f||s.caught.has(f)||s.count||s.t<castTitle)return false;
  }
+ if(cancelRecovery)f.attack=null;
+ if(snowDodge)superMove.evadeUntil=superMove.t+.30;
  f.stepDir=d;f.evade=.24;f.dashCD=f===hero?playerDashCooldown:2.65-f.id*.18;
  f.guard=f.crouch=false;f.pass=f.brace=0;
  if(f===hero){clearCounter();queue=null;resetChain()}else f.delay=.29;
@@ -169,8 +174,7 @@ function press(id,a){
  if(a==='left'||a==='right')directionInput(a==='right'?1:-1);
 
  if(a==='dash'){
-  const side=Math.abs(motion())>.25?Math.sign(motion()):-hero.face;
-  startDodge(hero,side);return
+  startDodge(hero);return
  }
  if(a==='jump'&&hero.y&&hero.airSpent)return;
  if(a==='jump'&&queue&&['kick','punch'].includes(queue.a)){queue.jumpTap=true;return}
@@ -439,9 +443,9 @@ function beginSuper(f){
  // One cast, one stationary zone shared by every opposing fighter.
  const voidCast=f.id===1,snow=f.id===2,piano=f.id===4&&phase===1,rush=f.id===4&&phase>1;
  const zone=voidCast?{x:f.x,floor:altitude(f),radius:voidReach()}:
-  {x:focus.x,floor:focus.floor,radius:f.id===4?span:f.id?[0,0,104,108][f.id]:100,height:snow?88:78,fullWidth:f.id===4,fullHeight:f.id===3};
+  {x:focus.x,floor:focus.floor,radius:f.id===4?span:f.id?[0,0,92,108][f.id]:100,height:snow?88:78,fullWidth:f.id===4,fullHeight:f.id===3};
  const name=f.mirror?'收拾这几个区':piano?'钢琴王子':f.id?skills[f.id]:arts[gear][0];
- const travel=piano?.40:rush?.38:voidCast?.46:snow?.35:f.id===3?.49:[3,4,5].includes(gear)?.445/flightRate:.445;
+ const travel=piano?.435:rush?.38:voidCast?.46:snow?.40:f.id===3?.49:[3,4,5].includes(gear)?.445/flightRate:.445;
  const pattern=voidCast?[0,.19,.38,.57,.76,1.03]:piano?[0,.12,.24,.36,.48,.68]:rush?[0,.055,.11,.42,.475,.53]:f.id?enemyBeats:arts[gear][1];
  const beats=pattern.map(t=>t+travel-pattern[0]);
  superMove={f,gear,name,voidCast,snow,unblockable:snow,piano,rush,beats,targets,focus,zone,iced:new Set(targets.filter(t=>t.id&&(t.ice||t.frozen))),locked:false,startX:f.x,t:0,count:0,blocked:new Set(),caught:new Set(),plans:new Map(),travel};
@@ -567,7 +571,7 @@ function burst(dt){
  if(s.unblockable&&s.caught.has(hero)){
   hero.guard=false;hero.walk=0;queue=null
  }else if(f!==hero){
-  if((s.rush||!s.count||!s.blocked.has(hero))&&Math.abs(motion())>.25)hero.face=Math.sign(motion());
+  if(!hero.evade&&(s.rush||!s.count||!s.blocked.has(hero))&&Math.abs(motion())>.25)hero.face=Math.sign(motion());
   hero.guard=!s.unblockable&&(has('guard')||s.blocked.has(hero));
   if(s.caught.has(hero)&&(!s.voidCast||s.count<6)&&hero.guard&&(s.rush?hero.face===-f.face:facing(hero,f)))s.blocked.add(hero)
  }
@@ -587,7 +591,7 @@ function burst(dt){
   else tickFreeze(hero,dt);
   if(superMove!==s)return;
   if(elapsed>=s.travel+.34){
-   f.delay=.58;if(reinforcements.length)groupReady=clock+.55;
+   f.delay=.82;if(reinforcements.length)groupReady=clock+.55;
    queue=null;superMove=null;resolve()
   }
   return
@@ -621,6 +625,10 @@ function burst(dt){
  if(returnHit||!s.count&&(s.voidCast||elapsed>=s.travel)){
   for(const t of targets){
    if(s.caught.has(t))continue;
+   // The last 60 ms cover the end of the roll even at a wall. No other super inherits this grace.
+   if(s.snow&&t===hero&&(t.evade>0||castStart+s.travel<=(s.evadeUntil||0)+1e-9)){
+    pop(t.x,111+altitude(t),'闪避',aqua,16);sparks(t.x,altitude(t)+51,aqua,10);continue
+   }
    if(!(s.voidCast?sweptVoid(s,t):insideSuperZone(s,t))||t===hero&&shield&&!s.voidCast){
     if(s.voidCast){
      if(elapsed<s.travel)continue;
@@ -993,8 +1001,11 @@ function advance(f,dt){
    queue={a:a.pending.shift(),ttl:.2,aim:0,pending:a.pending,branch:a.branch,buffered:true,flow:alternate?a.frame:0}
   }
   f.attack=null;
-  if(f.id){f.delay=rnd(.16,.35)-f.id*.025;if(f.summoned)f.delay+=.43;
-   if(Math.random()<.24+f.id*.07)f.brace=f.delay+.12}
+  if(f.id){
+   f.delay=rnd(.16,.35)-f.id*.025+(f.summoned?.43:0);
+   if(Math.random()<.24+f.id*.07)f.brace=f.delay+.12;
+   if(f.id===2)f.delay+=.26
+  }
  }
 }
 function command(dt){

@@ -18,15 +18,15 @@ for(let n=0;n<4;n++)for(const action of ['idle','back','guard','jump','wrong']){
  if(action==='jump')press(2,'jump');
  if(action==='back'){while(!superMove.locked)tick(1);press(3,'left')}
  let count=0;while(superMove&&count++<600)tick(1);
- assert(!superMove);assert.equal(hero.hp===hero.max,action==='back'&&(n===0||n===2),n+' '+action);
- if(action==='guard')assert(n===0?!hero.down&&hero.hp===143:n===1?hero.frozen&&hero.hp===134:!hero.down&&hero.hp>135);
+ assert(!superMove);assert.equal(hero.hp===hero.max,action==='back'&&n<3,n+' '+action);
+ if(action==='guard')assert(n===0?!hero.down&&hero.hp===hero.max-7:n===1?hero.frozen&&hero.hp===hero.max-16:!hero.down&&hero.hp>hero.max-15);
  if(action==='wrong')assert(n===1?hero.frozen:hero.down);
  const pos=foe.x;tick(1);assert(Math.abs(foe.x-pos)<4,'warp '+n)
 }
 setup(1,110);attack(foe,enemies[1][3][0],hero);foe.attack.t=foe.attack.wind-.05;press(2,'guard');release(2);tick(17);assert(!foe.stun&&returns.length===1);tick(75);assert.equal(foe.hp,foe.max-5);assert.equal(hero.hp,hero.max);
 setup();foe.delay=0;foe.cool=1;hero.face=1;press(1,'guard');tick(2);assert(foe.x===325&&hero.face===1);
 setup();press(1,'right');release(1);press(2,'right');tick(1);assert(!hero.evade);press(3,'dash');release(3);assert(hero.evade&&hero.dashCD>1.4);release(2);tick(39);assert(!hero.evade&&hero.dashCD>1);
-setup();items=[true,true,true];useItem(0);useItem(1);hero.hp=30;useItem(2);assert(shield===5&&haste===10&&hero.hp===30+75);tick(120);assert(Math.abs(shield-4)<.01);
+setup();items=[true,true,true];useItem(0);useItem(1);hero.hp=30;useItem(2);assert(shield===5&&haste===10&&hero.hp===30+90);tick(120);assert(Math.abs(shield-4)<.01);
 setup();press(2,'jump');tick(36);assert(hero.y>44&&hero.y<70);press(3,'kick');tick(1);assert(hero.attack.air);tick(27);assert(hero.y<2);
 setup();foe.hp=0;resolve();tick(200);assert(won&&mode==='result'&&items[0]);assert.equal(weapon,gearStart);
 console.log('Facing, 14 specials x both sides, supers, projectiles, no Zhao warp, dodge, items and jump PASS');
@@ -76,7 +76,7 @@ for(const side of [-1,1])for(const cut of [true,false]){
  assert.equal(hero.face,side);release(34);assert.equal(hero.x,original);
  while(superMove&&!superMove.count)tick(1);assert(superMove.blocked.has(hero));
  press(35,side===1?'left':'right');tick(1);assert.equal(hero.face,side);
- while(superMove)tick(1);assert(!hero.down&&hero.hp>135)
+ while(superMove)tick(1);assert(!hero.down&&hero.hp>hero.max-15)
 }
 setup(0,-120);hero.face=1;beginSuper(foe);directionInput(-1);tick(5);assert.equal(hero.face,-1);
 console.log('Super turn and guard PASS')
@@ -108,11 +108,11 @@ winBoss(true);assert.equal(honors.wins,beforeWins+1);
 setup(3);hero.face=1;hero.guard=true;strike(foe,hero,{fx:'jab',frame:1,dmg:10,type:'中',reach:110,dash:0});assert.equal(bossLoss,1);
 console.log('Boss medal: no damage / healing / assist / retry / chip PASS')
 for(const [n,hp] of [605,730,860,868].entries()){
- setup(n);assert.equal(hero.max,150);assert.equal(foe.max,hp);assert.equal(foe.hp,hp)
+ setup(n);assert.equal(hero.max,180);assert.equal(foe.max,hp);assert.equal(foe.hp,hp)
 }
 hero.hp=61;foe.hp=435;resolve();assert.equal(phase,1);foe.hp=434;resolve();assert.equal(phase,2);assert.equal(foe.hp,434);
 assert.equal(hero.hp,61);hero.hp=22;foe.hp=218;resolve();assert.equal(phase,2);foe.hp=217;resolve();
-assert.equal(phase,3);assert.equal(foe.hp,434);assert.equal(hero.hp,22);assert.deepEqual(reinforcements.map(e=>[e.id,e.hp]),[[1,170],[3,240],[2,205]]);assert.equal(hero.max,150);
+assert.equal(phase,3);assert.equal(foe.hp,434);assert.equal(hero.hp,22);assert.deepEqual(reinforcements.map(e=>[e.id,e.hp]),[[1,170],[3,240],[2,205]]);assert.equal(hero.max,180);
 console.log('Enemy health, phase thresholds and summon PASS')
 for(const mobile of [true,false])for(const face of [-1,1])for(const form of [1,2,3])for(const corner of [true,false])for(const turn of [true,false]){
  W=mobile?390:720;H=mobile?844:360;scale=1;portraitMode=mobile;setup(3);
@@ -134,7 +134,7 @@ for(const mobile of [true,false])for(const face of [-1,1])for(const form of [1,2
   if(turn){release(13);press(14,face===1?'right':'left')}
  }
  while(superMove)tick(1);
- assert.equal(hero.hp,turn||form===1?143:131);
+ assert.equal(hero.hp,hero.max-(turn||form===1?7:19));
  assert(foe.x>=lo-.001&&foe.x<=hi+.001);
  if(form===1)assert.equal(initial,foe.x);
  const finish=foe.x;tick(1);assert(Math.abs(foe.x-finish)<4)
@@ -357,7 +357,7 @@ for(const n of [1,2,3,4]){
   else press(502,exit);
   while(!superMove.count)tick(1);
   assert.equal(superMove.zone.x,center);
-  if(n===2&&(exit==='drop'||exit==='double')||n!==2&&(exit==='left'||exit==='right')){
+  if(n===2&&(exit==='drop'||exit==='double')||n>=3&&(exit==='left'||exit==='right')){
    assert(superMove.caught.has(hero));while(superMove)tick(1);
    assert(hero.hp<hero.max);continue
   }
@@ -514,7 +514,7 @@ for(const prefix of ['Digit','Numpad']){
   const key={code:prefix+i,repeat:true,preventDefault:()=>{}};
   window.keydown(key);assert(items[i-1]);key.repeat=false;window.keydown(key);assert(!items[i-1])
  }
- assert.equal(shield,5);assert.equal(haste,10);assert.equal(hero.hp,22+75)
+ assert.equal(shield,5);assert.equal(haste,10);assert.equal(hero.hp,22+90)
 }
 for(const g of playerGear)for(const frames of [0,10,25]){
  setup(1,64);weapon=g;hero.x=span*.41;foe.x=hero.x+64;
@@ -550,7 +550,7 @@ for(const defense of ['parry','guard','out']){
  attack(foe,enemies[2][3][3],hero);
  if(defense==='parry'){tick(32);tap('guard')}
  if(defense==='out')hero.x=span*.2,foe.x=span*.72;
- tick(defense==='parry'?75:150);assert(!isHooked()&&hero.hp===(defense==='guard'?149:150));
+ tick(defense==='parry'?75:150);assert(!isHooked()&&hero.hp===hero.max-(defense==='guard'?1:0));
  if(defense==='parry')assert(foe.dizzy)
 }
 setup(2);beginSuper(foe);
@@ -580,7 +580,7 @@ for(const side of [-1,1])for(const action of ['escape','guard','shield','idle','
   const hitX=hero.x;tap('dash');press(902,'right');tick(10);assert.equal(hero.x,hitX)
  }
  while(superMove)tick(1);
- assert.equal(hero.hp,action==='escape'?150:action==='guard'?143:127);
+ assert.equal(hero.hp,hero.max-(action==='escape'?0:action==='guard'?7:23));
  assert.equal(voidRadius(s),0)
 }
 setup(0);foe.floor=deckHeight;foe.x=span*.42;beginSuper(foe);
@@ -596,8 +596,8 @@ setup(0);foe.floor=deckHeight;foe.x=span*.42;beginSuper(foe);
  assert(arcs.some(([x,y,rad])=>x===foe.x*unit&&y===ground-(deckHeight+55)*unit&&rad===r*unit))
 }
 setup(0);hero.x=span*.46;foe.x=hero.x+105;beginSuper(foe);
-while(superMove.t<castTitle)tick(1);tap('dash');assert(hero.evade&&hero.dashCD===3);
-press(910,'left');while(superMove)tick(1);assert.equal(hero.hp,hero.max);
+while(superMove.t<castTitle)tick(1);press(910,'left');tap('dash');assert(hero.evade&&hero.dashCD===3);
+while(superMove)tick(1);assert.equal(hero.hp,hero.max);
 setup(0);tap('dash');assert.equal(hero.dashCD,3);tick(359);tap('dash');assert(!hero.evade);
 tick(1);assert.equal(hero.dashCD,0);tap('dash');assert(hero.evade);
 console.log('V8.7: caster-centered expanding circle, live collision, escape, shield, dash and exact 3 s cooldown PASS')
@@ -848,11 +848,11 @@ for(const [n,rate] of [.03,.04,.05,.06].entries()){
   }
  }finally{Math.random=saved}
 }
-startMirror();assert(hero.hp===150&&hero.max===150&&foe.max===868);
-setup(3);hero.hp=117;items[2]=true;useItem(2);assert.equal(hero.hp,150);
+startMirror();assert(hero.hp===180&&hero.max===180&&foe.max===868);
+setup(3);hero.hp=117;items[2]=true;useItem(2);assert.equal(hero.hp,180);
 for(const side of [1,-1]){
  setup(0,side*92);hero.face=-side;press(101,'guard');beginSuper(foe);
- while(superMove)tick(1);assert(hero.hp===127&&hero.down);
+ while(superMove)tick(1);assert(hero.hp===hero.max-23&&hero.down);
  setup(0,side*92);hero.face=side;hero.hp=6;press(101,'guard');beginSuper(foe);
  while(superMove)tick(1);assert(hero.hp===0&&mode==='ko'&&hero.down)
 }
@@ -894,3 +894,38 @@ for(const high of [true,false])for(const endAt of [3,4,5]){
  if(endAt===5)assert.equal(foe.fall.distance,74)
 }
 console.log('V9.2: three-hit and four-hit stops, near-deadline fifth input, no early falls at high accumulated damage PASS');
+
+for(const side of [-1,1]){
+ setup(0,side*100);hero.x=span*.45;hero.face=side;
+ const origin=hero.x;tap('dash');assert.equal(hero.stepDir,side);
+ press(921,side>0?'left':'right');tick(18);
+ assert((hero.x-origin)*side>45&&hero.face===side);release(921);
+ for(const hz of [30,60,90,120])for(const remaining of [.31,.30,.14,.005]){
+  setup(1);hero.face=side;hero.x=edgeX(side>0?span:0);foe.x=hero.x-side*54;
+  beginSuper(foe);const s=superMove;
+  assert.equal(s.travel,.4);assert.equal(s.zone.radius,92);
+  const when=castStart+s.travel-remaining;
+  while(s.t<when-1e-9)update(Math.min(1/hz,when-s.t));
+  tap('dash');assert.equal(hero.stepDir,side);assert(hero.evade>0);
+  while(!s.count)update(1/hz);
+  assert.equal(s.caught.has(hero),remaining>.30,[side,hz,remaining]);
+  assert.equal(hero.hp,remaining>.30?164:180);
+  assert.equal(!!hero.frozen,remaining>.30)
+ }
+}
+setup(1,70);beginSuper(foe);tick(125);
+attack(hero,['收招',1,1,70,.1,'中',0],foe);hero.attack.fired=true;
+tap('dash');assert(!hero.attack&&hero.evade);while(superMove)tick(1);assert(!hero.frozen);
+setup(1,70);hero.dashCD=2;beginSuper(foe);tick(125);tap('dash');
+assert(!hero.evade);while(superMove)tick(1);assert(hero.frozen);
+console.log('V9.3: forward roll, both walls, 30/60/90/120 Hz, snow grace, recovery cancel, cooldown PASS');
+for(const n of [0,1,2,3]){
+ setup(n,130);attack(foe,['测试',1,6,100,.2,'中',0],hero);
+ foe.attack.fired=true;foe.attack.t=1;advance(foe,1/120);
+ const expected=.255-(n+1)*.025+(n===1?.26:0);
+ assert(Math.abs(foe.delay-expected)<1e-8);
+}
+setup(1,140);foe.delay=0;clock=3;assert(enemyTechnique(foe,140));
+assert(Math.abs(foe.keysAt-clock-6.45)<1e-8);
+attack(foe,enemies[1][3][0],hero);assert(Math.abs(foe.attack.wind-.49/1.12)<1e-8);
+console.log('V9.3: Jia-only attack interval, key cooldown and reduced projectile speed PASS');
