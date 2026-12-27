@@ -394,16 +394,16 @@ for(const guard of [true,false]){
  setup(1,155);beginSuper(foe);if(guard)press(31,'guard');
  const s=superMove;assert(s.name==='冰冰冰'&&s.travel<.64);
  while(!s.count)tick(1);
- assert(hero.frozen===5&&!hero.guard&&!s.blocked.has(hero)&&hero.hp===89);
+ assert(hero.frozen===3&&!hero.guard&&!s.blocked.has(hero)&&hero.hp===89);
  const x=hero.x;foe.delay=10;press(32,'left');press(33,'guard');tap('jump');tap('punch');
- tick(50);foe.delay=10;tick(549);assert(hero.frozen>0&&!hero.guard&&hero.x===x&&!hero.attack);
+ tick(50);foe.delay=10;tick(309);assert(hero.frozen>0&&!hero.guard&&hero.x===x&&!hero.attack);
  tick(1);assert(!hero.ice&&!hero.frozen);release(31);release(33);
  tick(2);assert(hero.x<x)
 }
 setup(1,145);hero.x=span*.45;beginSuper(foe);tick(129);tap('dash');assert(hero.evade>0);
 while(superMove)tick(1);assert(!hero.frozen&&hero.hp===105);
 setup(1,145);attack(foe,enemies[1][3][2],hero);tick(148);assert.equal(hero.hp,89);
-console.log('Ice: five seconds, no block, thaw, dash and rotating orbs PASS')
+console.log('Ice: three seconds, no block, thaw, dash and rotating orbs PASS')
 for(const type of ['punch','kick'])for(const dy of [-1,1]){
  setup(0,82);weapon=0;hero.energy=100;window.matchMedia=()=>({matches:false});
  stick.onpointerdown({pointerId:15,clientX:50,clientY:50+dy*30});

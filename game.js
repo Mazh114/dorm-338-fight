@@ -41,7 +41,7 @@ function goHome(){contact=null;root.classList.remove('entering');level=0;invento
 $('#homeBtn').onclick=goHome;
 function help(){
  let paused=mode==='pause';setMode('help');
- panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 沿移动方向闪避，静止时后撤，冷却 1.5 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。S 下蹲。二段跳登上床铺或云台。下推摇杆再点起跳，或按下蹲＋起跳，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　装备不同武器会改变普通拳脚。拳脚可混接三段，连续命中同一目标，第三击使其倒地。<br><b>下推或蹲＋踢</b> 扫堂腿　<b>下推或蹲＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。大招会追踪，移动能避开部分伤害。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，在攻击将要命中时点按格挡。近战震晕 1.5 秒，飞行物半伤反弹。提前按住仅减伤，大招不可招架。「无量空处」和「冰冰冰」无法格挡，首击前离开红区。雪花命中会冻结 5 秒。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。金色区域攻击最近对手及周围敌人，红色区域是敌方大招。首击前移出范围即可避开。倒地后起身短暂无敌。<br><b>武器</b>　战前选择，开战后锁定。数字 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。左右移动＋拳脚仍为普通攻击。</div>'+moveList()+'<div class="roster"></div>',paused?'返回暂停':'知道了',paused?pause:goHome);
+ panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 沿移动方向闪避，静止时后撤，冷却 1.5 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。S 下蹲。二段跳登上床铺或云台。下推摇杆再点起跳，或按下蹲＋起跳，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　装备不同武器会改变普通拳脚。拳脚可混接三段，连续命中同一目标，第三击使其倒地。<br><b>下推或蹲＋踢</b> 扫堂腿　<b>下推或蹲＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。大招会追踪，移动能避开部分伤害。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，在攻击将要命中时点按格挡。近战震晕 1.5 秒，飞行物半伤反弹。提前按住仅减伤，大招不可招架。「无量空处」和「冰冰冰」无法格挡，首击前离开红区。雪花命中会冻结 3 秒。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。金色区域攻击最近对手及周围敌人，红色区域是敌方大招。首击前移出范围即可避开。倒地后起身短暂无敌。<br><b>武器</b>　战前选择，开战后锁定。数字 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。左右移动＋拳脚仍为普通攻击。</div>'+moveList()+'<div class="roster"></div>',paused?'返回暂停':'知道了',paused?pause:goHome);
  if(ready)enemies.forEach(([name],i)=>{let b=document.createElement('span'),c=surface(64,64);portrait(c,i+1,true);b.append(c,name);$('.roster').append(b)})
 }
 $('#how').onclick=help;
@@ -459,7 +459,7 @@ function burst(dt){
   if(s.caught.has(hero)){
    interruptHit(hero,-hero.face,0);
    hero.impactTime=hero.stun=hero.evade=0;
-   hero.frozen=hero.ice=5;
+   hero.frozen=hero.ice=3;
    const dmg=f.summoned?12:16;
    loseHP(hero,dmg);charge(hero,12);chain=combo=0;
    pop(hero.x,129+altitude(hero),'−'+dmg,aqua);
