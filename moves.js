@@ -124,12 +124,12 @@ function specialArt(f,a,x,y){
  ctx.restore()
 }
 function moveList(){
- return '<div class="moveList"><b>装备</b><b>右＋拳</b><b>右＋踢</b>'+playerGear.map(i=>'<span>'+weapons[i][0]+'</span><span>'+moveset[i][0][0]+'</span><span>'+moveset[i][1][0]+'</span>').join('')+'</div>'
+ return '<div class="moveList"><b>装备</b><b>特殊</b><b>↑ 特殊</b><b>↓ 特殊</b>'+playerGear.map(i=>[weapons[i][0],moveset[i][0][0],skyNames[i],moveset[i][1][0]].map(name=>'<span>'+name+'</span>').join('')).join('')+'</div>'
 }
 let returns=[];
 function reflectShot(f,t,a){
  const dist=Math.abs(f.x-t.x);
- returns.push({x:t.x,to:f.x,base:t.floor,from:t,target:f,fx:a.fx,id:a.gear,t:0,duration:.18+dist/650,dmg:Math.max(1,round(a.dmg*.5))})
+ returns.push({x:t.x,to:f.x,base:a.antiAir?f.floor:t.floor,origin:altitude(t),from:t,target:f,fx:a.fx,id:a.gear,t:0,duration:.18+dist/650,dmg:Math.max(1,round(a.dmg*.5))})
 }
 function updateReturns(dt){
  for(let j=returns.length-1;j>=0;j--){
@@ -144,11 +144,11 @@ function updateReturns(dt){
 }
 function drawReturns(){
  for(const r of returns){
-  const u=flightCurve(sat(r.t/r.duration)),x=r.x+(r.to-r.x)*u,y=-r.base-56-22*Math.sin(u*Math.PI);
+  const u=flightCurve(sat(r.t/r.duration)),x=r.x+(r.to-r.x)*u,y=-r.origin+(r.origin-r.base)*u-56-22*Math.sin(u*Math.PI);
   ctx.save();
   for(let i=1;i<=6;i++){ctx.globalAlpha=.7-i*.1;ctx.fillStyle=aqua;ctx.fillRect(x-Math.sign(r.to-r.x)*i*5,y-1,5,3)}
   ctx.globalAlpha=1;
-  if(isNote(r.fx))musicGlyph(x,y,aqua,u*5);
+  if(isNote(r.fx)||r.fx==='noteRise')musicGlyph(x,y,aqua,u*5);
   else if(r.id)poseGear(r.id,x,y,u*7,.78,Math.sign(r.to-r.x)||1);
   else orb(x,y,13,r.fx==='redOrb'?coral:aqua,u*8);
   ctx.restore()
@@ -161,4 +161,37 @@ function actionPose(a){
  if(a.frame===1)return wind<.68?0:p<.36?1:2;
  if(a.type==='低')return wind<.6||p>.7?3:5;
  return wind<.65||p>.62?3:4
+}
+
+const skyNames=['破空拳','扫帚卷云','高音升阶','冰泉喷发','跃浪飞鱼','挑星枪','映月斩','引雷升刃'];
+function useSkill(t,aim){
+ const h=hero;
+ if(h.skillCD||h.energy<specialCost)return;
+ let m=moveset[weapon][aim>0?1:0];
+ if(aim<0)m=[skyNames[weapon],1,13+(weapon%3),134,.22,'高',0,weapon===3?'frost':'rising',.38];
+ if(aim>0)m=[m[0],2,m[2],Math.max(131,m[3]-m[6]),m[4],'低',0,m[7],m[8]];
+ resetChain();h.crouch=false;
+ attack(h,m,t);const a=h.attack;
+ a.aim=aim;a.special=true;a.step=0;
+ h.skillCD=1.5;h.energy-=specialCost;hud();
+ tone(aim<0?180:380,aim<0?595:135,.16,'triangle',.06)
+}
+function directionalArt(f,a,x,y){
+ const up=a.aim<0,c=weapons[a.gear][6],u=sat(a.t/a.wind),fade=1-sat((a.t-a.wind)/a.recovery);
+ const target=a.target,delta=altitude(target)-altitude(f);
+ const end=up?-Math.max(136,Math.min(196,delta)):Math.max(45,Math.min(205,-delta));
+ const dx=clamp((target.x-x)*f.face,20,a.reach),k=ease(sat((u-.26)/.74));
+ ctx.save();ctx.translate(x,-y-52);ctx.scale(f.face,1);
+ for(let j=6;j>=0;j--){
+  const q=sat(k-j*.067),px=24+(dx-24)*q+Math.sin(q*Math.PI)*18,py=end*q;
+  ctx.globalAlpha=fade*(1-j*.125);
+  if(j===0&&a.gear)poseGear(a.gear,px,py,(up?-1:1)*q*2.4,.8);
+  else if(j===0)orb(px,py,11,c,time*8);
+  else{ctx.fillStyle=j%2?c:white;ctx.fillRect(px-6,py-6,14-j,16-j)}
+ }
+ if(a.fired){
+  ctx.globalAlpha=fade;
+  sweepArc(dx,end,12+(1-fade)*50,0,6.284,c,4*fade+.1)
+ }
+ ctx.restore()
 }

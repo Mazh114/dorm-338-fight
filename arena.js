@@ -100,3 +100,34 @@ function lunge(f,a){
  const step=Math.min(a.dash-a.moved,Math.max(0,(a.target.x-f.x)*f.face-52),Math.max(0,a.dash*progress-a.moved));
  f.x+=step*f.face;a.moved+=step
 }
+
+// Each shot aims once. Moving after the windup starts can evade it.
+const aerialCounters=[
+ ['紫星升空',10,184,.40,'violetRise'],
+ ['双星螺旋',12,218,.38,'twinRise'],
+ ['飞鱼破浪',14,238,.36,'fishRise'],
+ ['高音跃奏',16,264,.34,'noteRise'],
+ ['破云光矛',18,288,.32,'skyLance']
+];
+function tryAntiAir(e,gap){
+ if(e.y||e.delay||clock<e.antiAirAt||hero.safe||hero.ignoreDeck)return false;
+ const height=altitude(hero)-e.floor;
+ if(height<=0||height<30&&hero.vy<=0)return false;
+ const [name,power,reach,start,fx]=aerialCounters[e.id===4&&phase>1?4:e.id-1];
+ if(gap>reach)return false;
+ const wind=start+(e.summoned?.09:0);
+ const projected=hero.y?height+hero.vy*wind-525*wind*wind:height;
+ // Ignore a player about to land below the shot, but allow a landing on the deck.
+ const landing=Math.max(0,hero.floor-e.floor);
+ if(Math.max(landing,projected)<19&&height<deckHeight)return false;
+ attack(e,[name,1,e.summoned?round(power*.8):power,reach,wind,'对空',0,fx,.39],hero);
+ const a=e.attack;
+ a.antiAir=a.fixed=true;
+ a.aimHeight=clamp(Math.max(landing,projected),46,deckHeight+82);
+ a.mark+=clamp(hero.walk*wind*100,-32,32);
+ a.mark=clamp(a.mark,e.x-reach,e.x+reach);
+ e.antiAirAt=clock+3.25-e.id*.24+(e.summoned?1.4:0);
+ if(phase===3)groupReady=clock+wind+.34;
+ tone(225,540,.12,'triangle',.048);
+ return true
+}

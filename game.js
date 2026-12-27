@@ -1,9 +1,9 @@
 'use strict';
 const enemies=[
  ['赵逢奥',380,258,[['疾风拳',1,8,92,.48,'高',17],['回旋踢',2,12,114,.56,'中',29]]],
- ['贾子傲',460,264,[['赤焰球',1,10,148,.49,'高',0,'redOrb'],['冰蓝球',1,12,174,.59,'低',0,'blueOrb'],['双星合击',1,15,210,.69,'中',0,'twins']]],
+ ['贾子傲',460,264,[['赤焰球',1,10,148,.49,'高',0,'redOrb'],['冰蓝球',1,12,174,.59,'低',0,'blueOrb'],['两仪回旋',1,7,248,.61,'中',0,'twins',.58]]],
  ['马峥恒',540,270,[['鱼缸撞击',1,12,100,.36,'高',20],['雨靴横扫',2,15,116,.49,'低',22],['凌空扑击',4,17,145,.6,'中',50],['钓竿连击',1,7,268,.77,'中',0,'hook',.76]]],
- ['梁楚桐',620,276,[['鹿角冲拳',1,14,107,.34,'高',25],['破阵扫腿',2,16,128,.46,'低',29],['踏星飞踢',2,19,158,.57,'中',60],['宿舍长重击',4,23,180,.76,'中',78],['全屏激光',1,21,2000,.87,'中',0,'laser',.57]]]
+ ['梁楚桐',1240,276,[['鹿角冲拳',1,14,107,.34,'高',25],['破阵扫腿',2,16,128,.46,'低',29],['踏星飞踢',2,19,158,.57,'中',60],['宿舍长重击',4,23,180,.76,'中',78],['全屏激光',1,21,2000,.87,'中',0,'laser',.57]]]
 ];
 const pianoMoves=[
  ['琴键突击',1,14,113,.37,'中',22,'chord'],
@@ -40,7 +40,7 @@ function goHome(){contact=null;root.classList.remove('entering');level=0;invento
 $('#homeBtn').onclick=goHome;
 function help(){
  let paused=mode==='pause';setMode('help');
- panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 沿移动方向闪避，静止时后撤，冷却 1.5 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。S 下蹲。二段跳登上床铺或云台，蹲＋跳下落。<br><b>拳打 J · 脚踢 K</b>　普通拳脚可混接三段，连续命中同一目标，第三击使其倒地。<br><b>蹲＋踢</b> 扫堂腿　<b>蹲＋拳</b> 寒冰刺<br><b>跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。大招会追踪，移动能避开部分伤害。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，在攻击将要命中时点按格挡。近战震晕 1.5 秒，飞行物半伤反弹。提前按住仅减伤，大招不可招架。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。倒地后起身短暂无敌。<br><b>武器</b>　战前选择，开战后锁定。数字 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　移动＋拳或踢消耗 20 能量，不足时改用普通招式。徒手重拳可用左右方向，其他特殊技按住右方向。</div>'+moveList()+'<div class="roster"></div>',paused?'返回暂停':'知道了',paused?pause:goHome);
+ panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 沿移动方向闪避，静止时后撤，冷却 1.5 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。S 下蹲。二段跳登上床铺或云台。下推摇杆再点起跳，或按下蹲＋起跳，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　普通拳脚可混接三段，连续命中同一目标，第三击使其倒地。<br><b>下推或蹲＋踢</b> 扫堂腿　<b>下推或蹲＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。大招会追踪，移动能避开部分伤害。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，在攻击将要命中时点按格挡。近战震晕 1.5 秒，飞行物半伤反弹。提前按住仅减伤，大招不可招架。「无量空处」和「冰冰冰」无法格挡，首击前离开红区。雪花命中会冻结 5 秒。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。金色区域攻击最近对手及周围敌人，红色区域是敌方大招。首击前移出范围即可避开。倒地后起身短暂无敌。<br><b>武器</b>　战前选择，开战后锁定。数字 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。左右移动＋拳脚仍为普通攻击。</div>'+moveList()+'<div class="roster"></div>',paused?'返回暂停':'知道了',paused?pause:goHome);
  if(ready)enemies.forEach(([name],i)=>{let b=document.createElement('span'),c=surface(64,64);portrait(c,i+1,true);b.append(c,name);$('.roster').append(b)})
 }
 $('#how').onclick=help;
@@ -63,7 +63,7 @@ function resume(){setMode('play')}
 $('#pause').onclick=pause;
 window.addEventListener('blur',()=>{clearControls();if(mode==='play')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
-const keyMap={ShiftLeft:'dash',ShiftRight:'dash',KeyU:'ult',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'jump',ArrowUp:'jump',Space:'jump',KeyS:'duck',ArrowDown:'duck',KeyJ:'punch',KeyK:'kick',KeyL:'guard'};
+const keyMap={ShiftLeft:'dash',ShiftRight:'dash',KeyI:'skill',KeyU:'ult',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'jump',ArrowUp:'up',Space:'jump',KeyS:'duck',ArrowDown:'duck',KeyJ:'punch',KeyK:'kick',KeyL:'guard'};
 function has(a){for(const key of held.values())if(key===a)return true;return false}
 // An impact is shown briefly before resolving damage, so taps on the contact frame count.
 let contact=null;
@@ -90,12 +90,13 @@ function clearCounter(){
  if(!hero)return;
  hero.counters=null;hero.parry=0
 }
-let stickSide=0;
+let stickSide=0,stickDown=false,stickUp=false;
+function canDrop(){return hero.floor&&!hero.y&&(stickDown||has('duck'))}
 function directionInput(side){
  if(side&&superMove?.f&&superMove.f!==hero&&!superMove.count)hero.face=side
 }
 function startDodge(f,d){
- if(!d||intro||superMove||f.dashCD||f.evade||f.stun||f.attack||f.down||f.y||f.parry||f.prep||f.warning)return false;
+ if(!d||intro||superMove&&!(superMove.snow&&f===hero&&!superMove.count&&superMove.t>=1.03)||f.dashCD||f.evade||f.stun||f.attack||f.down||f.y||f.parry||f.prep||f.warning)return false;
  f.stepDir=d;f.evade=.24;f.dashCD=f===hero?1.5:2.8-f.id*.18;
  f.guard=f.crouch=false;f.pass=f.brace=0;
  if(f===hero){clearCounter();queue=null}else f.delay=.29;
@@ -105,13 +106,11 @@ function dodgeStep(f,dt){
  f.walk=f.stepDir;f.x+=f.stepDir*(290+235*Math.sin(f.evade/.24*Math.PI))*dt
 }
 function motion(){return (Number(has('right'))-Number(has('left')))||dir}
-function specialInput(kick){
- const dx=motion();
- return dx>.25||(!weapon&&!kick&&dx<-.25)
-}
+function aimInput(){return stickDown||has('duck')?1:stickUp||has('up')?-1:0}
 function press(id,a){
  if(mode!=='play'||held.has(id))return;
  held.set(id,a);light();
+ if(hero?.frozen)return;
  if(a==='left'||a==='right')directionInput(a==='right'?1:-1);
 
  if(a==='dash'){
@@ -121,13 +120,18 @@ function press(id,a){
  if(a==='jump'&&hero.y&&hero.airSpent)return;
  if(a==='jump'&&queue&&['kick','punch'].includes(queue.a)){queue.jumpTap=true;return}
  if(a==='guard'){
+  if(superMove?.unblockable&&superMove.caught.has(hero))return;
   // Blocking is an immediate input. Only a clean, timed press may also parry.
   if(!hero.hp||intro||hero.down||superMove?.f===hero)return;
   if(Math.abs(motion())>.25)hero.face=Math.sign(motion());
   tapGuard();hero.attack=null;hero.guard=true;hero.crouch=false;hero.evade=0;queue=null;
   return
  }
- if(['jump','kick','punch','ult'].includes(a))queue={a,ttl:.24,duck:has('duck'),jumpTap:queue?.a==='jump',special:specialInput(a==='kick')}
+ if(a==='skill'&&(hero.skillCD||hero.energy<specialCost)){
+  if(!superMove)pop(hero.x,altitude(hero)+118,hero.skillCD?'冷却中':'需要 30 能量',aqua,13);
+  return
+ }
+ if(['jump','kick','punch','ult','skill'].includes(a))queue={a,ttl:.24,duck:has('duck'),drop:a==='jump'&&canDrop(),jumpTap:queue?.a==='jump',aim:aimInput()}
 }
 function light(){all('#keys button').forEach(b=>b.classList.toggle('down',has(b.dataset.a)))}
 function release(id){
@@ -136,7 +140,7 @@ function release(id){
  if(wasGuard&&hero&&!has('guard')&&!hero.parry&&!superMove)hero.guard=false
 }
 let stickPointer=null;
-function clearControls(){stickSide=0;held.clear();queue=null;dir=0;stickPointer=null;$('#base i').style.transform='';light()}
+function clearControls(){stickSide=0;stickUp=stickDown=false;held.clear();queue=null;dir=0;stickPointer=null;$('#base i').style.transform='';light()}
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
  if($('#arsenal').open||$('#honors').open)return;
@@ -150,37 +154,41 @@ window.addEventListener('keydown',e=>{
  if(keyMap[e.code]&&mode==='play'){e.preventDefault();if(!e.repeat)press(e.code,keyMap[e.code])}
 });
 window.addEventListener('keyup',e=>release(e.code));
-for(let [a,title,k,cls] of [['guard','格挡','L','guard'],['jump','起跳','W',''],['ult','大招','U','ult'],['duck','下蹲','S',''],['punch','拳打','J','power'],['kick','脚踢','K','heavy'],['dash','闪避','Shift','dodge']]){
+for(let [a,title,k,cls] of [['guard','格挡','L','guard'],['jump','起跳','W',''],['ult','大招','U','ult'],['duck','下蹲','S',''],['punch','拳打','J','power'],['kick','脚踢','K','heavy'],['dash','闪避','Shift','dodge'],['skill','特殊','I','skill']]){
  let b=document.createElement('button');b.dataset.a=a;b.className=cls;b.innerHTML='<kbd>'+k+'</kbd><span>'+title+'</span>';
  b.onpointerdown=e=>{e.preventDefault();press(e.pointerId,a);if(b.hasPointerCapture?.(e.pointerId)===false&&e.isTrusted)b.setPointerCapture(e.pointerId)};
  b.onlostpointercapture=e=>release(e.pointerId);$('#keys').append(b)
 }
+const skillButton=$('#keys .skill'),skillLabel=skillButton.querySelector('span');
 const dodgeLabel=$('#keys .dodge span');
 const jumpLabel=$('#keys [data-a="jump"] span');
 const punchLabel=$('#keys .power span'),kickLabel=$('#keys .heavy span');
-const stick=$('#stick');
+const stick=$('#stick'),stickBase=$('#base');
 function moveStick(e){
  if(stickPointer!==e.pointerId)return;
- let r=$('#base').getBoundingClientRect(),dx=(e.clientX-r.x-r.width/2)/r.width,dy=(e.clientY-r.y-r.height/2)/r.height;
+ let r=stickBase.getBoundingClientRect(),dx=(e.clientX-r.x-r.width/2)/r.width,dy=(e.clientY-r.y-r.height/2)/r.height;
  // A clockwise quarter turn maps screen-down to arena-right.
  if(window.matchMedia('(orientation: portrait)').matches)[dx,dy]=[dy,-dx];
- dir=Math.abs(dx)<.075?0:clamp(dx*3.4,-1,1);
+ // Keep a small dead zone for thumb drift when pulling straight down.
+ stickDown=dy>=(stickDown ? .10 : .16)&&dy>=Math.abs(dx)*.85;
+ stickUp=-dy>=(stickUp ? .10 : .16)&&-dy>=Math.abs(dx)*.85;
+ dir=Math.abs(dx)<.075||((stickUp||stickDown)&&Math.abs(dx)<Math.abs(dy)*.55)?0:clamp(dx*3.4,-1,1);
  const side=Math.abs(dir)>.46?Math.sign(dir):dir===0?0:stickSide;
  if(side!==stickSide){stickSide=side;directionInput(side)}
  let m=Math.max(1,Math.hypot(dx,dy)/.32);$('#base i').style.transform='translate('+dx*r.width/m+'px,'+dy*r.height/m+'px)'
 }
 stick.onpointerdown=e=>{if(stickPointer===null){stickPointer=e.pointerId;stick.setPointerCapture(e.pointerId);moveStick(e)}};
 stick.onpointermove=moveStick;
-stick.onlostpointercapture=e=>{if(stickPointer===e.pointerId){stickPointer=null;stickSide=0;directionInput(0);dir=0;$('#base i').style.transform=''}};
+stick.onpointerup=stick.onpointercancel=stick.onlostpointercapture=e=>{if(stickPointer===e.pointerId){stickPointer=null;stickSide=0;stickUp=stickDown=false;directionInput(0);dir=0;$('#base i').style.transform=''}};
 for(let evt of ['pointerup','pointercancel'])window.addEventListener(evt,e=>release(e.pointerId));
 root.oncontextmenu=e=>e.preventDefault();
 function pop(x,y,str,color,size=16){effects.push({x,y,str,color,size,life:.62,max:.62,dx:0,dy:-41})}
 function sparks(x,y,color,n=14){
  for(let j=0;j<n;j++){const a=Math.random()*6.28,v=rnd(45,225),ttl=rnd(.12,.32);effects.push({x,y,dx:Math.cos(a)*v,dy:Math.sin(a)*v,life:ttl,max:ttl,color:j%2?color:white,size:rnd(2,5)})}
 }
-const skills=['收拾这几个区','虚式·茈','冰冰冰','轻松绷住','成都超人'];
+const skills=['收拾这几个区','无量空处','冰冰冰','轻松绷住','成都超人'];
 const hues=[gold,'#ff6852','#83eaff','#ffe672','#ce8eff'];
-const specialCost=20,warningTime=.425;
+const specialCost=30,warningTime=.425;
 let phase=1,reinforcements=[],groupReady=0,superMove=null,drops=[],stageText='',phaseText='',squad=[],bagStart=[],gearStart=0;
 const bars=all('.bar'),ultButton=$('#keys .ult');
 function finish(){
@@ -201,7 +209,7 @@ function finish(){
  awardBoss();
  melody(won?[392,494,587,784]:[294,247,196,147])
 }
-function fighter(id,x,hp,face){return {id,x,hp,max:hp,face,floor:0,jumpAt:-1,y:0,vy:0,airSpent:false,v:0,stun:0,flash:0,attack:null,guard:false,crouch:false,parry:0,cool:0,walk:0,delay:.42,last:-1,stagger:0,down:0,safe:0,energy:0,rest:0,brace:0,ice:0,seq:0,link:0,dizzy:0,warning:0,thinkAt:0,readyAt:0,impactTime:0,evade:0,dashCD:0,prep:0,readAt:0,pass:0,stepAt:3+id*.35,running:false}}
+function fighter(id,x,hp,face){return {id,x,hp,max:hp,face,floor:0,jumpAt:-1,y:0,vy:0,airSpent:false,v:0,stun:0,flash:0,attack:null,guard:false,crouch:false,parry:0,cool:0,walk:0,delay:.42,last:-1,stagger:0,down:0,safe:0,energy:0,rest:0,brace:0,ice:0,frozen:0,seq:0,link:0,dizzy:0,warning:0,thinkAt:0,purpleAt:0,antiAirAt:0,readyAt:0,impactTime:0,evade:0,dashCD:0,skillCD:0,prep:0,readAt:0,pass:0,stepAt:3+id*.35,running:false}}
 function geometry(){unit=scale*.79;span=W/unit}
 function start(n){
  contact=null;
@@ -234,7 +242,7 @@ function charge(f,n){
  if(f.id&&f.energy===100&&!f.readyAt)f.readyAt=clock+rnd(1.6,3.2)
 }
 function chooseSuper(e,gap){
- if(e.energy<100||e.delay||hero.safe||hero.down)return false;
+ if(e.energy<100||e.delay||hero.safe||hero.down||hero.frozen)return false;
  if(!e.readyAt)e.readyAt=clock+rnd(1.6,3.2);
  if(clock<e.readyAt||clock<e.thinkAt)return false;
  e.thinkAt=clock+.35;
@@ -259,16 +267,16 @@ function nextPhase(n){
  castFrom={x:foe.x,h:hero.x,dir:foe.face,hd:hero.face,y:hero.y};phase=n;superMove=null;beginScene(n===2?3.65:3.6);stop=shake=chain=combo=0;effects=[];queue=null;
  returns=[];const old=hero;
  hero=fighter(0,span*(n===2?.3:.46),105,1);
- hero.hp=Math.min(hero.max,old.hp+(n===2?40:25));hero.energy=old.energy;hero.dashCD=old.dashCD;
+ hero.hp=old.hp;hero.energy=old.energy;hero.dashCD=old.dashCD;hero.skillCD=old.skillCD;
  const hp=foe.hp,energy=foe.energy;
  foe=fighter(4,span*.715,enemies[3][1],-1);squad=[foe];
- if(n===2){phaseText='第二形态 · 体力回满';stageText='山巅 · 肌肉宿舍长';portrait(bars[1].querySelector('canvas'),5,true)}
+ if(n===2){phaseText='第二形态 · 宿舍长体力回满';stageText='山巅 · 肌肉宿舍长';portrait(bars[1].querySelector('canvas'),5,true)}
  else{
   foe.hp=Math.max(hp,1);foe.energy=energy;
   // Keep each reinforcement independent, including its own energy, cooldowns and move list.
   reinforcements=[3,1,2].map((id,i)=>{
    const x=span*[.19,.325,.595][i];
-   const e=fighter(id,x,round(enemies[id-1][1]*.8),x<hero.x?1:-1);
+   const e=fighter(id,x,round(enemies[id-1][1]*.4),x<hero.x?1:-1);
    e.summoned=true;e.delay=1+i*.48;e.stepAt=clock+2+i;return e
   });
   squad.push(...reinforcements);groupReady=clock+.45;
@@ -297,6 +305,7 @@ function nearest(){
 }
 function knock(f,dir){
  if(f.fall)return;
+ if(f.frozen&&f.hp){f.stagger=0;return}
  f.face=-(dir||-f.face);
  f.fall={x:f.x,start:f.y,time:0,dir:dir||-f.face};
  f.pass=f.prep=f.parry=f.dizzy=f.warning=f.evade=f.impactTime=0;
@@ -307,21 +316,26 @@ function beginSuper(f){
  let targets=f===hero?squad.filter(t=>t.hp&&!t.down&&!t.safe):[hero];
  if(!targets.length||targets[0].down||targets[0].safe)return false;
  clearCounter();f.pass=f.prep=0;
- f.attack=null;f.guard=false;f.energy=0;f.warning=0;f.seq=0;f.face=targets[0].x>=f.x?1:-1;
+ f.attack=null;f.guard=false;f.energy=0;f.warning=0;f.seq=0;const distance=t=>Math.abs(t.x-f.x)+Math.abs(t.floor-f.floor);
+ const focus=targets.reduce((best,t)=>distance(t)<distance(best)?t:best);
+ f.face=focus.x>=f.x?1:-1;
  const gear=f.id?0:weapon;
- // Aim follows with a short lag. Only the opening beats can be outrun.
- const marks=new Map(targets.map(t=>[t,t.x]));
- const piano=f.id===4&&phase===1,rush=f.id===4&&phase>1;
+ // One cast, one stationary zone shared by every opposing fighter.
+ const zone={x:focus.x,floor:focus.floor,radius:f.id?[0,74,82,86,92][f.id]:100,height:78};
+ const voidCast=f.id===1,snow=f.id===2,piano=f.id===4&&phase===1,rush=f.id===4&&phase>1;
  const name=piano?'钢琴王子':f.id?skills[f.id]:arts[gear][0];
- const travel=piano?.76:rush?.78:f.id===1?clamp(Math.abs(f.x-hero.x)/210,.53,1.4):f.id===2?.64:f.id===3?.54:.47;
- const pattern=piano?[0,.16,.32,.48,.64,.9]:rush?[0,.075,.15,.225,.3,.4]:f.id?enemyBeats:arts[gear][1];
+ const travel=piano?.76:rush?.78:voidCast?.77:snow?.51:f.id===3?.54:.47;
+ const pattern=voidCast?[0,.19,.38,.57,.76,1.03]:piano?[0,.16,.32,.48,.64,.9]:rush?[0,.075,.15,.225,.3,.4]:f.id?enemyBeats:arts[gear][1];
  const beats=pattern.map(t=>t+travel-pattern[0]);
- superMove={f,gear,name,piano,rush,beats,targets,marks,startX:f.x,t:0,count:0,blocked:new Set(),avoid:new Map(),plans:new Map(),travel};
+ superMove={f,gear,name,voidCast,snow,unblockable:voidCast||snow,piano,rush,beats,targets,zone,startX:f.x,t:0,count:0,blocked:new Set(),caught:new Set(),plans:new Map(),travel};
  for(const t of targets)if(t.id){
    const r=Math.random(),chance=.09+t.id*.038;
-   superMove.plans.set(t,r<chance*.5?'jump':r<chance?'step':'stay')
+   superMove.plans.set(t,r<chance&&Math.abs(t.x-zone.x)<=zone.radius?'step':'stay')
  }
- queue=null;melody([196,294,392,587,784]);hud();return true
+ queue=null;
+ if(voidCast)tone(220,42,.94,'sine',.145);
+ else melody([196,294,392,587,784]);
+ hud();return true
 }
 function takeOff(f){
  if(f.y>0){
@@ -341,19 +355,28 @@ function dodgeDuringSuper(s,t,dt){
  const elapsed=s.t-1.03,plan=s.plans.get(t);
  t.flash=Math.max(0,t.flash-dt);t.stun=Math.max(0,t.stun-dt);t.dizzy=Math.max(0,t.dizzy-dt);
  t.walk=0;t.running=false;
+ if(t.evade&&s.snow){
+  dodgeStep(t,dt);t.evade=Math.max(0,t.evade-dt);
+  t.x=clamp(t.x,portraitMode?48:span*.187,portraitMode?span-48:span*.735);
+  verticalStep(t,dt);return
+ }
  if(!t.stun&&!t.down){
    const user=t===hero;
    const jumping=user?queue?.a==='jump':plan==='jump'&&elapsed>.12;
-   t.guard=user?has('guard'):t.guard;
-   const moving=user?motion():plan==='step'&&elapsed>.11?Math.sign(t.x-s.f.x):0;
+   t.guard=user?!s.unblockable&&has('guard'):t.guard;
+   const lo=portraitMode?48:span*.187,hi=portraitMode?span-48:span*.735;
+   let escape=t.x>=s.zone.x?1:-1;
+   if(s.zone.x+escape*s.zone.radius<=lo||s.zone.x+escape*s.zone.radius>=hi)escape=-escape;
+   const moving=user?motion():plan==='step'&&elapsed>.035&&Math.abs(t.x-s.zone.x)<s.zone.radius+12?escape:0;
    if(jumping&&!t.guard){
-    if(user||!t.y)takeOff(t);
+    if(user&&t.floor&&!t.y&&(queue.drop||queue.duck||canDrop()))dropFromDeck(t);
+    else if(user||!t.y)takeOff(t);
     if(user)queue=null;
     else s.plans.set(t,'stay')
    }
    if(!t.guard&&moving){
     t.running=false;
-    t.walk=moving;t.x+=moving*dt*(t.y?210:user?248*(haste?1.5:1):206)
+    t.walk=moving;t.x+=moving*dt*(t.y?210:user?248*(haste?1.5:1):enemies[t.id-1][2])
    }
    if(t.guard||moving||jumping){t.attack=null;t.crouch=false;t.parry=0}
    t.x=clamp(t.x,portraitMode?48:span*.187,portraitMode?span-48:span*.735)
@@ -365,85 +388,123 @@ function updateRush(s,a){
  if(a<.16)return;
  const f=s.f,lo=portraitMode?48:span*.187,hi=portraitMode?span-48:span*.735;
  if(!s.launch){
-  f.face=hero.face;f.floor=hero.floor;
-  s.launch=clamp(hero.x-f.face*135,19,span-19);
+  f.face=hero.face;f.floor=s.zone.floor;
+  s.launch=clamp(s.zone.x-f.face*135,19,span-19);
   f.x=s.launch;
   sparks(s.startX,66,violet,16);sparks(f.x,65,gold,12);
   tone(920,130,.17,'sawtooth',.055)
  }
  const d=f.face,progress=sat((a-.53)/(s.travel-.53));
  if(!s.count){
-  const target=hero.x-d*55;
+  const target=s.zone.x-d*55;
   const from=d>0?Math.min(s.launch,target):Math.max(s.launch,target);
   f.x=clamp(from+(target-from)*progress*progress,19,span-19);
-  if(progress===1){s.impact=f.x;s.hitX=hero.x}
+  if(progress===1){s.impact=f.x;s.hitX=s.zone.x}
  }else{
   // Carry the target with the shoulder, then settle at the impact position.
   const finish=clamp(s.hitX-d*55+d*(s.blocked.has(hero)?8:38),lo,hi);
   f.x=s.impact+(finish-s.impact)*ease(sat((a-s.travel)/.39));
-  if(!shield)hero.x=clamp(f.x+d*55,lo,hi)
+  if(s.caught.has(hero)&&!shield)hero.x=clamp(f.x+d*55,lo,hi)
  }
+}
+function insideSuperZone(s,t){
+ const z=s.zone,dy=altitude(t)-z.floor;
+ return Math.abs(t.x-z.x)<=z.radius&&dy>=-18&&dy<=z.height
 }
 function burst(dt){
  const s=superMove,{f,targets}=s;s.t+=dt;
- if(f!==hero){
+ if(s.unblockable&&s.caught.has(hero)){
+  hero.guard=false;hero.walk=0;queue=null
+ }else if(f!==hero){
   if((!s.count||!s.blocked.has(hero))&&Math.abs(motion())>.25)hero.face=Math.sign(motion());
-  hero.guard=has('guard')||s.blocked.has(hero);
-  if(s.count&&hero.guard&&facing(hero,f))s.blocked.add(hero)
+  hero.guard=!s.unblockable&&(has('guard')||s.blocked.has(hero));
+  if(s.caught.has(hero)&&hero.guard&&facing(hero,f))s.blocked.add(hero)
  }
  if(s.t<1.03)return;
  const elapsed=s.t-1.03;
+ if(s.snow&&s.count){
+  if(!s.caught.has(hero))dodgeDuringSuper(s,hero,dt);
+  else if(hero.fall)fallStep(hero,dt);
+  else tickFreeze(hero,dt);
+  if(elapsed>=s.travel+.34){
+   f.delay=.58;if(phase===3)groupReady=clock+.55;
+   queue=null;superMove=null;resolve()
+  }
+  return
+ }
  for(const t of targets){
-   if(!s.count)dodgeDuringSuper(s,t,dt);
+   if(!s.caught.has(t))dodgeDuringSuper(s,t,dt);
    else{t.flash=Math.max(0,t.flash-dt);t.impactTime=Math.max(0,t.impactTime-dt);if(t.fall)fallStep(t,dt)}
-   const dx=t.x-s.marks.get(t);
-   s.marks.set(t,s.marks.get(t)+dx*(1-Math.exp(-(s.count?17:4.4)*dt)))
  }
  if(f.id===3){
-   f.floor=hero.floor;
-   const dest=clamp(s.marks.get(hero)-f.face*95,portraitMode?48:span*.187,portraitMode?span-48:span*.735);
+   f.floor=s.zone.floor;
+   const dest=clamp(s.zone.x-f.face*95,portraitMode?48:span*.187,portraitMode?span-48:span*.735);
    f.x=s.startX+(dest-s.startX)*ease(sat((elapsed/s.travel-.24)/.76))
  }
  if(s.rush&&s.count<6)updateRush(s,elapsed);
- if(s.piano&&!s.count)f.face=hero.x>=f.x?1:-1;
+ if(s.piano&&!s.count)f.face=s.zone.x>=f.x?1:-1;
  if(!s.count&&elapsed>=s.travel){
   for(const t of targets){
-   if(t===hero&&shield){s.avoid.set(t,6);continue}
-   const gap=Math.abs(t.x-s.marks.get(t));
-   if(t.guard&&facing(t,f)){s.blocked.add(t);sparks(t.x,60,blue)}
-   else if(gap>19||t.y>33){s.avoid.set(t,gap>36||t.y>52?2:1);pop(t.x,115+t.y,'擦身',blue,14)}
-   t.guard=s.blocked.has(t);t.attack=null;t.crouch=false;t.parry=0;t.stun=1;t.dizzy=t.prep=t.warning=t.pass=t.evade=0;t.y=t.vy=t.v=t.walk=0
+   if(!insideSuperZone(s,t)||t===hero&&shield){
+    pop(t.x,111+altitude(t),'避开',blue,14);continue
+   }
+   s.caught.add(t);
+   if(!s.unblockable&&t.guard&&facing(t,f)){s.blocked.add(t);sparks(t.x,t.floor+60,blue)}
+   t.guard=s.blocked.has(t);t.attack=null;t.crouch=false;t.parry=0;t.stun=1;t.dizzy=t.prep=t.warning=t.pass=t.evade=0;t.vy=t.v=t.walk=0;if(!s.voidCast)t.y=0
   }
+ }
+ if(s.snow&&elapsed>=s.travel){
+  s.count=1;
+  if(s.caught.has(hero)){
+   interruptHit(hero,-hero.face,0);
+   hero.impactTime=hero.stun=hero.evade=0;
+   hero.frozen=hero.ice=5;
+   const dmg=f.summoned?12:16;
+   loseHP(hero,dmg);charge(hero,12);chain=combo=0;
+   pop(hero.x,129+altitude(hero),'−'+dmg,aqua);
+   if(!hero.hp)knock(hero,Math.sign(hero.x-f.x));
+   hud()
+  }
+  shake=3;melody([1318,987,784]);return
  }
  if(s.count<6&&elapsed>=s.beats[s.count]){
   s.count++;
-  shake=s.count===6?4:1;
-  if(s.piano||s.gear===2){const hz=[262,330,392,523,659,784][s.count-1];tone(hz,hz,.28,'triangle',.13)}
+  shake=s.voidCast?0:s.count===6?4:1;
+  if(s.voidCast)tone(680-s.count*65,55,.24,'sine',.09);
+  else if(s.piano||s.gear===2){const hz=[262,330,392,523,659,784][s.count-1];tone(hz,hz,.28,'triangle',.13)}
   else if(s.rush)tone(s.count===6?170:95,33,.15,'triangle',.18);
   else tone(160+s.count*45,50,.09,'sawtooth');
-  for(const t of targets){
+  for(const t of s.caught){
    if(!t.hp){
-    if(s.count===6&&!t.fall)knock(t,Math.sign(t.x-f.x));
+    if(!s.voidCast&&s.count===6&&!t.fall)knock(t,Math.sign(t.x-f.x));
     continue
    }
-   if(s.count<=(s.avoid.get(t)||0)||t===hero&&shield>0)continue;
+   if(t===hero&&shield>0)continue;
    if(s.gear===3&&!s.blocked.has(t))t.ice=.62;
    const blocked=s.blocked.has(t);
    const full=f===hero?arts[s.gear][2][s.count-1]:(s.count===6?7+f.id:3+Math.floor(f.id/2));
    const dmg=Math.max(1,round(full*(blocked?.2:1)*(f.summoned?.8:1)));
    if(!blocked)interruptHit(t,Math.sign(t.x-f.x),1,s.count===6?1.35:.84);
    loseHP(t,dmg);t.flash=blocked?.026:.064;charge(t,blocked?1:3);
+   if(s.voidCast){
+    t.impactTime=0;t.flash=0;
+    pop(t.x+32,101+altitude(t),'−'+dmg,'#e2ccff',16);
+    chain=combo=0;continue
+   }
    burstFX(t.x,t.floor+58,blocked?blue:f.id?hues[f.id]:weapons[s.gear][6],Math.sign(t.x-f.x)||1,s.count===6?1.36:.77,blocked?'guard':'hit');
    sparks(t.x,t.floor+50+6*(s.count%3),blocked?blue:f.id?hues[f.id]:weapons[s.gear][6],blocked?4:7);
    if(f===hero)countHit();else chain=combo=0;
    if(s.count===6){
     if(!blocked||!t.hp){knock(t,Math.sign(t.x-f.x));if(s.gear===3){t.down+=.33;t.ice=.62}if(s.gear===1||s.gear===4)t.fall.distance=53}
-    pop(t.x,t.floor+140,blocked?'减伤':(6-(s.avoid.get(t)||0))+' 连击',blocked?blue:gold)
+    pop(t.x,t.floor+140,blocked?'减伤':'6 连击',blocked?blue:gold)
    }
   }
   hud()
  }
- if(elapsed>=s.beats[5]+.25){
+ if(elapsed>=s.beats[5]+(s.voidCast?.84:.25)){
+  if(s.voidCast&&s.caught.has(hero)){
+   knock(hero,Math.sign(hero.x-f.x));hero.fall.distance=.01
+  }
   f.delay=.58;if(phase===3)groupReady=clock+.55;
   for(const t of targets)if(s.blocked.has(t)){t.guard=false;t.brace=t.stun=0;f.stun=.32}
   queue=null;superMove=null;resolve()
@@ -455,18 +516,16 @@ function attack(f,move,target){
  f.attack={name,frame,dmg,reach,wind,type,dash,fx,recovery,target,moved:0,t:0,fired:false,gear:f===hero?weapon:0,mark:target.x};
  f.guard=false;f.face=target.x>=f.x?1:-1;setFlight(f,f.attack)
 }
-function playerAttack(kick,t,right=false){
+function playerAttack(kick,t){
  let m;const h=hero;
- const special=right&&!h.y&&!h.crouch&&h.energy>=specialCost;
  if(h.y>0)m=kick?['烈焰俯冲',2,13,175,.19,'中',105,'fire',.28]:['斜射激光',1,9,290,.135,'中',0,'beam',.3];
  else if(h.crouch)m=kick?['扫堂腿',2,9,122,.13,'低',18,'low',.36]:['寒冰刺',1,8,165,.18,'低',0,'frost',.4];
- else if(special)m=moveset[weapon][Number(kick)];
  else if(kick)m=['',2,10,116,.14,'中',22,'kick',.28];
  else{
   const [name,,dmg,reach,wind,rec,,fx]=weapons[weapon];
   m=[weapon?name:'',1,dmg,reach,wind,'中',fx==='lance'?63:15,fx,rec]
  }
- const basic=!h.y&&!h.crouch&&!special;
+ const basic=!h.y&&!h.crouch;
  const step=basic&&h.chainTarget===t&&h.link?h.seq+1:1;
  if(basic&&step>1){
    m=m.slice();
@@ -478,8 +537,7 @@ function playerAttack(kick,t,right=false){
  attack(h,m,t);const a=h.attack;
  a.step=basic?step:0;
  if(!basic)resetChain();
- a.air=h.y>0;a.special=special;
- if(special){h.energy-=specialCost;hud()}
+ a.air=h.y>0;a.special=false;
  if(a.air){a.startY=h.y;a.startV=h.vy;a.dropX=clamp(Math.abs(t.x-h.x)-58,0,a.dash);a.gear=0}
  h.crouch=false
 }
@@ -487,13 +545,20 @@ function facing(t,f){return (f.x-t.x)*t.face>0}
 function strike(f,t,a,allowGrace=false){
  if(!t.hp||t.down||t.safe||t.evade||t===hero&&shield>0)return;
  const d=(t.x-f.x)*f.face;
- if(a.fixed){
+ if(a.antiAir){
+   if(Math.abs(t.x-a.mark)>36||Math.abs(altitude(t)-f.floor-a.aimHeight)>38)return
+ }
+ else if(a.fixed){
    const radius=a.fx==='grand'?61:a.fx==='twins'||a.fx==='bolt'?40:32;
    if(Math.abs(t.x-a.mark)>radius)return
  }
  else if((!wideHits.has(a.fx)&&d< -10)||Math.abs(d)>a.reach-a.dash+6)return;
  const dy=altitude(t)-(a.up?a.base:altitude(f));
- if(a.up){if(dy< -18||dy>166)return}
+ if(a.aim){
+  if(a.aim<0?(dy< -18||dy>196):(dy>28||dy< -209))return
+ }
+ else if(a.antiAir){if(dy<=0)return}
+ else if(a.up){if(dy< -18||dy>166)return}
  else if(a.air){if(dy>43||dy< -205)return}
  else if(dy< -54||dy>(a.type==='低'?16:a.type==='高'?84:65)||a.type==='高'&&t.crouch){
    if(t===hero)pop(t.x,100+altitude(t),'闪避',blue);return
@@ -504,7 +569,7 @@ function strike(f,t,a,allowGrace=false){
  const direction=t.x>f.x?1:-1,x=t.x-direction*22,y=altitude(t)+(a.type==='低'?22:a.type==='高'?83:60);
  if(t.parry>0&&facing(t,f)&&(t!==hero||armedAgainst(a))){
    burstFX(x,y,blue,direction,1.3,'guard');t.parry=0;if(t===hero)clearCounter();t.cool=t===hero?.13:3.6;
-   if(isNote(a.fx)||['ice','burstIce','returnFish','redOrb','blueOrb','twins'].includes(a.fx)){
+   if(a.antiAir||a.fx==='purple'||isNote(a.fx)||['ice','burstIce','returnFish','redOrb','blueOrb','twins'].includes(a.fx)){
     a.reflected=true;reflectShot(f,t,a);charge(t,32);sparks(x,y,blue);pop(t.x,t.floor+128,'反弹',blue,16);melody([810,1210]);hud();return
    }
    f.attack=null;f.stun=f.dizzy=1.5;f.seq=0;f.v=-direction*110;shake=4;stop=.075;
@@ -525,13 +590,15 @@ function strike(f,t,a,allowGrace=false){
    tone(162/weight,36,.12,'triangle',.116);
    if(a.gear)tone([0,410,260,1120,234,810,1260,590][a.gear],98,.105,a.gear===4?'sine':'square',.033);
    t.stagger+=['slam','grand','quake'].includes(a.fx)?6:['low','fish','fire','thunder','slide','tide','bolt'].includes(a.fx)?3:a.frame===1?1:2;t.rest=2.1;
+   if(a.fx==='twins'){a.spinHits=0;t.stun=.42}
    if(a.fx==='hook'){a.caught=true;t.stun=.8;t.v=0;t.stagger=0;t.attack=null}
    if(f===hero){
      countHit();hLink(a,t);charge(f,7);charge(t,6);
      if(a.fx==='thunder'&&!a.paid){a.paid=true;loseHP(f,2,1)}
    }else{chain=combo=t.seq=0;queue=null;charge(t,12);charge(f,10)}
    t.v=direction*(['sweep','whirl','rush','tide','jet'].includes(a.fx)?305:a.fx==='pinwheel'?-150:a.frame===1?74:126);
-   if(a.up){t.vy=(a.frame===2?305:259);t.y=Math.max(1,t.y);t.stun=.38}
+   if(a.aim>0&&t.y)t.vy=-340;
+   if(a.up||a.aim<0){t.vy=(a.frame===2?305:259);t.y=Math.max(1,t.y);t.stun=.38}
    if(a.step===3&&a.target===t){
     knock(t,direction);t.fall.distance=45;shake=5;stop=.068;
     burstFX(x,y,gold,direction,1.5);tone(152,28,.18,'triangle',.17)
@@ -553,19 +620,22 @@ function hLink(a,t){
  if(a.step===3){resetChain();return}
  hero.seq=a.step;hero.chainTarget=t;hero.link=1.25
 }
-const timers=['impactTime','evade','dashCD','flash','stun','cool','parry','delay','down','safe','rest','brace','ice','link','dizzy'];
+const timers=['impactTime','evade','dashCD','skillCD','flash','stun','cool','parry','delay','down','safe','rest','brace','ice','link','dizzy'];
 function tickFighter(f,dt){
  const down=f.down,ice=f.ice;
  for(const k of timers)f[k]=Math.max(0,f[k]-dt);
+ if(f.frozen)tickFreeze(f,dt);
  if(ice&&!f.ice&&f.hp){sparks(f.x,51,aqua,10);tone(860,420,.09,'triangle',.025)}
  if(!f.link)f.seq=0;if(!f.rest)f.stagger=0;
  if(down&&!f.down){f.safe=f===hero?1.15:.82;pop(f.x,125+f.floor,'起身无敌',blue,14)}
- if(f.fall)fallStep(f,dt);else{f.x+=f.v*dt;f.v*=Math.exp(-9*dt);verticalStep(f,dt)}
+ if(f.frozen&&f.hp){f.v=f.vy=0}
+ else if(f.fall)fallStep(f,dt);else{f.x+=f.v*dt;f.v*=Math.exp(-9*dt);verticalStep(f,dt)}
  f.running=false;f.walk=0;f.guard=f.brace>0;f.crouch=false
 }
 function advance(f,dt){
  const a=f.attack;if(!a||!f.hp)return;
  a.t+=dt;if(!a.fired)lunge(f,a);
+ if(a.fx==='purple'&&!a.fired)advancePurple(f,a);
  if(a.air&&a.frame===2&&!a.fired){
   const p=sat(a.t/a.wind);f.x=a.source+f.face*a.dropX*ease(p);
   f.y=(a.startY+9*p)*(1-p*p);f.vy=0
@@ -602,6 +672,17 @@ function advance(f,dt){
     if(mode!=='play'||intro)return
    }
  }
+ if(a.spinHits!=null&&a.spinHits<3&&a.t>=a.wind+.12*(a.spinHits+1)){
+  a.spinHits++;
+  if(hero.hp&&!hero.down&&!hero.safe&&!hero.evade&&!shield&&Math.abs(hero.x-a.mark)<=48&&Math.abs(altitude(hero)-f.floor)<=65){
+   const blocked=hero.guard&&facing(hero,f);
+   if(!blocked)interruptHit(hero,f.face,.17);
+   loseHP(hero,blocked?1:f.summoned?2:3);hero.flash=.052;
+   burstFX(hero.x,altitude(hero)+52,a.spinHits%2?aqua:coral,f.face,.7);
+   tone(340+a.spinHits*100,100,.09);hud();
+   if(!hero.hp){knock(hero,f.face);resolve();return}
+  }
+ }
  if(a.caught&&hero.hp&&!hero.down&&!shield){
   const p=a.t-a.wind;
   hero.x+=(f.x+f.face*58-hero.x)*Math.min(1,dt*16);
@@ -618,6 +699,7 @@ function advance(f,dt){
 }
 function command(dt){
  const h=hero,t=nearest();
+ if(h.frozen){h.guard=false;queue=null;return}
  if(h.counters&&!squad.some(e=>openStrike(e)&&h.counters.has(e.attack)))clearCounter();
  if(has('guard')&&!h.down){
    h.guard=true;h.crouch=false;h.attack=null;
@@ -632,25 +714,28 @@ function command(dt){
    upperAttack(h.attack.frame===2,t);queue=null
  }
  if(!h.attack&&!h.stun&&!h.down&&!h.parry&&!has('guard'))h.face=t.x>=h.x?1:-1;
- if(h.attack&&!h.attack.up&&!h.attack.air&&!h.attack.special&&h.energy>=specialCost&&!h.attack.fired&&h.attack.t<.074&&specialInput(h.attack.frame===2)&&!h.y&&!has('duck')&&h.attack.type!=='低'){
-   const elapsed=h.attack.t;playerAttack(h.attack.frame===2,t,true);h.attack.t=elapsed
- }
- if(h.attack&&!h.attack.up&&!h.attack.air&&!h.attack.special&&!h.attack.fired&&h.attack.t<.085&&has('duck')&&!h.y&&h.attack.type!=='低'){
-   const elapsed=h.attack.t;h.crouch=true;playerAttack(h.attack.frame===2,t);h.attack.t=elapsed
+ if(h.attack&&!h.attack.up&&!h.attack.air&&!h.attack.special&&!h.attack.fired&&h.attack.t<.085&&!h.y&&h.attack.type!=='低'){
+   const elapsed=h.attack.t,kick=h.attack.frame===2;
+   if(aimInput()<0)upperAttack(kick,t);
+   else if(aimInput()>0){h.crouch=true;playerAttack(kick,t);h.attack.t=elapsed}
  }
  if(!h.stun&&!h.down&&!h.attack&&!h.parry){
    h.crouch=has('duck')&&!h.y;h.guard=has('guard')&&!h.y;
    const a=queue?.a;
    if(a==='ult'&&h.energy>=100){if(beginSuper(h))return}
    else if(a==='jump'){
-    if(h.floor&&!h.y&&(queue.duck||has('duck')))dropFromDeck(h);else takeOff(h);
+    if(h.floor&&!h.y&&(queue.drop||queue.duck||canDrop()))dropFromDeck(h);else takeOff(h);
     queue=null
    }
+   else if(a==='skill'){
+    useSkill(t,queue.aim||aimInput());queue=null
+   }
    else if(a==='kick'||a==='punch'){
-    if((queue.jumpTap&&!h.y)||(h.y&&clock-h.jumpAt<=.085))upperAttack(a==='kick',t);
+    const aim=queue.aim||aimInput();
+    if(((queue.jumpTap||aim<0)&&!h.y)||(h.y&&clock-h.jumpAt<=.085))upperAttack(a==='kick',t);
     else{
      if(queue.jumpTap)takeOff(h);
-     h.crouch=h.crouch||queue.duck;playerAttack(a==='kick',t,queue.special||specialInput(a==='kick'))
+     h.crouch=h.crouch||queue.duck||aim>0;playerAttack(a==='kick',t)
     }
     queue=null
    }
@@ -688,20 +773,20 @@ function ai(e,dt){
    e.pass=0
  }
  if(hero.down||e.brace||e.parry)return;
+ const grouped=phase===3&&squad.some(other=>other!==e&&other.hp);
+ const busy=grouped&&(clock<groupReady||squad.some(o=>o!==e&&o.hp&&(o.warning||o.attack&&!o.attack.fired)));
+ if(!busy&&tryAntiAir(e,gap))return;
  if(changeFloor(e,dt))return;
  e.face=e.x>=hero.x?-1:1;
  if(aiTricks(e,gap))return;
- if(phase===3&&squad.some(other=>other!==e&&other.hp)){
-  // Space hostile windups. Nobody may hide a second ultimate under a first one.
-  const busy=clock<groupReady||squad.some(o=>o!==e&&o.hp&&(o.warning||o.attack&&!o.attack.fired));
-  if(busy){
+ if(busy){
    const zone=e.id===1?86:e.id===2?164:e.id===3?130:103;
    if(gap>zone+14){e.walk=e.face;e.x+=e.face*speed*dt}
    else if(gap<zone-18&&e.summoned){e.walk=-e.face;e.x-=e.face*speed*.56*dt}
    return
-  }
  }
  if(chooseSuper(e,gap))return;
+ if(e.id===1&&tryPurple(e,gap))return;
  if(!e.summoned&&clock>=e.stepAt&&!e.delay&&gap<100&&hero.y<20&&hero.x>span*.29&&hero.x<span*.63){
    e.stepAt=clock+rnd(3.8,6.5);
    if(Math.random()<.32){e.pass=e.face;e.delay=.26;return}
@@ -828,6 +913,9 @@ function drawActor(f){
  let x=f.x,y=f.y,angle=0;
  const size=[110,110,111,106,125,139][id];
  if(superMove?.f===f&&f.id===3&&superMove.t>=1.03)return;
+ if(superMove?.voidCast&&(f===superMove.f||superMove.caught.has(f))){
+  drawVoidActor(superMove,f);return
+ }
  if(!f.hp&&inFinisher(f)&&superMove.count<superMove.beats.length){
    const recoil=sat(f.flash/.08);
    drawFighter(id,3,x-f.face*5*recoil,-y,f.face,size,-.06-.09*recoil,f.flash>0,f.ice>0);
@@ -845,6 +933,7 @@ function drawActor(f){
    if(f.hp)label('✦  ✦  ✦',x,-64,14,gold);
    return
  }
+ if(f.frozen&&f.hp){drawFrozen(f);return}
  if(f.impactTime>0&&!f.guard&&!f.ice){drawHurt(f,id,size);return}
  if(superMove?.f===f){
    const s=superMove,p=sat((s.t-1.03)/Math.max(.12,s.beats[0]));
@@ -869,7 +958,7 @@ function drawActor(f){
    x+=f.face*(6+4*Math.sin(progress*Math.PI))*(1-recover);angle=.07*(1-recover);
    if(a.type==='低'&&f.id){angle=.1*(1-recover)}
    if(a.frame===4&&!f.y)y+=Math.sin(Math.PI*sat((a.t-a.wind)/a.recovery))*23;
-   if(!a.up&&!a.special&&!a.air&&!noGenericEffect.has(a.fx))accent(f,a)
+   if(a.fx!=='purple'&&!a.antiAir&&!a.up&&!a.special&&!a.air&&!noGenericEffect.has(a.fx))accent(f,a)
  }else if(f.ice){frame=0;angle=-.045}
  else if(hit&&!f.guard){
    const recoil=sat(f.flash/.08);
@@ -885,6 +974,10 @@ function drawActor(f){
  if(a?.special){
   const pose=specialMotion(a);x=f.x+pose.x*f.face;y=f.y+pose.y;angle=pose.angle;
   if(a.fx==='mirror'&&wind&&a.t/a.wind>.6)ctx.globalAlpha=1-.76*ease(sat((a.t/a.wind-.6)/.4))
+ }
+ if(a?.antiAir){
+  const lift=ease(sat(a.t/a.wind))*(1-ease(sat((a.t-a.wind)/a.recovery)));
+  angle=-.28*lift;y+=lift*6
  }
  if(f.evade){afterimage(f,id,size,x,y);frame=3}
  if(f.evade||f.pass){
@@ -909,9 +1002,11 @@ function drawActor(f){
  ctx.globalAlpha=1;
  if(f.id===4&&phase===1&&!f.evade&&superMove?.f!==f)playPiano(f,x,y);
  if(f.id&&!superMove&&!f.stun&&!f.evade)rivalWeapon(f,x,y);
+ if(a?.fx==='purple'&&!a.reflected&&!superMove)drawPurple(a);
  if(f===hero&&!f.stun&&!superMove&&!f.evade){
   if(a?.up)upperArt(f,a,x,y);
   else if(a?.air)airAttack(f,a,x,y);
+  else if(a?.special&&a.aim)directionalArt(f,a,x,y);
   else if(a?.special){
    if(['whirl','spear','mirror','bolt'].includes(a.fx))drawGear(f,a,x,y);
    if(!a.reflected)specialArt(f,a,x,y)
@@ -929,12 +1024,12 @@ function drawActor(f){
  else if(f.id&&wind){
    const tx=clamp(x,68,span-68),ty=-size-16;
    label(a.name+' · '+a.type,tx,ty,14,'#fff2ce',4);
-   ctx.fillStyle='#ff50388c';ctx.fillRect(x,-2,f.face*a.reach,3)
+   if(!a.antiAir){ctx.fillStyle='#ff50388c';ctx.fillRect(x,-2,f.face*a.reach,3)}
  }else if(f.dizzy>0)label('✦  ✦  ✦',x,-size-7,15,gold);
  if(f===hero&&a?.fired&&a.name&&a.name!==weapons[a.gear][0])label(a.name,clamp(x,62,span-62),-Math.min(y+124,ground/unit*.69),14,gold)
 }
 function cutIn(s){
- const {f,t}=s,c=f.id?hues[f.id]:weapons[s.gear][6];
+ const {f,t}=s,c=s.voidCast?'#9a92ff':f.id?hues[f.id]:weapons[s.gear][6];
  ctx.save();
  if(t<1.03){
   ctx.fillStyle='#100921a8';ctx.fillRect(0,0,W,H);
@@ -945,31 +1040,31 @@ function cutIn(s){
     ctx.fillRect((j*59+t*630)%span-span/2,-48+(j*37)%94,24+j*2,1+j%2)
   }
   ctx.globalAlpha=1;
-  drawFighter(f.id===4&&phase>1?5:f.id,1,-171,45,1,90);
+  if(s.voidCast)drawSeal(-144,13,2.45,ease(sat(t/.64)));
+  else drawFighter(f.id===4&&phase>1?5:f.id,1,-171,45,1,90);
   if(s.gear)poseGear(s.gear,-137,-6,-.55,.8);
   label(s.name,20,-10,34,c,6);
   label((f.id?enemies[f.id-1][0]:weapons[s.gear][0])+'  ·  必杀技',20,26,16,white,4)
  }else{
   ctx.translate(0,ground);ctx.scale(unit,unit);
-  if(!s.count){
-   const progress=sat((s.t-1.03)/s.travel);
-   for(const [target,mark] of s.marks){
-    ctx.strokeStyle=f.id?'#ff755c':gold;ctx.lineWidth=3;ctx.beginPath();
-    ctx.ellipse(mark,-target.floor-3,f.id===3?66:s.gear===2?57:49,9,0,-Math.PI/2,progress*6.283-Math.PI/2);ctx.stroke()
-   }
-  }
-  if(f.id){ctx.translate(0,-hero.floor);superArt(s)}else finishArt(s);
+  if(s.voidCast){if(!s.count)drawSuperZone(s);ctx.restore();return}
+  if(!s.snow||!s.count)drawSuperZone(s);
+  if(f.id){ctx.translate(0,-s.zone.floor);superArt(s)}else finishArt(s);
  }
  ctx.restore()
 }
 function fightScene(){
  ctx.save();ctx.translate(0,ground);ctx.scale(unit,unit);drawDeck();ctx.restore();
+ if(superMove?.voidCast)drawCosmos(superMove);
  if(intro>0){entrance();return}
  ctx.save();ctx.translate(0,ground);ctx.scale(unit,unit);
- for(let f of squad)if(visibleOpponent(f)&&!(superMove?.f===f&&f.id===3&&superMove.t>=1.03))shadow(f.x,-f.floor,51);
+ const showFoe=f=>visibleOpponent(f)&&(!superMove?.voidCast||superMove.f===f||voidProgress(superMove)<.9);
+ for(let f of squad)if(showFoe(f)&&!(superMove?.f===f&&f.id===3&&superMove.t>=1.03))shadow(f.x,-f.floor,51);
  shadow(hero.x,-hero.floor,Math.max(33,51-hero.y*.14));
- for(let f of squad)if(visibleOpponent(f))drawAtFloor(f);
- drawAtFloor(hero);drawReturns();
+ for(let f of squad)if(showFoe(f))drawAtFloor(f);
+ drawAtFloor(hero);
+ if(!superMove)for(const e of squad)if(e.hp&&e.attack?.antiAir)drawAntiAir(e);
+ drawReturns();
  for(let s of effects){
    ctx.globalAlpha=Math.min(1,s.life*7);
    if(s.kind)drawBurst(s);
@@ -984,17 +1079,17 @@ function fightScene(){
  const dashText=hero.dashCD?hero.dashCD.toFixed(1)+'s':'闪避';
  if(dodgeLabel.textContent!==dashText)dodgeLabel.textContent=dashText;
  $('#keys .dodge').classList.toggle('cooling',hero.dashCD>0);
- const jumpText=hero.y&&!hero.airSpent&&!hero.stun?'二段':'起跳';
+ const jumpText=canDrop()?'下落':hero.y&&!hero.airSpent&&!hero.stun?'二段':'起跳';
  if(jumpLabel.textContent!==jumpText)jumpLabel.textContent=jumpText;
- const special=hero.energy>=specialCost&&specialInput(false)&&!hero.y&&!has('duck')&&!superMove;
- const buttons=special?moveset[weapon]:null;
- $('#keys').classList.toggle('leftOnly',!specialInput(true));
- const step=hero.seq&&hero.chainTarget===nearest()&&!hero.y&&!has('duck')&&!superMove?hero.seq+1:1;
- const p=buttons?(weapon===1?'旋风扫':buttons[0][0]):['','拳打','二拳','三拳'][step],k=buttons&&specialInput(true)?buttons[1][0]:['','脚踢','二踢','三踢'][step];
- if(punchLabel.textContent!==p||kickLabel.textContent!==k){
-   punchLabel.textContent=p;kickLabel.textContent=k;
-   $('#keys').classList.toggle('special',!!buttons)
- }
+ const aim=aimInput();
+ const text=hero.skillCD?hero.skillCD.toFixed(1)+'s':aim<0?'上击':aim>0?'下击':'特殊';
+ if(skillLabel.textContent!==text)skillLabel.textContent=text;
+ skillButton.classList.toggle('cooling',hero.skillCD>0||hero.energy<specialCost);
+ const step=hero.seq&&hero.chainTarget===nearest()&&!hero.y&&!aim&&!superMove?hero.seq+1:1;
+ const p=aim<0?'升龙':aim>0?'冰刺':['','拳打','二拳','三拳'][step];
+ const k=aim<0?'上挑':aim>0?'扫腿':['','脚踢','二踢','三踢'][step];
+ if(punchLabel.textContent!==p)punchLabel.textContent=p;
+ if(kickLabel.textContent!==k)kickLabel.textContent=k;
 }
 let last=0,stillFrame='';
 function loop(now){
@@ -1019,11 +1114,11 @@ orientationQuery?.addEventListener?.('change',()=>{clearControls();if(mode==='pl
 window.addEventListener('resize',()=>{
  if(!hero)return;
  let old=span;geometry();for(let f of [hero,...squad]){f.x*=span/old;if(f.fall)f.fall.x*=span/old}
- for(const f of [hero,...squad])if(f.attack){f.attack.mark*=span/old;f.attack.source*=span/old}
+ for(const f of [hero,...squad])if(f.attack){f.attack.mark*=span/old;f.attack.source*=span/old;if(f.attack.origin!=null)f.attack.origin*=span/old}
  for(const r of returns){r.x*=span/old;r.to*=span/old}
  if(castFrom&&intro&&phase>1){castFrom.x*=span/old;castFrom.h*=span/old}
  if(superMove){
-  for(const [target,x] of superMove.marks)superMove.marks.set(target,x*span/old);
+  superMove.zone.x*=span/old;
   for(const key of ['startX','launch','hitX','impact'])if(superMove[key]!=null)superMove[key]*=span/old
  }
 });

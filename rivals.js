@@ -24,10 +24,11 @@ function trail(x,y,c){
 }
 function rivalWeapon(f,x,y){
  const a=f.attack,dx=(hero.x-x)*f.face,u=a?clamp(a.t/a.wind,0,1):0;
+ if(a?.fx==='twins'){drawTwins(a);return}
  ctx.save();ctx.translate(x,-y);ctx.scale(f.face,1);
  if(f.id===2){
   for(let j=0;j<2;j++){
-   const active=a&&(a.fx==='twins'||a.fx===(j?'redOrb':'blueOrb'));
+   const active=a&&a.fx===(j?'redOrb':'blueOrb');
    const q=active?flightCurve(sat((u-.27)/.73)):0;
    const start=j?47:-23,sy=(j?-65:-58)+Math.sin(time*5+j*3)*4;
    if(active&&a.reflected)continue;
@@ -88,25 +89,11 @@ function aiTricks(e,gap){
 }
 function superArt(s){
  const f=s.f,elapsed=s.t-1.03,p=sat(elapsed/s.travel),after=Math.max(0,elapsed-s.travel);
- const x=s.marks.get(hero),sign=f.face,source=f.x+sign*26;
- const shot=source+(x-source)*flightCurve(p),y=-56;
+ const x=s.zone.x,sign=f.face;
+
  ctx.save();
- if(f.id===1){
-   for(let i=6;i>=1;i--){ctx.globalAlpha=.66-i*.09;orb(shot-i*8*sign,y,20-i*2,'#ab56ff',time*4)}
-   ctx.globalAlpha=1;orb(shot,y,24+Math.sin(time*21)*2,'#a440ff',time*6);orb(shot,y,12,'#eabaff',-time*5)
- }else if(f.id===2){
-   const angle=p*Math.PI*2+after*28,radius=17+9*p;
-   ctx.translate(shot,y-13*Math.sin(p*Math.PI));ctx.rotate(angle*sign);
-   for(let j=0;j<2;j++){
-    ctx.rotate(Math.PI);
-    const color=j?coral:aqua;
-    for(let k=0;k<9;k++){
-     const v=k/9;ctx.globalAlpha=.83-v*.64;
-     ctx.fillStyle=color;ctx.beginPath();ctx.arc(Math.cos(v*2.8)*radius,-Math.sin(v*2.8)*radius,16*(1-v)+2,0,Math.PI*2);ctx.fill()
-    }
-    ctx.globalAlpha=1;orb(radius,0,15,color,angle);ctx.fillStyle=j?aqua:coral;ctx.fillRect(radius-4,-4,8,8)
-   }
-   if(s.count){sweepArc(0,0,44,0,2.7,aqua,3);sweepArc(0,0,44,Math.PI,2.7,coral,3)}
+ if(f.id===2){
+   drawSnow(s,elapsed,p,after);
  }else if(f.id===3){
    const grow=ease(sat(p*1.8));
    const px=f.x;
@@ -127,10 +114,10 @@ function superArt(s){
  else if(s.rush)rushArt(s,elapsed);
  ctx.restore()
 }
-// Each note reaches the tracked target on its own damage beat.
+// Each note reaches the fixed zone on its own damage beat.
 function concertArt(s,a,x){
  const d=s.f.face,show=ease(sat(a/.18))*ease(sat((s.beats[5]+.25-a)/.24));
- const px=s.f.x+d*20,py=-44+6*show;
+ const px=s.f.x+d*20,py=s.zone.floor-s.f.floor-44+6*show;
  poseGear(2,px,py,0,1.04+show*.28,d);
  const from=px+d*16;
  for(let j=0;j<6;j++){
@@ -210,4 +197,112 @@ function rushArt(s,a){
   ctx.globalAlpha*=1-k;
   sweepArc(53,3,8+k*42,0,6.283,white,4)
  }
+}
+
+function drawAntiAir(e){
+ const a=e.attack;
+ if(a.reflected)return;
+ const u=sat(a.t/a.wind),v=flightCurve(sat((u-.27)/.73)),fade=sat((a.t-a.wind)/.18);
+ if(fade>=1)return;
+ const tx=a.mark,ty=-e.floor-a.aimHeight-54;
+ const ox=a.source+a.dir*(e.id===3?49:32),oy=-e.floor-62;
+ const c=a.fx==='skyLance'?coral:e.id===1?violet:e.id===4?gold:aqua;
+ ctx.save();
+ if(!a.fired){
+  ctx.strokeStyle=c;ctx.lineWidth=2;ctx.globalAlpha=.88;
+  for(let j=0;j<4;j++)sweepArc(tx,ty,36-13*u,j*1.571+u,.96,c,2);
+  ctx.globalAlpha=.48;
+  for(let i=1;i<9;i++)ctx.fillRect(ox+(tx-ox)*i/9-1,oy+(ty-oy)*i/9-1,3,3)
+ }
+ const x=ox+(tx-ox)*v,y=oy+(ty-oy)*v;
+ ctx.globalAlpha=1-fade;
+ if(a.fx==='skyLance'){
+  ctx.save();ctx.translate(ox,oy);ctx.rotate(Math.atan2(ty-oy,tx-ox));
+  ray(0,0,Math.hypot(tx-ox,ty-oy)*v,4+9*v,c);ctx.restore()
+ }
+ for(let i=7;i>0;i--){
+  const k=Math.max(0,v-i*.04);
+  ctx.globalAlpha=(1-fade)*(8-i)*.1;ctx.fillStyle=i%2?c:white;
+  ctx.fillRect(ox+(tx-ox)*k-i/2,oy+(ty-oy)*k-i/2,10-i,10-i)
+ }
+ ctx.globalAlpha=1-fade;
+ const r=6+7*sat(u/.27);
+ if(e.id===2){
+  for(const d of [-1,1])orb(x+d*14*Math.cos(v*9),y+d*11*Math.sin(v*9),r*.78,d===1?coral:aqua,v*7)
+ }else if(e.id===3){
+  ctx.translate(x,y);ctx.rotate(Math.atan2(ty-oy,tx-ox));
+  ctx.fillStyle=aqua;ctx.fillRect(-20,-7,34,14);ctx.fillRect(-24,-11,7,22);
+  ctx.fillStyle='#ff9c35';ctx.fillRect(-10,-8,23,16);ctx.fillRect(-16,-5,6,10);
+  ctx.fillStyle=white;ctx.fillRect(-5,3,16,4);ctx.fillStyle=ink;ctx.fillRect(6,-4,4,4)
+ }else if(a.fx==='noteRise')musicGlyph(x,y,gold,v*6,1.25);
+ else orb(x,y,r,c,u*7);
+ ctx.restore()
+}
+
+function drawTwins(a){
+ if(a.reflected)return;
+ const sign=a.dir,p=flightCurve(sat((a.t/a.wind-.16)/.84)),after=Math.max(0,a.t-a.wind);
+ const source=a.source+sign*18,shot=source+(a.mark-source)*p,y=-56;
+ ctx.save();
+   const angle=p*Math.PI*2+after*28,radius=17+9*p;
+   ctx.translate(shot,y-13*Math.sin(p*Math.PI));ctx.rotate(angle*sign);
+   for(let j=0;j<2;j++){
+    ctx.rotate(Math.PI);
+    const color=j?coral:aqua;
+    for(let k=0;k<9;k++){
+     const v=k/9;ctx.globalAlpha=.83-v*.64;
+     ctx.fillStyle=color;ctx.beginPath();ctx.arc(Math.cos(v*2.8)*radius,-Math.sin(v*2.8)*radius,16*(1-v)+2,0,Math.PI*2);ctx.fill()
+    }
+    ctx.globalAlpha=1;orb(radius,0,15,color,angle);ctx.fillStyle=j?aqua:coral;ctx.fillRect(radius-4,-4,8,8)
+   }
+   if(after>0){sweepArc(0,0,44,0,2.7,aqua,3);sweepArc(0,0,44,Math.PI,2.7,coral,3)}
+ ctx.restore()
+}
+
+function tickFreeze(f,dt){
+ f.frozen=Math.max(0,f.frozen-dt);
+ if(f.frozen<1e-7)f.frozen=0;
+ f.ice=f.frozen;f.guard=false;f.v=f.vy=0
+}
+function drawFrozen(f){
+ const x=f.x,y=-f.y;
+ drawFighter(0,0,x,y,f.face,110,0,false,true);
+ ctx.save();ctx.translate(x,y-53);
+ ctx.beginPath();ctx.moveTo(-38,24);ctx.lineTo(-33,-34);ctx.lineTo(-8,-57);
+ ctx.lineTo(22,-49);ctx.lineTo(39,-14);ctx.lineTo(34,41);ctx.lineTo(-17,53);ctx.closePath();
+ ctx.fillStyle='#5ceeff3b';ctx.fill();ctx.strokeStyle='#c3fbff';ctx.lineWidth=2;ctx.stroke();
+ ctx.strokeStyle='#94edff';ctx.beginPath();ctx.moveTo(-32,-33);ctx.lineTo(-16,-21);
+ ctx.lineTo(-22,6);ctx.lineTo(-15,50);ctx.moveTo(22,-48);ctx.lineTo(11,-26);ctx.lineTo(38,-14);ctx.stroke();
+ ctx.fillStyle=white;ctx.fillRect(-28,-28,3,13);ctx.fillRect(-33,-23,13,3);
+ label('冰冻 '+f.frozen.toFixed(1)+'s',0,-72,14,aqua);
+ ctx.restore()
+}
+function drawSnow(s,elapsed,p,after){
+ const d=s.f.face,q=sat((p-.28)/.72),travel=flightCurve(q);
+ const origin=s.f.x+d*35,dx=s.zone.x-origin,dy=s.zone.floor-s.f.floor;
+ const x=origin+dx*travel,y=-55+dy*(1-travel)-Math.sin(q*Math.PI)*24;
+ const radius=56*ease(sat(p/.28)),breakup=sat(after/.34);
+ ctx.save();ctx.translate(x,y);
+ if(!s.count)for(let i=1;i<=14;i++){
+  const v=flightCurve(sat(q-i*.017));
+  ctx.globalAlpha=.8-i*.048;ctx.fillStyle=i%2?aqua:white;
+  ctx.fillRect(dx*(v-travel),dy*(travel-v)+Math.sin(i*3.7+elapsed*23)*22,4,4)
+ }
+ ctx.globalAlpha=1-breakup;
+ ctx.rotate(d*(elapsed*12+q*3));ctx.scale(radius/56,radius/56);
+ ctx.fillStyle='#70ebff32';ctx.beginPath();ctx.arc(0,0,51,0,6.284);ctx.fill();
+ for(let i=0;i<6;i++){
+  ctx.rotate(Math.PI/3);
+  ctx.save();ctx.translate(0,-breakup*52);ctx.rotate(breakup*(i%2?1:-1));
+  ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(0,-56);
+  for(const side of [-1,1]){
+   ctx.moveTo(0,-31);ctx.lineTo(side*15,-43);ctx.moveTo(0,-20);ctx.lineTo(side*10,-27);
+   ctx.moveTo(0,-5);ctx.lineTo(side*11,-15);ctx.lineTo(0,-20)
+  }
+  for(const [w,c] of [[9,'#1464b4'],[6,'#6cedff'],[2,'#f3ffff']]){
+   ctx.strokeStyle=c;ctx.lineWidth=w;ctx.stroke()
+  }
+  ctx.fillStyle=white;ctx.fillRect(-3,-57,6,6);ctx.restore()
+ }
+ ctx.restore()
 }

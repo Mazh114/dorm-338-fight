@@ -29,10 +29,8 @@ function finishArt(s){
    const swing=id===1?-1.6+2.3*ease(t):id===7?-1.85+1.98*ease(t):-.1;
    poseGear(id,hx,hy,swing,.96,d)
  }
- for(const target of s.targets){
-  const mark=s.marks.get(target),sign=mark>=hero.x?1:-1;
-  const X=mark-sign*(s.blocked.has(target)?32:0);
-  const Y=-54-target.floor;
+ {
+  const X=s.zone.x,Y=-54-s.zone.floor,sign=X>=hero.x?1:-1;
   ctx.save();ctx.translate(X,Y);ctx.scale(sign,1);
   const origin=(hx-X)*sign,dy=hy-Y;
   if(id===1){
@@ -107,4 +105,29 @@ function telegraph(f,x,y){
  label('!',cx,cy,18,gold,2);
  ctx.strokeStyle='#ff7348';ctx.lineWidth=2;ctx.beginPath();
  ctx.ellipse(x,-1,63-24*p,9,0,0,Math.PI*2);ctx.stroke()
+}
+
+function drawSuperZone(s){
+ const z=s.zone,r=z.radius,c=s.f.id?'#ff614e':'#ffcf55';
+ const p=sat((s.t-1.03)/s.travel),hit=s.count>0;
+ const wave=hit?sat((s.t-1.03-s.beats[s.count-1])/.15):0;
+ ctx.save();ctx.translate(z.x,-z.floor);
+ const h=z.height+18;
+ ctx.fillStyle=c;ctx.globalAlpha=hit?.17*(1-wave):.08+.09*p;
+ ctx.fillRect(-r,-h,r*2,h);
+ ctx.globalAlpha=hit?.42:.85;
+ ctx.fillRect(-r,-h,3,h);ctx.fillRect(r-3,-h,3,h);ctx.fillRect(-r,-3,2*r,5);
+ for(let i=-r;i<r-6;i+=12)ctx.fillRect(i,-h,6,2);
+ ctx.fillStyle=white;
+ if(!hit){
+  ctx.fillRect(-r,-4,r*p,3);ctx.fillRect(r-r*p,-4,r*p,3);
+  for(const d of [-1,1]){
+   const x=d*(r-9-6*Math.sin(p*12));
+   for(let j=0;j<4;j++)ctx.fillRect(x-d*3*j,-11-j*3,4,4)
+  }
+ }else{
+  ctx.globalAlpha=.7*(1-wave);ctx.lineWidth=3;ctx.strokeStyle=c;
+  ctx.beginPath();ctx.ellipse(0,-48,Math.max(1,r*wave),wave*45,0,0,Math.PI*2);ctx.stroke()
+ }
+ ctx.restore()
 }
