@@ -64,12 +64,22 @@ function sequenceStep(dt){
  const s=sequence;s.t+=dt;
  if(s.kind==='tear'){
   if(!s.torn&&s.t>=.88){
-   s.torn=true;merit.owned=false;merit.spent=true;writeMerit();
-   inventory=inventory.filter(id=>id!==exam);bagStart=inventory.slice();
-   gearStart=weapon=selection=0;equipUI();hud();shake=5;
+   s.torn=true;
+   if(!training){
+    merit.owned=false;merit.spent=true;writeMerit();
+    inventory=inventory.filter(id=>id!==exam);bagStart=inventory.slice();
+    gearStart=weapon=selection=0;equipUI();hud()
+   }
+   shake=5;
    for(let i=0;i<6;i++)tone(1650-i*165,95,.115,'sawtooth',.037,i*.025)
   }
-  if(s.t>=1.92)startMirror();
+  if(s.t>=1.92){
+   if(!training)startMirror();
+   else{
+    sequence=null;root.classList.remove('cinema');clearControls();
+    pop(hero.x,altitude(hero)+128,'训练中保留试卷',gold,15)
+   }
+  }
   return
  }
  if(s.kind==='arrival'){

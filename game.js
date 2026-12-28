@@ -24,6 +24,57 @@ const root=$('#game'),overlay=$('#overlay'),play=$('#play');
 let soundOn=true,audioCtx,mode='home',level=0,ready=false,hero,foe,time=0,intro=0,stop=0,shake=0,
 effects=[],combo=0,chain=0,record=0,clock=0,endTime=0,won=false,queue=null,dir=0,span=640,unit=1;
 const held=new Map();
+let training=null;
+function standingPractice(){return training!==null&&!training.combat}
+const camp=$('#camp'),trainToggle=$('#trainToggle');
+function trainingUI(){
+ trainToggle.hidden=!training;
+ root.classList.toggle('training',!!training);
+ if(!training)return;
+ const active=training.combat;
+ trainToggle.setAttribute('aria-pressed',String(active));
+ trainToggle.setAttribute('aria-label',active?'实战中，切换为站桩':'站桩中，开启实战');
+ trainToggle.innerHTML=active?'实战中<small>切回站桩</small>':'站桩中<small>开启实战</small>'
+}
+function openCamp(){
+ if(!ready||!['home','pause'].includes(mode))return;
+ const list=$('#partners');list.textContent='';
+ enemies.forEach(([name,hp],i)=>{
+  const b=document.createElement('button'),c=surface(72,72),life=document.createElement('small');
+  portrait(c,i+1,true);life.textContent=hp+' HP';b.append(c,name,life);
+  b.onclick=()=>{camp.close();start(i,false,true)};list.append(b)
+ });
+ $('#campGear').textContent='当前武器 · '+weapons[weapon][0];camp.showModal()
+}
+$('#trainOpen').onclick=openCamp;
+$('#campClose').onclick=()=>camp.close();
+function toggleTraining(){
+ if(!training||mode!=='play'||intro||sequence?.kind==='tear')return;
+ training.combat=!training.combat;trainingUI();tone(training.combat?350:640,training.combat?740:300);
+ if(training.combat){
+  if(!sequence&&!superMove)resolve();
+  return
+ }
+ // Stop every source of hostile action, including detached shots and pending counters.
+ if(superMove?.f.id)breakCast(superMove);
+ volleys=[];returns=[];speech=null;clearCounter();
+ for(const e of squad){
+  e.attack=e.leap=null;e.guard=e.crouch=false;
+  e.x=edgeX(e.x);e.v=e.walk=e.prep=e.parry=e.evade=e.warning=e.pass=e.prism=e.assemble=e.brace=0;
+  if(superMove)superMove.plans.set(e,'stay');
+  e.delay=.35;e.nextLeap=clock+.5
+ }
+ if(!sequence&&!superMove)resolve()
+}
+trainToggle.onclick=toggleTraining;
+function reviveTraining(f){
+ f.hp=f.max;f.ice=f.frozen=f.flash=f.stun=f.pressure=f.prism=f.assemble=f.stagger=0;
+ f.guard=f.critical=false;f.attack=f.lastAttacker=null;f.delay=.42;
+ if(f.summoned)f.nextLeap=clock+.58;
+ if(f===hero){queue=null;clearCounter();resetChain()}
+ if(hero.chainTarget===f)resetChain();
+ pop(f.x,125+f.floor,'满血起身',aqua,15);sparks(f.x,48+f.floor,aqua,12);hud()
+}
 function unlock(){
  if(!window.AudioContext)return;
  audioCtx??=new AudioContext();
@@ -43,7 +94,7 @@ function panel(top,title,body,action,fn,extra){
  $('#more').hidden=!extra;$('#homeBtn').hidden=mode==='help';
  if(extra){$('#more').textContent=extra[0];$('#more').onclick=extra[1]}
 }
-function goHome(){root.classList.remove('cinema');sequence=null;mirrorFight=false;root.classList.remove('entering');level=0;inventory=[];weapon=0;items=[false,false,false];equipUI();hero=foe=null;setMode('home');effects=[];shake=0;stop=0}
+function goHome(){training=null;trainingUI();root.classList.remove('cinema');sequence=null;mirrorFight=false;root.classList.remove('entering');level=0;inventory=[];weapon=0;items=[false,false,false];equipUI();hero=foe=null;setMode('home');effects=[];shake=0;stop=0}
 $('#homeBtn').onclick=goHome;
 function help(){
  let paused=mode==='pause';setMode('help');
@@ -65,7 +116,11 @@ full.onclick=async()=>{try{
 }catch{full.hidden=true}};
 function pause(){
  if(!['play','help'].includes(mode))return;
- setMode('pause');panel('STAGE 0'+(level+1)+' / 04','游戏暂停','对手 · '+(mirrorFight?'另一个我':enemies[level][0])+(level===3?(bossLoss?'　已损失 '+bossLoss+' 点体力':'　★ 无伤中'):'')+'<br>'+weapons[weapon][0]+' · <strong>'+arts[weapon][0]+'</strong>','继续战斗',resume,['操作说明',help])
+ setMode('pause');
+ if(training){
+  panel('训练营 · '+(training.combat?'实战':'站桩'),'训练暂停',enemies[level][0]+'　·　'+weapons[weapon][0]+'<br>最高连击 '+record+'　·　训练不计入通关和荣誉','继续训练',resume,['更换对手',openCamp]);return
+ }
+ panel('STAGE 0'+(level+1)+' / 04','游戏暂停','对手 · '+(mirrorFight?'另一个我':enemies[level][0])+(level===3?(bossLoss?'　已损失 '+bossLoss+' 点体力':'　★ 无伤中'):'')+'<br>'+weapons[weapon][0]+' · <strong>'+arts[weapon][0]+'</strong>','继续战斗',resume,['操作说明',help])
 }
 function resume(){setMode('play')}
 $('#pause').onclick=pause;
@@ -224,7 +279,7 @@ let stickPointer=null;
 function clearControls(){if(hero)hero.bufferGuard=null;stickSide=0;stickUp=stickDown=false;held.clear();queue=null;dir=0;stickPointer=null;$('#base i').style.transform='';light()}
 window.addEventListener('keydown',e=>{
  if(e.altKey||e.ctrlKey||e.metaKey)return;
- if($('#arsenal').open||$('#honors').open)return;
+ if(camp.open||$('#arsenal').open||$('#honors').open)return;
  if(e.code==='Escape'){
   if(mode==='play')pause();else if(mode==='pause')resume();else if(mode==='help')$('#ok').click();return
  }
@@ -339,18 +394,22 @@ function worldCamera(){
  const z=W/(camera.width*unit);
  ctx.translate(-camera.left*unit*z,ground*(1-z)-summitLift());ctx.scale(z,z)
 }
-function start(n,mirror=false){
-
+function start(n,mirror=false,practice=false){
  if(!ready)return;
+ training=practice?{combat:false}:null;trainingUI();
  root.classList.remove('cinema');sequence=null;mirrorFight=mirror;completed=false;
  if(n===0){runHurt=false;readMerit()}
  if(weapon===exam&&!merit.owned)weapon=0;
  volleys=[];speech=null;bossLoss=0;unlock();level=n;phase=1;geometry();setMode('play');hero=fighter(0,span*.29,finalStage()?finalStageHP:playerMaxHP,1);foe=fighter(n+1,span*.71,enemies[n][1],-1);
- if(n===0&&weapon&&!inventory.includes(weapon))inventory.push(weapon);
- if(n===0)items=[false,false,false];
+ if(!training&&n===0&&weapon&&!inventory.includes(weapon))inventory.push(weapon);
+ if(training||n===0)items=[false,false,false];
  itemStart=items.slice();shield=haste=0;itemUI();returns=[];
  squad=[foe];reinforcements=[];groupReady=0;superMove=null;drops=[];bagStart=inventory.slice();gearStart=weapon;equipUI();
- effects=[];beginScene(1.95);clock=shake=combo=chain=record=stop=0;
+ effects=[];
+ if(training){
+  intro=0;root.classList.remove('entering');hero.x=span*.46-40;foe.x=hero.x+80
+ }else beginScene(1.95);
+ clock=shake=combo=chain=record=stop=0;
  phaseText='第 '+(n+1)+' 关';stageText=(n===3?'宿舍长 · ':'')+enemies[n][0];
  bars.forEach((b,i)=>portrait(b.querySelector('canvas'),i?n+1:0,!!i));hud();melody([330,495,660])
 }
@@ -416,11 +475,20 @@ function nextPhase(n){
   foe.hp=foe.max/2;foe.energy=energy;foe.partialEnergy=partial;
   phaseText='第三形态 · 恢复半血'
  }
- transferTeam(n);stageText=summonLines[n-1];
+ transferTeam(n);
+ // Transfer recreates the squad. A fallen training partner still needs a wake-up timer.
+ if(training)for(const e of reinforcements)if(!e.hp)knock(e,-e.face);
+ stageText=summonLines[n-1];
  melody([165,220,330,494,660]);hud()
 }
 function resolve(){
- if(!hero.hp){end(false);return}
+ if(training){
+  if(superMove&&(!hero.hp||!superMove.f.hp))breakCast(superMove);
+  for(const f of [hero,...squad])if(!f.hp&&!f.down)knock(f,-f.face);
+  // Only live sparring advances the boss encounter. Neither mode drops loot or ends the run.
+  if(standingPractice()||!hero.hp||!foe.hp||superMove)return
+ }
+ else if(!hero.hp){end(false);return}
  if(mirrorFight){if(!foe.hp){foe.finalBlow=true;end(true)}return}
  if(superMove?.f.id){
   if(superMove.f.hp)return;
@@ -429,6 +497,7 @@ function resolve(){
  if(level===3&&phase===1&&foe.hp<=foe.max/2){nextPhase(2);return}
  if(level===3&&phase===2&&foe.hp<=foe.max/4){nextPhase(3);return}
  if(level===3&&phase===1&&!reinforcements.length&&foe.hp<=foe.max*.75)addReinforcements(1);
+ if(training)return;
  const finalBlow=squad.every(f=>!f.hp);
  for(const f of squad)if(!f.hp&&!f.looted){
    f.finalBlow=finalBlow;
@@ -498,6 +567,7 @@ function beginSuper(f){
  superMove={f,gear,name,voidCast,snow,unblockable:snow,piano,rush,beats,targets,focus,zone,iced:new Set(targets.filter(t=>t.id&&(t.ice||t.frozen))),locked:false,startX:f.x,t:0,count:0,blocked:new Set(),caught:new Set(),plans:new Map(),travel};
  let counterChosen=false;
  for(const t of targets)if(t.id){
+   if(standingPractice()){superMove.plans.set(t,'stay');continue}
    const r=Math.random(),chance=superDodgeChance[t.id]*(t.summoned?.65:1);
    const dodge=!t.ice&&!t.frozen&&!t.stun&&!t.dashCD&&!t.attack&&!t.y&&insideSuperZone(superMove,t)&&r<chance;
    const counter=!t.ice&&!t.frozen&&!t.stun&&!counterChosen&&!dodge&&!t.attack&&!t.delay&&Math.abs(t.x-f.x)<97&&Math.abs(altitude(t)-altitude(f))<54&&r>=chance&&r<chance+.14;
@@ -790,6 +860,7 @@ function playerAttack(kick,t){
   a.recovery+=.15;
   if(!weapon&&step===3){a.name='腾空重踢';a.reach+=14;a.dash+=8}
  }
+ if(basic&&weapon)a.recovery*=.90;
  a.step=basic?step:0;
  if(basic)a.pattern=(step>1?h.pattern:'')+(kick?'K':'P');
  if(!basic)resetChain();
@@ -949,7 +1020,12 @@ function tickFighter(f,dt){
   if(hero.finish?.target===f)hero.finish=null;
   finishKnock(f,dir,distance);return
  }
- if(down&&!f.down){f.safe=f===hero?.75:.5;pop(f.x,125+f.floor,'起身无敌',blue,14)}
+ if(down&&!f.down){
+  f.safe=f===hero?.75:.5;
+  if(training&&!f.hp)reviveTraining(f);
+  else pop(f.x,125+f.floor,'起身无敌',blue,14)
+ }
+ if(f.id&&standingPractice())f.v=0;
  if(f.leap||f.attack?.fx==='counterBlink'||f.attack?.fx==='ambush'||f===hero&&isHooked()){f.v=f.vy=0}
  else if(f.frozen&&f.hp){f.v=f.vy=0}
  else if(f.fall)fallStep(f,dt);else{f.x+=f.v*dt;f.v*=Math.exp(-9*dt);verticalStep(f,dt)}
@@ -1062,7 +1138,7 @@ function advance(f,dt){
  }
 }
 function command(dt){
- const h=hero,t=nearest();
+ const h=hero,t=nearest()||(training?foe:null);
  if(h.bufferGuard!=null&&!h.guardCD){const id=h.bufferGuard;h.bufferGuard=null;held.set(id,'guard');light()}
  if(h.frozen||isHooked()){h.guard=false;queue=null;return}
  if(h.counters&&!volleys.some(a=>h.counters.has(a)&&a.t-h.counters.get(a)<parryWindow)&&!squad.some(e=>openStrike(e)&&h.counters.has(e.attack)&&e.attack.t-h.counters.get(e.attack)<parryWindow-1e-9))clearCounter();
@@ -1117,6 +1193,7 @@ function command(dt){
  if(queue&&(queue.ttl-=dt)<=0)queue=null
 }
 function ai(e,dt){
+ if(standingPractice()||training&&!hero.hp)return;
  if(!e.hp||e.down||e.stun||e.ice)return;
  if(e.evade){dodgeStep(e,dt);return}
  const direction=hero.x>=e.x?1:-1;
@@ -1190,6 +1267,7 @@ function ai(e,dt){
  }else if(gap>69){e.walk=e.face;e.x+=e.face*(speed+(e.id===4&&phase>1?6:0))*dt}
 }
 function bounds(){
+ if(standingPractice()){hero.x=edgeX(hero.x);return}
  const lo=portraitMode?48:span*.187,hi=portraitMode?span-48:span*.735;
  for(const e of squad)if(e.hp&&!e.down&&!e.leap&&!['counterBlink','ambush'].includes(e.attack?.fx)&&!hero.down&&!isHooked()&&Math.abs(altitude(e)-altitude(hero))<58&&Math.abs(e.x-hero.x)<55){
    // Only separate stationary bodies. Voluntary movement can carry a fighter through.
@@ -1238,7 +1316,7 @@ function update(dt){
  if(shield||haste){shield=Math.max(0,shield-dt);haste=Math.max(0,haste-dt);itemUI()}
  updateReturns(dt);if(mode!=='play'||intro>0)return;
  chain=Math.max(0,chain-dt);if(!chain)combo=0;
- tickFighter(hero,dt);for(const e of squad)if(e.hp)tickFighter(e,dt);
+ tickFighter(hero,dt);for(const e of squad)if(e.hp||training&&e.down)tickFighter(e,dt);
  command(dt);if(superMove||sequence)return;
  if(volleys.length||speech){updateVolleys(dt);if(mode!=='play'||intro)return}
  for(const e of squad){ai(e,dt);if(superMove)return}
@@ -1268,7 +1346,7 @@ function accent(f,a){
 // A lethal beat stops damage immediately. Keep its target on screen until
 // the finisher resolves, without reviving a previous KO in a two-enemy fight.
 function inFinisher(f){return !!superMove?.targets.includes(f)}
-function visibleOpponent(f){return f===hero||f.hp>0||sequence?.target===f||mode==='ko'&&f.finalBlow||inFinisher(f)}
+function visibleOpponent(f){return f===hero||f.hp>0||!!(training&&f.down)||sequence?.target===f||mode==='ko'&&f.finalBlow||inFinisher(f)}
 function drawActor(f){
  const a=f.attack,wind=a&&!a.fired,active=a?.fired,hit=f.stun>.04,strong=!f.mirror&&f.id===4&&phase>=2,id=f.mirror?0:strong?5:f.id;
  let frame=f.guard||f.crouch||f.parry?3:f.y>0?4:0;
@@ -1560,5 +1638,5 @@ window.addEventListener('resize',()=>{
 });
 function loadArt(img,path){return new Promise((resolve,reject)=>{img.onload=resolve;img.onerror=reject;img.src=path})}
 Promise.all([loadArt(room,"room.png"),loadArt(atlas,"fighters.png"),loadArt(muscle,"muscle.png"),loadArt(actionsImage,"poses.png")]).then(()=>{
- makeSprites();makeSprites(true);loadActions();weapons.forEach((_,i)=>gearIcons.push(icon(i)));ready=true;play.disabled=false;play.querySelector('span').textContent='开始挑战';loop(performance.now())
+ makeSprites();makeSprites(true);loadActions();weapons.forEach((_,i)=>gearIcons.push(icon(i)));ready=true;$('#trainOpen').disabled=false;play.disabled=false;play.querySelector('span').textContent='开始挑战';loop(performance.now())
 }).catch(()=>{play.querySelector('span').textContent='重新加载';play.disabled=false;play.onclick=()=>location.reload()})

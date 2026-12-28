@@ -160,3 +160,28 @@ html,body{width:100%;height:100%;overflow:hidden;overscroll-behavior:none}
 .auroraEnd .eyebrow,.auroraEnd h1{color:#8bf6dc}
 .endingLine{font-size:clamp(15px,4.1dvmin,23px);color:#f1faff;line-height:1.85;text-wrap:balance}
 #catalog button:last-child:disabled{opacity:.7;color:#ffe69a}
+
+/* Training uses the stage counter's slot, away from the thumb controls. */
+#trainOpen{background:#163145f5;border:1px solid #7beddb;box-shadow:0 0 0 2px var(--ink);color:#8fffe4}
+#trainOpen:disabled{opacity:.6}
+#camp{width:min(90dvmax,620px);max-height:94dvmin;overflow:auto;padding:clamp(12px,3.4dvmin,24px);color:#fff6db;background:#201a36;border:3px solid #9384a9;box-shadow:0 0 0 5px var(--ink),inset 0 0 0 4px #312745}
+#camp::backdrop{background:#0e0b21cf}
+#camp,#camp *{touch-action:pan-x pan-y}
+.campHead,.campFoot{display:flex;align-items:center;justify-content:space-between;gap:6px;flex-wrap:wrap}
+.campHead h2{font-size:clamp(20px,4.6dvmin,28px);margin:0;letter-spacing:.12em;color:var(--gold);text-shadow:2px 2px var(--ink)}
+#campClose{width:36px;height:36px;border:2px solid #998ca9;color:#fff;font:700 25px/1 monospace;background:#35284c}
+#camp p,.campFoot{font-size:clamp(12px,2.9dvmin,15px);color:#dad3ed;font-weight:600}
+#camp p{margin:.4em 0 1em}
+#partners{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(6px,1.4dvmax,14px)}
+#partners button{flex-direction:column;background:#33294c;gap:.35em;padding:.45em .2em .6em;border:2px solid #594970;font-size:clamp(14px,3.5dvmin,18px);box-shadow:0 4px 0 var(--ink)}
+#partners canvas{width:min(100%,22dvmin,100px);height:auto;background:#26203d;border-bottom:3px solid #ff7661}
+#partners button:nth-child(2) canvas{border-color:#7cd6ff}#partners button:nth-child(3) canvas{border-color:#ffd14e}#partners button:last-child canvas{border-color:#d39afe}
+#partners small{font:bold .78em monospace;color:#bcb6d4}
+#partners button:is(:hover,:focus-visible),#campClose:hover{border-color:var(--gold);color:var(--gold);background:#4a3450}
+.campFoot{margin-top:1.25em;padding-top:.75em;border-top:2px solid #53466a}.campFoot strong{color:#91ffe4}
+.training #stage{display:none}
+#trainToggle{pointer-events:auto;flex-direction:column;width:10%;min-width:56px;min-height:40px;padding:.22em 0;gap:.1em;line-height:1.18;font-size:clamp(12px,1.45dvmax,22px);color:#92ffe4;border:2px solid #65e6c6;background:#153343f5;box-shadow:0 0 0 2px var(--ink),0 4px var(--ink)}
+#trainToggle small{font-size:max(10px,.78em);color:#fff}#trainToggle[aria-pressed=true]{background:#612636;border-color:#ff9666;color:#ffd98a}
+.entering #trainToggle{visibility:hidden}
+@media(max-aspect-ratio: 3/2) and (min-aspect-ratio:2/3){#choices{gap:7px}#choices button{padding-inline:.52em}}
+@media(max-height:330px),(max-width:330px){#camp p{margin:.2em 0 .6em}.campFoot{margin-top:.75em;padding-top:.4em}#campClose{width:32px;height:32px}}

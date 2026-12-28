@@ -504,7 +504,7 @@ for(const enemy of [false,true]){
 }
 for(const g of playerGear){
  setup(1,70);weapon=g;tap('kick');tick(1);
- const a=hero.attack;assert(Math.abs(a.recovery-(g?weaponBasics[g][8]:.28)-.15)<1e-6);
+ const a=hero.attack;assert(Math.abs(a.recovery-((g?weaponBasics[g][8]:.28)+.15)*(g?.9:1))<1e-6);
  while(!a.fired)tick(1);assert.equal(foe.stun,.17)
 }
 setup(1,70);weapon=0;tap('punch');tick(1);while(!hero.attack.fired)tick(1);assert.equal(foe.stun,.13)
@@ -1000,3 +1000,69 @@ for(const [w,h] of [[844,390],[640,360],[1024,768],[390,844]]){
  for(const n of [0,1,2,3]){start(n);assert.equal(span,baseSpan);assert(!wideSummit())}
 }
 console.log('V9.6: 1.5x playable width, both phases, camera framing, cloud collision, rush reach, retry and mirror isolation PASS');
+
+// Training is a separate loop, even at a phase boundary or after simultaneous KOs.
+{
+ const before=new Map(stored),random=Math.random;
+ weapon=0;
+ for(let i=0;i<4;i++){
+  start(i,false,true);assert(standingPractice()&&!intro&&foe.id===i+1);
+  const x=foe.x;foe.energy=100;foe.pressure=4;Math.random=()=>0;
+  assert(!canRiposte(foe,{}));tick(1200);
+  assert(!foe.attack&&!foe.guard&&!foe.parry&&!foe.evade&&!foe.warning&&!superMove);
+  assert.equal(hero.hp,hero.max);assert.equal(foe.x,x);
+  tap('punch');tick(70);assert(foe.hp<foe.max&&foe.x===x);
+  const alive=foe.hp;knock(foe,1);tick(205);assert.equal(foe.hp,alive);assert.equal(foe.x,x);
+  foe.hp=1;hero.energy=100;beginSuper(hero);assert.equal(superMove.plans.get(foe),'stay');
+  for(let j=0;j<700&&superMove;j++)tick(1);
+  assert(!foe.hp&&foe.down&&visibleOpponent(foe));assert.equal(phase,1);assert(!reinforcements.length);
+  tick(75);assert(!foe.hp&&foe.down);tick(65);assert(foe.hp===foe.max&&foe.safe);assert.equal(foe.x,x);
+  assert(!drops.length&&mode==='play');Math.random=random;
+  toggleTraining();assert(training.combat);
+  let fighting=false;for(let j=0;j<900;j++){tick(1);if(foe.attack||superMove||hero.hp<hero.max){fighting=true;break}}
+  assert(fighting,'sparring '+i);toggleTraining();
+  const hp=hero.hp;tick(480);assert(standingPractice()&&!superMove&&!foe.attack&&hero.hp===hp);
+  hero.hp=0;foe.hp=0;resolve();tick(75);assert(!hero.hp&&!foe.hp&&hero.down&&foe.down);
+  tick(60);assert(hero.hp===hero.max&&foe.hp===foe.max&&mode==='play');
+ }
+ start(3,false,true);foe.hp=foe.max/2;resolve();assert(phase===1&&!reinforcements.length);
+ toggleTraining();assert(phase===2&&reinforcements.length===2);intro=0;
+ foe.hp=foe.max/4;resolve();intro=0;assert(phase===3&&reinforcements.length===3);
+ hero.hp=101;for(const f of squad)f.hp=0;resolve();tick(132);
+ assert(squad.every(f=>f.hp===f.max)&&hero.hp===101&&mode==='play'&&!drops.length);
+ toggleTraining();tick(400);assert(!squad.some(e=>e.attack||e.leap||e.warning));
+ assert.deepEqual(stored,before);goHome();start(0);assert(!training&&intro>0);
+ foe.hp=0;resolve();assert(mode==='ko'&&won);
+}
+console.log('V9.7: four stationary partners, live sparring, KOs, boss forms, campaign isolation PASS');
+{
+ const oldMerit={...merit},before=new Map(stored);
+ for(const g of catalogGear){
+  start(0,false,true);weapon=g;
+  const rec=g===3?.21:g===6?.24:weapons[g][5];
+  playerAttack(false,foe);assert(Math.abs(hero.attack.recovery-rec*(g?.9:1))<1e-6);
+  playerAttack(true,foe);assert(Math.abs(hero.attack.recovery-((g?weaponBasics[g][8]:.28)+.15)*(g?.9:1))<1e-6)
+ }
+ const previous=stored.get(meritKey);merit.owned=true;writeMerit();const saved=stored.get(meritKey);
+ weapon=exam;hero.energy=100;beginSuper(hero);tick(250);
+ assert(weapon===exam&&!mirrorFight&&!sequence&&standingPractice()&&stored.get(meritKey)===saved);
+ if(previous==null)stored.delete(meritKey);else stored.set(meritKey,previous);merit=oldMerit;goHome();assert.deepEqual(stored,before)
+}
+console.log('V9.7: armed recovery, unchanged unarmed attacks, training exam ownership PASS');
+{
+ for(let n=0;n<4;n++){
+  start(n,false,true);toggleTraining();hero.hp=1;beginSuper(foe);
+  for(let j=0;j<700&&superMove;j++)tick(1);
+  assert(!hero.hp&&hero.down&&mode==='play','lethal ultimate '+n);
+  tick(135);assert(hero.hp===hero.max&&hero.safe&&!hero.frozen);
+  hero.safe=0;beginSuper(foe);tick(85);assert(superMove);
+  toggleTraining();assert(!superMove&&standingPractice());tick(360);assert.equal(hero.hp,hero.max)
+ }
+ start(2,false,true);toggleTraining();rainText(foe);foe.prism=2;
+ attack(foe,enemies[2][3][3],hero);tick(62);assert(volleys.length&&foe.attack?.caught);
+ toggleTraining();const hp=hero.hp;assert(!isHooked()&&!volleys.length&&!foe.prism);tick(420);assert.equal(hero.hp,hp);
+ start(3,false,true);toggleTraining();foe.hp=600;resolve();reinforcements[0].hp=0;resolve();
+ foe.hp=420;resolve();assert(phase===2&&reinforcements[0].down);intro=0;toggleTraining();tick(136);
+ assert(reinforcements.every(f=>f.hp===f.max));goHome()
+}
+console.log('V9.7: lethal enemy supers, live toggle during casts, hook and rain cancellation, fallen assist transfer PASS');

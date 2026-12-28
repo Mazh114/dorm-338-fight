@@ -107,7 +107,7 @@ function fallStep(f,dt){
  k.time=Math.min(.24,k.time+dt);
  const p=k.time/.24;
  const left=portraitMode?48:span*.187,right=portraitMode?span-48:span*.735;
- f.x=clamp(k.x+k.dir*(k.distance||39)*(1-(1-p)**2),left,right);
+ if(!f.id||!standingPractice())f.x=clamp(k.x+k.dir*(k.distance||39)*(1-(1-p)**2),left,right);
  f.y=(1-p)*k.start+4*24*p*(1-p);
  if(p>=1){
   f.fall=null;f.y=0;f.v=f.vy=0;
