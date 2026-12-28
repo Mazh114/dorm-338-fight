@@ -13,7 +13,7 @@ function loseHP(f,n,minimum=0){
  if(f===hero&&after<f.hp&&!mirrorFight)runHurt=true;
  if(level===3&&f===hero)bossLoss+=f.hp-after;
  const loss=f.hp-after;f.hp=after;
- if(sequence?.kind!=='slaps'&&f.id===3&&f.prism>0&&loss>0&&hero.hp&&!shield&&!hero.safe&&!hero.evade){
+ if(sequence?.kind!=='slaps'&&f.id===3&&f.prism>0&&!rainActive(f)&&loss>0&&hero.hp&&!shield&&!hero.safe&&!hero.evade){
   interruptHit(hero,Math.sign(hero.x-f.x),.14);hero.lastAttacker=f;
   loseHP(hero,loss);hero.flash=.08;shake=4;
   burstFX(hero.x,altitude(hero)+56,violet,-f.face,1.25);

@@ -10,6 +10,22 @@ function upperArt(f,a,x,y){
  }
  ctx.restore()
 }
+// The first frame shows contact, then the camera settles along the line of the blow.
+let impulseDir=1,impulseAge=1;
+function contactPulse(dir,weight,guard=false){
+ impulseDir=dir;impulseAge=0;
+ shake=Math.max(shake,guard?1.7:3.2*weight);
+ if(guard)return;
+ const bass=weight>1.1?106:153;
+ tone(bass,34,.083+.037*weight,'triangle',.093*weight);
+ tone(560/weight,92,.035,'square',.021)
+}
+function shakeCamera(){
+ const t=impulseAge;
+ const x=t<.23?impulseDir*Math.cos(t*53):Math.cos(time*61);
+ const y=t<.23?-.45*Math.cos(t*76):.57*Math.sin(time*83);
+ ctx.translate(round(shake*x),round(shake*y))
+}
 // Short directional spokes expand from the actual point of contact.
 function burstFX(x,y,color,direction,size=1,kind='hit'){
  const life=kind==='guard'?.21:.16;
@@ -23,13 +39,17 @@ function drawBurst(s){
   sweepArc(5,0,13+q*25,1.98,2.32,s.color,5*(1-p)+1);
   sweepArc(5,0,9+q*22,2,2.26,white,2)
  }else{
+  // A compact white core reads even during hit stop, with longer rays on the exit side.
+  ctx.fillStyle=white;
+  const core=(1-p)**3;
+  ctx.fillRect(-18*core,-2,42*core,4);ctx.fillRect(-2,-15*core,4,30*core);
   sweepArc(0,0,4+q*23,0,6.284,s.color,3*(1-p)+.5);
   for(let i=0;i<9;i++){
-   const a=i*2.4,r=6+q*(13+(i*7)%19);
+   const a=i*2.4,r=6+q*(13+(i*7)%19+12*Math.max(0,Math.cos(a)));
    ctx.save();ctx.rotate(a);ctx.fillStyle=i%2?s.color:white;
    ctx.beginPath();ctx.moveTo(r*.3,-3);ctx.lineTo(r+14*(1-p),0);ctx.lineTo(r*.3,3);ctx.closePath();ctx.fill();ctx.restore()
   }
-  ctx.fillStyle=white;ctx.fillRect(-7,-7,14,14)
+  ctx.fillStyle=white;ctx.fillRect(-7*core,-7*core,14*core,14*core)
  }
  ctx.restore()
 }
@@ -65,9 +85,9 @@ function afterimage(f,id,size,x,y){
 }
 function drawHurt(f,id,size){
  const p=1-sat(f.impactTime/.19),kick=f.impactPower,dir=f.impactDir;
- const weight=(.29+.71*Math.sin(Math.PI*Math.sqrt(p)))*(1-p*p)*kick;
+ const weight=(.58+.42*Math.sin(Math.PI*sat(p/.38)))*(1-ease(sat((p-.14)/.86)))*kick;
  const recoil=dir*weight;
- drawFighter(id,p<.71?3:0,f.x+recoil*7,-f.y-3*weight,f.face,size,(.24*recoil*f.face)-.035,f.flash>0,f.ice>0);
+ drawFighter(id,p<.63?3:0,f.x+recoil*6,-f.y-2*weight,f.face,size,.18*recoil*f.face,f.flash>0,f.ice>0);
  if(p<.65){
   ctx.save();ctx.globalAlpha=1-p/.65;ctx.fillStyle=white;
   for(let i=0;i<3;i++)ctx.fillRect(f.x+dir*(22+p*30),-f.y-size*.69+i*9,dir*(23-i*5),2);

@@ -772,13 +772,13 @@ setup(1,170);foe.delay=0;clock=2;
 assert(enemyTechnique(foe,170));tick(33);assert.equal(volleys.length,3);
 assert.equal(new Set(volleys.map(a=>a.w)).size,3);assert(volleys.every(a=>a.vx<0));
 tick(98);assert(hero.hp<hero.max);
-setup(2,100);clock=6;foe.delay=0;enemyTechnique(foe,100);
-assert.equal(foe.prism,2);assert.equal(volleys.length,11);
+setup(2,100);clock=10;foe.delay=0;foe.rainAt=15;enemyTechnique(foe,100);
+assert.equal(foe.prism,2);assert.equal(volleys.length,0);
 const hp0=foe.hp;loseHP(foe,7);assert.equal(foe.hp,hp0-7);assert.equal(hero.hp,hero.max-7);
 for(let i=0;i<240;i++)tickFighter(foe,1/120);
 assert.equal(foe.prism,0);loseHP(foe,10);assert.equal(hero.hp,hero.max-7);
 hero.x=span*.46;foe.x=hero.x+100;const h0=hero.hp;
-rainText(foe);for(let i=0;i<120;i++)updateVolleys(1/120);
+rainText(foe);assert.equal(volleys.length,11);for(let i=0;i<120;i++)updateVolleys(1/120);
 assert(hero.hp<h0);
 setup(2,72);weapon=0;foe.prism=2;beginSuper(hero);superMove.plans.set(foe,'stay');
 tick(165);assert(!superMove&&hero.energy===70&&hero.hp<hero.max);
@@ -937,7 +937,7 @@ for(const [i,dmg] of [11,14,15,6].entries()){
 }
 foe.attack=null;foe.delay=0;clock=6;enemyTechnique(foe,72);
 assert.equal(volleys.length,11);assert(volleys.every(v=>v.dmg===4));
-assert(Math.abs(foe.rainAt-clock-8.6)<1e-8);assert.equal(foe.prism,2);
+assert(Math.abs(foe.rainAt-clock-8.6)<1e-8);assert.equal(foe.prism,0);
 setup(2,72);beginSuper(foe);while(superMove)tick(1);
 assert.equal(hero.max-hero.hp,27);assert(Math.abs(foe.delay-.72)<1e-8);
 console.log('V9.4: Ma attack damage, rain strength and cooldown, full ultimate and recovery PASS');
@@ -1058,8 +1058,9 @@ console.log('V9.7: armed recovery, unchanged unarmed attacks, training exam owne
   hero.safe=0;beginSuper(foe);tick(85);assert(superMove);
   toggleTraining();assert(!superMove&&standingPractice());tick(360);assert.equal(hero.hp,hero.max)
  }
- start(2,false,true);toggleTraining();rainText(foe);foe.prism=2;
- attack(foe,enemies[2][3][3],hero);tick(62);assert(volleys.length&&foe.attack?.caught);
+ start(2,false,true);toggleTraining();rainText(foe);assert(volleys.length);
+ toggleTraining();assert(!volleys.length);toggleTraining();foe.prism=2;
+ attack(foe,enemies[2][3][3],hero);tick(62);assert(foe.attack?.caught);
  toggleTraining();const hp=hero.hp;assert(!isHooked()&&!volleys.length&&!foe.prism);tick(420);assert.equal(hero.hp,hp);
  start(3,false,true);toggleTraining();foe.hp=600;resolve();reinforcements[0].hp=0;resolve();
  foe.hp=420;resolve();assert(phase===2&&reinforcements[0].down);intro=0;toggleTraining();tick(136);
@@ -1083,14 +1084,15 @@ console.log('V9.7: lethal enemy supers, live toggle during casts, hook and rain 
    tick(1)
   }
   assert(frames>200&&frames<600&&!rainActive(foe));
-  assert(foe.warning>0,'ready ultimate resumes after the last drop')
+  assert(foe.warning>0,'ready ultimate resumes after the post-rain opening')
  }
  const rand=Math.random;
  try{
-  setup(2,72);weapon=0;clock=4;foe.delay=foe.cool=0;
-  enemyTechnique(foe,72);assert.equal(foe.prism,2);assert.equal(foe.prismAt,18);
-  foe.prism=0;foe.rainAt=Infinity;clock=17.99;enemyTechnique(foe,72);assert(!foe.prism);
-  clock=18;enemyTechnique(foe,72);assert.equal(foe.prism,2);
+  setup(2,72);weapon=0;clock=9.99;foe.delay=foe.cool=0;foe.rainAt=Infinity;
+  enemyTechnique(foe,72);assert(!foe.prism);
+  clock=10;enemyTechnique(foe,72);assert.equal(foe.prism,2);assert.equal(foe.prismAt,28);
+  foe.prism=0;clock=27.99;enemyTechnique(foe,72);assert(!foe.prism);
+  clock=28;enemyTechnique(foe,72);assert.equal(foe.prism,2);
   rainText(foe);foe.pressure=1;Math.random=()=>0;assert(!canRiposte(foe,{}));
   Math.random=()=>superDodgeChance[3]+.05;
   beginSuper(hero);assert.equal(superMove.plans.get(foe),'stay');
@@ -1103,3 +1105,96 @@ console.log('V9.7: lethal enemy supers, live toggle during casts, hook and rain 
  }finally{Math.random=rand}
 }
 console.log('V9.8: Ma rain movement, attack lock, defensive reactions, last-drop release and slower reflection PASS');
+{
+ // Reproduce both timers expiring during stagger or a long stationary practice.
+ for(const practice of [false,true]){
+  start(2,false,practice);intro=0;clock=31;
+  if(practice){
+   toggleTraining();assert(foe.prismAt>=41&&foe.rainAt>=36.7);
+   clock=45
+  }
+  foe.cool=foe.delay=0;foe.prismAt=foe.rainAt=clock;
+  assert(enemyTechnique(foe,80));assert(volleys.length===11&&!foe.prism);
+  const hp=hero.hp;loseHP(foe,9);assert.equal(hero.hp,hp);
+  assert(!beginSuper(foe));assert(!foe.attack&&!foe.warning&&!foe.prep);
+  // Contact with the last drop and a missed last drop both start the same recovery.
+  volleys.splice(0,10);
+  const drop=volleys[0];drop.delay=0;drop.x=hero.x;drop.h=practice?74:-18;
+  updateVolleys(1/120);
+  assert(!volleys.length&&rainActive(foe)&&!foe.prism);
+  assert.equal(hp-hero.hp,practice?4:0);
+  stop=0;hero.stun=0;foe.energy=100;foe.readyAt=1;foe.cool=0;
+  foe.x=hero.x+80;
+  tick(59);assert(!foe.attack&&!foe.warning&&!foe.prism&&!foe.prep&&!foe.parry&&rainActive(foe));
+  foe.cool=1;tick(3);assert(!rainActive(foe)&&foe.warning>0)
+ }
+ // A reflection about to collide with a scheduled wave must wait.
+ setup(2,70);foe.delay=0;clock=10;foe.rainAt=11.9;
+ enemyTechnique(foe,70);assert(!foe.prism);clock=12;enemyTechnique(foe,70);
+ assert(!foe.prism&&rainActive(foe));
+}
+console.log('V9.9: Ma simultaneous timers, no rain reflection, last drop hit/miss, 500 ms rest and idle training PASS');
+{
+ for(const hz of [30,60,90,120]){
+  const frame=()=>{for(let left=1/hz;left>1e-8;){const dt=Math.min(left,1/90);update(dt);left-=dt}};
+  for(const side of [-1,1]){
+   weapon=0;start(0,false,true);hero.x=span*.46;foe.x=hero.x+side*164;
+   press(71,side>0?'right':'left');for(let j=0;j<hz/5;j++)frame();
+   assert(hero.gaitMix>.9&&hero.stride>0&&hero.stride<1);
+   hero.x=edgeX(side>0?span:0);const phaseBefore=hero.stride;
+   for(let j=0;j<hz*.35;j++)frame();
+   assert(!hero.gaitMix&&hero.stride===phaseBefore);release(71);
+   for(const high of [false,true]){
+    setup(3);hero.x=span*.46;foe.x=hero.x+side*188;
+    attack(foe,pianoMoves[high?2:3],hero);const note=foe.attack;
+    hero.x+=side*76;
+    for(let j=0;j<hz&&!note.fired;j++)frame();
+    assert(note.contact&&hero.hp<hero.max&&Math.abs(note.contact.x-hero.x)<=30.01);
+    assert(Math.abs(note.mark-hero.x)>50);
+    setup(3);hero.x=span*.46;foe.x=hero.x+side*188;attack(foe,pianoMoves[high?2:3],hero);
+    if(high)press(47,'duck');else hero.floor=deckHeight;
+    for(let j=0;j<hz*.82;j++)frame();assert.equal(hero.hp,hero.max)
+   }
+   start(0,false,true);hero.x=span*.46;foe.x=hero.x+side*160;hero.energy=100;
+   useSkill(foe,0);const a=hero.attack;
+   while(!a.fired)frame();assert.equal(foe.hp,foe.max);
+   foe.x=hero.x+side*63;frame();
+   assert.equal(foe.max-foe.hp,a.dmg);assert.equal(impulseDir,side);
+   for(let j=0;j<hz*.25;j++)frame();assert.equal(foe.max-foe.hp,a.dmg)
+  }
+ }
+ setup(0,75);const h=altitude(hero)+54;
+ const a={x:hero.x-150,h},b={x:hero.x+150,h};
+ assert.equal(flightContact(a,b,hero,23,9).x,hero.x-23);
+ assert.equal(flightContact(b,a,hero,23,9).x,hero.x+23);
+ hero.floor=deckHeight;assert(!flightContact(a,b,hero,23,9));
+}
+console.log('V9.9: grounded stride, walls, note flight, crouch, decks, late melee contact, single damage, 30–120 Hz PASS');
+{
+ // Observe real AI choices over repeated waves without forcing the two timers.
+ const oldRandom=Math.random;
+ let seed=123456;
+ try{
+  Math.random=()=>((seed=(Math.imul(1664525,seed)+1013904223)>>>0)/4294967296);
+  for(const practice of [true,false]){
+   weapon=0;start(2,false,practice);intro=0;
+   if(practice){tick(1800);toggleTraining()}
+   const startTime=clock;
+   let waves=0,reflections=0,lastPrism=-Infinity,active=false,prism=false;
+   for(let i=0;i<18000&&clock-startTime<90;i++){
+    hero.hp=hero.max;tick(1);
+    const rain=rainActive(foe);
+    if(rain&&!active)waves++;
+    if(rain)assert(!foe.attack&&!foe.warning&&!superMove&&!foe.prism&&!foe.parry);
+    if(foe.prism&&!prism){
+     assert(clock-startTime>=10&&clock-lastPrism>=16);
+     lastPrism=clock;reflections++
+    }
+    active=rain;prism=!!foe.prism
+   }
+   assert(clock-startTime>=90&&waves>=5&&reflections>=2&&reflections<=6);
+   console.log('Ma 90s',practice?'practice':'campaign',waves,'waves',reflections,'reflections')
+  }
+ }finally{Math.random=oldRandom}
+}
+console.log('V9.9: repeated live AI cycles without concurrent rain, reflection or attacks PASS');

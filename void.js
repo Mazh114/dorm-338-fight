@@ -11,14 +11,16 @@ function tryPurple(e,gap){
  return true
 }
 function purpleX(a){
- return a.origin+(a.mark-a.origin)*sat((a.t-.26)/(a.flight-.26))
+ return a.contact?.x??(a.origin+(a.mark-a.origin)*sat((a.t-.26)/(a.flight-.26)))
 }
 function advancePurple(e,a){
- if(a.t<.26||a.t>=a.wind)return;
- const x=purpleX(a),h=altitude(hero)-e.floor;
- if(Math.abs(hero.x-x)<=24&&h>=-45&&h<=65&&!hero.evade){
-  a.mark=x;a.wind=a.flight=a.t
- }
+ a.travelling=true;
+ if(a.t<.26)return;
+ const x=purpleX(a),h=e.floor+58,prev=a.lastX??a.origin;
+ a.lastX=x;
+ if(!canIntercept(hero))return;
+ const hit=flightContact({x:prev,h},{x,h},hero,28,16);
+ if(hit){a.contact=hit;a.wind=a.t}
 }
 function drawPurple(a){
  const fade=1-sat((a.t-a.wind)/.19),p=sat(a.t/.26);

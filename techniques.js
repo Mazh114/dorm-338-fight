@@ -73,12 +73,14 @@ function enemyTechnique(e,gap){
   e.keysAt=clock+rnd(5.3,7.6);return true
  }
  if(e.id===3){
-  if(clock>=e.prismAt){
-   e.prism=2;e.prismAt=clock+rnd(12,16);tone(365,1130,.29,'triangle',.09);
-   pop(e.x,altitude(e)+128,'彩虹反弹',gold,16)
-  }
-  if(clock>=e.rainAt){
+  if(rainActive(e))return true;
+  // Never arm reflection and rain together, even after a long stun or practice pause.
+  if(!e.prism&&clock>=e.rainAt){
    e.rainAt=clock+rnd(7.6,9.6);rainText(e);return true
+  }
+  if(clock>=e.prismAt&&e.rainAt-clock>2){
+   e.prism=2;e.prismAt=clock+rnd(16,20);tone(365,1130,.29,'triangle',.09);
+   pop(e.x,altitude(e)+128,'彩虹反弹',gold,16)
   }
  }
  return false
@@ -94,11 +96,16 @@ function sendKeys(e){
  }
  pop(e.x,altitude(e)+130,'键语',aqua,16);tone(580,1200,.16,'square',.03)
 }
-// Include delayed drops. A parried or cleared last drop ends the restriction immediately.
+// Keep the lock through delayed drops and a short opening after the last hit or miss.
 function rainActive(e){
- return e.id===3&&volleys.some(a=>a.owner===e&&a.fx==='rain')
+ return e.id===3&&(clock<e.rainRestUntil||volleys.some(a=>a.owner===e&&a.fx==='rain'))
+}
+function removeVolley(i){
+ const a=volleys[i];volleys.splice(i,1);
+ if(a.fx==='rain'&&!rainActive(a.owner))a.owner.rainRestUntil=clock+.5
 }
 function rainText(e){
+ e.prism=e.prep=e.parry=e.warning=0;e.attack=null;
  shake=5;tone(108,35,.37,'sawtooth',.07);
  const lo=edgeX(0),hi=edgeX(span);
  for(let i=0;i<11;i++){
@@ -114,11 +121,11 @@ function updateVolleys(dt){
   if(a.delay>0){a.delay-=dt;continue}
   a.t+=dt;const dx=a.vx*dt,dy=a.vy*dt;
   a.x+=dx;a.h+=dy;
-  const bottom=altitude(hero),top=bottom+(hero.crouch?54:100);
-  if(Math.abs(a.x-dx/2-hero.x)<=a.w/2+17+Math.abs(dx)/2&&a.h+12>=bottom&&a.h-12-Math.abs(dy)<=top&&!isHooked()&&!hero.down&&!hero.safe&&!hero.evade&&!shield){
-   volleys.splice(i,1);a.wind=a.t;a.fired=true;
+  if(canIntercept(hero)&&!isHooked())a.contact=flightContact({x:a.x-dx,h:a.h-dy},a,hero,a.w/2+17,12);
+  if(a.contact){
+   removeVolley(i);a.wind=a.t;a.fired=true;
    strike(f,hero,a);hud();resolve();if(mode!=='play'||intro)return
-  }else if(a.h< -16||a.x< -a.w||a.x>span+a.w)volleys.splice(i,1)
+  }else if(a.h< -16||a.x< -a.w||a.x>span+a.w)removeVolley(i)
  }
 }
 let rainStamp;

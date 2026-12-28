@@ -28,23 +28,55 @@ function setFlight(f,a){
  }
  if(a.fixed&&['ice','returnFish'].includes(a.fx))a.wind=Math.max(a.wind,.15+Math.abs(a.mark-f.x)/995)/flightRate
 }
-function flightCurve(t){return t*(.64+t*(1.08-.72*t))}
+// Ease out of the hand and keep velocity through contact, with no end-of-flight stall.
+function flightCurve(t){return t*(.67+t*(.66-.33*t))}
+// Clip a flight segment against the target expanded by the projectile's footprint.
+// Height is measured upward from the arena floor, including the second level.
+function flightContact(from,to,t,half,edge){
+ const x=from.x-t.x,y=from.h-altitude(t),dx=to.x-from.x,dy=to.h-from.h;
+ let enter=0,exit=1;
+ if(dx){
+  const a=(-half-x)/dx,b=(half-x)/dx;
+  enter=Math.max(enter,Math.min(a,b));exit=Math.min(exit,Math.max(a,b))
+ }else if(Math.abs(x)>half)return null;
+ if(enter>exit)return null;
+ const low=3-edge,high=(t.crouch?58:103)+edge;
+ if(dy){
+  const a=(low-y)/dy,b=(high-y)/dy;
+  enter=Math.max(enter,Math.min(a,b));exit=Math.min(exit,Math.max(a,b))
+ }else if(y<low||y>high)return null;
+ if(enter>exit)return null;
+ return {x:from.x+dx*enter,h:from.h+dy*enter,part:enter}
+}
+function canIntercept(t){
+ return t.hp&&!t.down&&!t.evade&&!t.safe&&!(t===hero&&shield)
+}
+function notePoint(a,p){
+ const high=a.fx==='treble',start=a.source+a.dir*39;
+ return {x:start+(a.mark-start)*p,h:45+((high?83:21)-45)*p+Math.sin(p*Math.PI)*(high?24:-13)}
+}
+function advanceNote(f,a){
+ const u=sat((a.t/a.wind-.16)/.84),p=flightCurve(u);
+ const point=notePoint(a,p),old=a.note||notePoint(a,0);
+ a.note=point;a.progress=p;a.travelling=true;
+ if(u<.14||!canIntercept(hero)||hero.crouch&&a.type==='高')return;
+ const hit=flightContact({x:old.x,h:old.h+f.floor},{x:point.x,h:point.h+f.floor},hero,30,10);
+ if(hit){a.contact=hit;a.wind=a.t}
+}
 function bottleHeight(a,d){
  return a.shotFloor+51+10*Math.sin(Math.PI*sat((d-31)/(a.reach-31)))
 }
 function advanceBottle(f,a){
  if(a.t<a.releaseAt)return;
  const start=a.distance,dist=Math.min(a.reach,31+(a.t-a.releaseAt)*a.speed);
- let first=Infinity;
+ const from={x:a.source+a.dir*start,h:bottleHeight(a,start)};
+ const to={x:a.source+a.dir*dist,h:bottleHeight(a,dist)};
  for(const t of squad){
-  if(!t.hp||t.safe||t.evade||t.down)continue;
-  const center=(t.x-a.source)*a.dir,entry=Math.max(start,center-26);
-  if(center+26<start||entry>dist||entry>=first)continue;
-  const dy=bottleHeight(a,entry)-altitude(t);
-  if(dy< -9||dy>(t.crouch?65:106))continue;
-  first=entry;a.victim=t
+  if(!canIntercept(t))continue;
+  const hit=flightContact(from,to,t,26,9);
+  if(hit&&(!a.contact||hit.part<a.contact.part)){a.contact=hit;a.victim=t}
  }
- a.distance=Math.min(first,dist);a.mark=a.source+a.dir*a.distance;
+ a.distance=a.contact?start+(dist-start)*a.contact.part:dist;a.mark=a.source+a.dir*a.distance;
  if(a.victim){a.target=a.victim;a.wind=a.t}
 }
 function drawBottle(f,a){
@@ -57,7 +89,7 @@ function drawBottle(f,a){
   ctx.fillRect(a.source+d*a.dir,f.floor-bottleHeight(a,d)+Math.sin(j*4+time*21)*5,7,3)
  }
  if(!a.fired){
-  ctx.translate(a.mark,y);ctx.scale(a.dir,1);ctx.rotate((a.t-a.releaseAt)*15);
+  ctx.globalAlpha=1;ctx.translate(a.mark,y);ctx.scale(a.dir,1);ctx.rotate((a.t-a.releaseAt)*15);
   poseGear(3,-14,0,0,.75)
  }else if(a.victim){
   ctx.globalAlpha=1-p;
@@ -68,12 +100,17 @@ function drawBottle(f,a){
  }
  ctx.restore()
 }
+// The returning fish turns at the follow-up beat, then flies back to the hand.
+function fishReturn(a,p){
+ const hold=.19/a.recovery;
+ return ease(sat((p-hold)/(1-hold)))
+}
 function drawThrow(f,a){
  if(a.bottle){drawBottle(f,a);return}
  const id=a.gear,fall=id===2,u=sat(a.t/a.wind),p=sat((a.t-a.wind)/a.recovery);
  const origin=a.source+a.dir*31;
  const land=a.mark-a.dir*(fall?6:12);
- const back=a.fx==='returnFish'?ease(sat(p/.78)):0;
+ const back=a.fx==='returnFish'?fishReturn(a,p):0;
  const point=q=>{
   const v=flightCurve(q);
   const xx=origin+(land-origin)*(fall?ease(sat(q*1.44)):v);
@@ -88,7 +125,7 @@ function drawThrow(f,a){
  }
  const [x,y]=point(u);
  ctx.globalAlpha=id===4?1:1-ease(sat((p-.16)/.44));
- poseGear(id,x+(origin-x)*back,y+16*Math.sin(back*Math.PI)-Math.sin(p*Math.PI)*7,fall?-.2*(1-u):u*6.28+back*6.28,.76+(fall?.68:.17)*u,a.dir);
+ poseGear(id,x+(origin-x)*back,y+16*Math.sin(back*Math.PI)-Math.sin(p*Math.PI)*7,fall?-.2*(1-u):u*6.28+(id===4?p:back)*6.28,.76+(fall?.68:.17)*u,a.dir);
  if(a.fired&&p<.43){
   ctx.globalAlpha=1-p/.43;
   if(fall){ctx.strokeStyle=gold;ctx.lineWidth=4;ctx.beginPath();ctx.ellipse(x,-4,20+p*145,5+p*23,0,0,Math.PI*2);ctx.stroke()}
@@ -176,25 +213,37 @@ function moveList(){
 }
 let returns=[];
 function reflectShot(f,t,a){
- const dist=Math.abs(f.x-t.x);
- returns.push({x:t.x,to:f.x,base:a.antiAir?f.floor:t.floor,origin:altitude(t),from:t,target:f,fx:a.fx,id:a.gear,t:0,duration:(.18+dist/650)/flightRate,dmg:Math.max(1,round(a.dmg*.5))})
+ const x=a.contact?.x??t.x,dist=Math.abs(f.x-x);
+ const origin=a.contact?a.contact.h-56:altitude(t);
+ returns.push({x,to:f.x,base:altitude(f),origin,from:t,target:f,fx:a.fx,id:a.gear,t:0,duration:(.18+dist/650)/flightRate,dmg:Math.max(1,round(a.dmg*.5))})
+}
+function returnPoint(r,u){
+ return {x:r.x+(r.to-r.x)*u,h:r.origin+(r.base-r.origin)*u+56+22*Math.sin(u*Math.PI)}
 }
 function updateReturns(dt){
  for(let j=returns.length-1;j>=0;j--){
-  const r=returns[j];r.t+=dt;
-  if(r.t<r.duration)continue;
-  returns.splice(j,1);const f=r.target;
-  if(f.floor!==r.base||!f.hp||f.down||f.safe||f.evade||f===hero&&shield||Math.abs(f.x-r.to)>53)continue;
-  interruptHit(f,Math.sign(f.x-r.x),.18);if(f===hero)hero.lastAttacker=r.from;loseHP(f,r.dmg);f.flash=.055;
-  pop(f.x,f.floor+115,'−'+r.dmg,aqua);sparks(f.x,f.floor+56,aqua);tone(440,190);
+  const r=returns[j],f=r.target;
+  const prev=returnPoint(r,flightCurve(sat(r.t/r.duration)));
+  r.t+=dt;
+  const point=returnPoint(r,flightCurve(sat(r.t/r.duration)));
+  const hit=canIntercept(f)&&flightContact(prev,point,f,32,12);
+  if(!hit&&r.t<r.duration)continue;
+  returns.splice(j,1);
+  if(!hit)continue;
+  const dir=Math.sign(r.to-r.x)||1;
+  interruptHit(f,dir,.18);if(f===hero)hero.lastAttacker=r.from;loseHP(f,r.dmg);f.flash=.055;
+  burstFX(hit.x,hit.h,aqua,dir,.85);pop(f.x,altitude(f)+115,'−'+r.dmg,aqua);sparks(hit.x,hit.h,aqua);tone(440,190);
   hud();resolve();if(mode!=='play'||intro>0)return
  }
 }
 function drawReturns(){
  for(const r of returns){
-  const u=flightCurve(sat(r.t/r.duration)),x=r.x+(r.to-r.x)*u,y=-r.origin+(r.origin-r.base)*u-56-22*Math.sin(u*Math.PI);
+  const p=sat(r.t/r.duration),u=flightCurve(p),{x,h}=returnPoint(r,u),y=-h;
   ctx.save();
-  for(let i=1;i<=6;i++){ctx.globalAlpha=.7-i*.1;ctx.fillStyle=aqua;ctx.fillRect(x-Math.sign(r.to-r.x)*i*5,y-1,5,3)}
+  for(let i=1;i<=6;i++){
+   const tail=returnPoint(r,flightCurve(sat(p-i*.014/r.duration)));
+   ctx.globalAlpha=.7-i*.1;ctx.fillStyle=aqua;ctx.fillRect(tail.x-2,-tail.h-1,5,3)
+  }
   ctx.globalAlpha=1;
   if(isNote(r.fx)||r.fx==='noteRise')musicGlyph(x,y,aqua,u*5);
   else if(r.id)poseGear(r.id,x,y,u*7,.78,Math.sign(r.to-r.x)||1);

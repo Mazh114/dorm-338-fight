@@ -32,13 +32,13 @@ function rivalWeapon(f,x,y){
    const q=active?a.progress||0:0;
    const start=j?47:-23,sy=(j?-65:-58)+Math.sin(time*5+j*3)*4;
    if(active&&a.reflected)continue;
-   const bx=active&&a.ball?(a.ball.x-x)*f.face:start,by=active&&a.ball?-a.ball.h:sy;
+   const bx=active&&a.ball?(a.ball.x-x)*f.face:start,by=active&&a.ball?y-a.ball.h:sy;
    ctx.save();
    const fade=active&&a.fired?1-ease(sat((a.t-a.wind)/.24)):1;
    for(let k=5;k&&active;k--){
     const v=Math.max(0,q-k*.032);ctx.globalAlpha=(6-k)*.088*fade;
     ctx.fillStyle=j?coral:aqua;ctx.beginPath();
-    const tail=ballPosition(a,v);ctx.arc((tail.x-x)*f.face,-tail.h,10-k,0,6.283);ctx.fill()
+    const tail=ballPosition(a,v);ctx.arc((tail.x-x)*f.face,y-tail.h,10-k,0,6.283);ctx.fill()
    }
    ctx.globalAlpha=fade;orb(bx,by,active?14:10,j?coral:aqua,time*4+j);ctx.restore()
   }
@@ -90,7 +90,7 @@ function aiTricks(e,gap){
   }
  }
  const early=a&&!a.fired&&a.target===e&&a.wind-a.t>.255;
- if(!e.cool&&!e.delay&&gap<145&&(!a||early)&&clock>=e.readAt){
+ if(!rainActive(e)&&!e.cool&&!e.delay&&gap<145&&(!a||early)&&clock>=e.readAt){
   e.readAt=clock+.56;
   if(Math.random()<(early?.68:.14+e.id*.042)*(e.summoned?.5:1)){
     e.prep=.22;e.cool=2.45;e.delay=.52;return true
@@ -188,10 +188,9 @@ function playPiano(f,x,y){
  poseGear(2,px,py,(slam?-.32:chord?-.19:0)*Math.sin(Math.PI*u),1.04,d);
  if(slam&&a.fired&&v<.6)flareRing(px,-2,v/.6,gold,65);
  if(!a||!isNote(a.fx)||a.reflected||a.fired)return;
- const t=flightCurve(sat((u-.16)/.84)),high=a.fx==='treble',c=high?gold:aqua;
- const ox=a.source+d*39,tx=a.mark,ty=high?-83:-21;
+ const t=a.progress||0,c=a.fx==='treble'?gold:aqua;
  for(let i=5;i>=0;i--){
-  const k=sat(t-i*.042),xx=ox+(tx-ox)*k,yy=-45+(ty+45)*k-Math.sin(k*Math.PI)*(high?24:-13);
+  const k=sat(t-i*.042),point=notePoint(a,k),xx=point.x,yy=-point.h;
   if(!i)musicGlyph(xx,yy,c,t*6,1.16);
   else{ctx.fillStyle=i%2?c:white;ctx.fillRect(xx,yy,7-i,3)}
  }
@@ -352,14 +351,16 @@ function ballOverlaps(f,a,t,point){
  return Math.abs(point.x-t.x)<=half&&dy>=3-edge&&dy<=(t.crouch?58:103)+edge
 }
 function advanceBalls(f,a){
- const start=a.fx==='twins'?.16:.27;
+ const twin=a.fx==='twins',start=twin?.16:.27;
  const u=sat((a.t/a.wind-start)/(1-start));
- const p=flightCurve(u),point=ballPosition(a,p);
- a.ball=point;a.progress=p;
- if(u<.15||hero.evade||hero.safe||hero.down||shield||!ballOverlaps(f,a,hero,point))return;
- // Stop at first contact instead of waiting for the original target position.
- a.wind=a.t;
- if(a.fx==='twins')a.mark=point.x
+ const p=flightCurve(u),point=ballPosition(a,p),old=a.ball||ballPosition(a,0);
+ const previous=a.progress||0;
+ a.ball=point;a.progress=p;a.travelling=true;
+ if(u<.15||!canIntercept(hero)||hero.crouch&&a.fx==='redOrb')return;
+ const hit=flightContact({x:old.x,h:old.h+f.floor},{x:point.x,h:point.h+f.floor},hero,twin?50:34,twin?32:13);
+ if(!hit)return;
+ a.progress=previous+(p-previous)*hit.part;
+ a.ball={x:hit.x,h:hit.h-f.floor};a.wind=a.t;a.contact=hit
 }
 
 // Close-range chains only. Projectiles, counters, hooks and specials end separately.

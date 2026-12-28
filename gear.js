@@ -186,29 +186,50 @@ function bootLeg(id,hx,hy,ax,ay,bend,tilt=0){
  ctx.fillStyle=shoe;ctx.fillRect(-7,-4,15,8);ctx.fillRect(5,0,7,4);
  ctx.fillStyle=white;ctx.fillRect(-7,3,19,2);ctx.fillRect(1,-3,5,2);ctx.restore()
 }
-function gait(f){
- const s=Math.sin(f.stride),q=Math.cos(f.stride);
- return [s*22,-6-12*Math.max(0,q),-6-12*Math.max(0,-q)]
+// Follow actual ground travel, including partial stick input and blocked movement.
+function strideStep(f,from,dt){
+ const travel=(f.x-from)*f.face;
+ const moving=f.walk&&!f.y&&!f.down&&!f.stun&&!f.evade&&!f.attack&&!f.guard&&!f.pass&&Math.abs(travel)>.001;
+ const pace=moving?Math.min(1,Math.abs(travel)/(dt*205)):0;
+ f.gaitMix+= (pace-f.gaitMix)*(1-Math.exp(-dt*(moving?29:22)));
+ if(f.gaitMix<.015)f.gaitMix=0;
+ if(!moving)return;
+ f.travelDir=Math.sign(travel);
+ const length=f.id===4?92:f.id===3?68:80;
+ f.stride=(f.stride+travel/length+1)%1
 }
-function drawStride(f,id,size,x,y){
+function gait(f,stance=23){
+ const p=f.stride,m=f.gaitMix,front=p<.5;
+ // The planted foot travels backward in local space while the other passes it.
+ const u=(p%.5)*2,load=Math.sin(u*Math.PI);
+ const swing=(ease(u)*2-1)*17*m,plant=(1-2*u)*17*m;
+ const span=stance+(15-stance)*m;
+ const lift=m*load*load;
+ return {front:span+(front?swing:plant),rear:-span+(front?plant:swing),
+  fy:-6-(front?12:0)*lift,ry:-6-(front?0:12)*lift,
+  bob:3.2*lift,lean:m*f.travelDir,roll:Math.sin(2*Math.PI*p)*m,
+  toe:(front?1:-1)*lift*(.28-.53*u)}
+}
+function drawStride(f,id,size,x){
  const s=sprites[id][0],w=round(s.w*size/224),h=round(s.h*size/224);
- const [step,front,rear]=gait(f),lift=y-f.y,hip=-h*(id===3?.19:.25)-lift;
+ const g=gait(f),hip=-h*(id===3?.19:.25)-g.bob;
  ctx.save();ctx.translate(round(x),-round(f.y));ctx.scale(f.face,1);
  const k=size/110;ctx.scale(k,k);
- bootLeg(id,-8,hip/k,-12-step,rear,5+Math.max(0,-rear-6));
- bootLeg(id,9,hip/k,12+step,front,8+Math.max(0,-front-6));
+ bootLeg(id,-8,hip/k,g.rear,g.ry,3+(-g.ry-6)*.65,g.ry<-6?-g.toe:0);
+ bootLeg(id,9,hip/k,g.front,g.fy,7+(-g.fy-6)*.65,g.fy<-6?g.toe:0);
  ctx.scale(1/k,1/k);
  const crop=id===3?.83:id===2?.79:.743;
- ctx.translate(0,-lift);ctx.rotate(.035*f.walk*f.face);
+ ctx.translate(0,-g.bob);ctx.rotate(.054*g.lean+.019*g.roll);
  ctx.drawImage(s.img,0,0,s.img.width,round(s.img.height*crop),-round(w/2),-h,w,round(h*crop));
  ctx.restore()
 }
 function armedPose(f,a,id){
- const spec=stances[id],v=spec.grip.slice(),walking=!a&&f.walk&&!f.y;
+ const spec=stances[id],v=spec.grip.slice(),walking=!a&&f.gaitMix&&!f.y&&!f.guard&&!f.parry&&!f.crouch;
  let load=0,drive=0,recover=0,rear=-v[5],ry=-6;
  if(walking){
-  const [step,front,back]=gait(f);v[5]=12+step;rear=-12-step;v[6]=front;ry=back;
-  v[3]+=f.face*f.walk*3;v[4]-=Math.sin(f.stride)**2*3;v[2]+=Math.sin(f.stride)*.10
+  const g=gait(f,v[5]);v[5]=g.front;rear=g.rear;v[6]=g.fy;ry=g.ry;
+  v[0]+=g.lean*3-g.roll*3;v[1]-=g.bob*.78+g.roll*2;
+  v[3]+=g.lean*4+g.roll*1.5;v[4]-=g.bob;v[2]-=g.roll*.085
  }else if(f.guard||f.parry){v[0]=22;v[1]=-46;v[2]=-1.36;v[4]+=6}
  else if(f.crouch){v[4]=19;v[1]+=17;v[2]=-.38;v[5]+=5}
  else if(!a){v[1]+=Math.sin(time*4)*1.6;v[4]+=Math.sin(time*4)*1.1}
@@ -296,7 +317,7 @@ function drawEquipped(f,a,id){
  jointLine([hip+6,hy-4,shoulder+8,sy],2,white);
  jointLine([hip-14,hy+1,hip+13,hy+1],5,ink);
  ctx.fillStyle='#ffab2e';ctx.fillRect(round(hip+3),round(hy-1),6,4);
- const keyX=hip-12+Math.sin(f.stride)*2+load*4;
+ const keyX=hip-12+Math.sin(2*Math.PI*f.stride)*f.gaitMix*3+load*4;
  sweepArc(keyX,hy+7,4,0,6.284,gold,3);
  jointLine([keyX,hy+10,keyX+2,hy+19,keyX+5,hy+18],3,gold);
  // Keep the original face and hair. The torso, limbs, hands and weapon share one pose.
