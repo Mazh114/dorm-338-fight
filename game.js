@@ -294,14 +294,58 @@ function finish(){
  melody(won?[392,494,587,784]:[294,247,196,147])
 }
 function fighter(id,x,hp,face){return {id,x,hp,max:hp,face,floor:0,jumpAt:-1,y:0,vy:0,airSpent:false,v:0,stun:0,flash:0,attack:null,guard:false,crouch:false,parry:0,cool:0,walk:0,delay:.42,last:-1,stagger:0,down:0,safe:0,energy:0,rest:0,brace:0,ice:0,blinkAt:3.1,keysAt:1.85,prismAt:3.2,rainAt:5.7,prism:0,assemble:0,frozen:0,critical:false,guardCD:0,stride:0,pressure:0,counterCD:0,seq:0,link:0,dizzy:0,warning:0,thinkAt:0,purpleAt:0,antiAirAt:0,readyAt:0,impactTime:0,evade:0,dashCD:0,skillCD:0,prep:0,readAt:0,pass:0,stepAt:3+id*.35,running:false}}
-function geometry(){unit=scale*.79;span=W/unit}
+// Combat uses arena coordinates. The camera never changes speed, reach or jump physics.
+const camera={left:0,width:0};
+function wideSummit(){return finalStage()&&phase>=2}
+function geometry(){
+ unit=scale*.79;
+ const normal=W/unit,margin=portraitMode?96:0;
+ // Portrait bounds reserve 48 units at either end. Only the playable distance grows.
+ span=wideSummit()?margin+1.5*(normal-margin):normal;
+ camera.left=0;camera.width=span
+}
+function trackSummit(dt){
+ if(!wideSummit())return;
+ const normal=W/unit;
+ if(intro>0&&castFrom){
+  const p=1-intro/sceneDuration;
+  const u=ease(sat((p-.16)/(phase===2?.54:.46)));
+  camera.left=castFrom.left*(1-u);
+  camera.width=castFrom.width+(span-castFrom.width)*u;
+  return
+ }
+ if(mode!=='play'||sequence)return;
+ let left=hero.x,right=hero.x;
+ for(const e of squad)if(e.hp){
+  left=Math.min(left,e.x);right=Math.max(right,e.x)
+ }
+ // Keep the fighters between the two touch control groups. Pull back during the rush title.
+ const rush=superMove?.rush;
+ const width=rush?span:clamp((right-left)/(portraitMode?.78:.55),normal,span);
+ const x=clamp((left+right)/2-width*(portraitMode?.5:.461),0,span-width);
+ const blend=1-Math.exp(-dt*(rush?12:width>camera.width?9:5));
+ camera.width+=(width-camera.width)*blend;
+ camera.left=clamp(camera.left+(x-camera.left)*blend,0,span-camera.width)
+}
+// At long range lift the terrace clear of the lower row of touch controls.
+function summitLift(){
+ if(!wideSummit()||portraitMode)return 0;
+ const zoomOut=sat((camera.width-W/unit)/(span-W/unit));
+ const open=phase===2&&intro?ease(sat((1-intro/sceneDuration-.32)/.17)):1;
+ return round(H*.11*zoomOut*open)
+}
+function worldCamera(){
+ if(!wideSummit())return;
+ const z=W/(camera.width*unit);
+ ctx.translate(-camera.left*unit*z,ground*(1-z)-summitLift());ctx.scale(z,z)
+}
 function start(n,mirror=false){
 
  if(!ready)return;
  root.classList.remove('cinema');sequence=null;mirrorFight=mirror;completed=false;
  if(n===0){runHurt=false;readMerit()}
  if(weapon===exam&&!merit.owned)weapon=0;
- volleys=[];speech=null;bossLoss=0;unlock();geometry();level=n;phase=1;setMode('play');hero=fighter(0,span*.29,finalStage()?finalStageHP:playerMaxHP,1);foe=fighter(n+1,span*.71,enemies[n][1],-1);
+ volleys=[];speech=null;bossLoss=0;unlock();level=n;phase=1;geometry();setMode('play');hero=fighter(0,span*.29,finalStage()?finalStageHP:playerMaxHP,1);foe=fighter(n+1,span*.71,enemies[n][1],-1);
  if(n===0&&weapon&&!inventory.includes(weapon))inventory.push(weapon);
  if(n===0)items=[false,false,false];
  itemStart=items.slice();shield=haste=0;itemUI();returns=[];
@@ -361,7 +405,7 @@ function end(win){
 }
 function nextPhase(n){
 
- castFrom={x:foe.x,h:hero.x,dir:foe.face,hd:hero.face,y:hero.y};phase=n;superMove=null;beginScene(n===2?3.65:3.6);stop=shake=chain=combo=0;effects=[];queue=null;
+ castFrom={x:foe.x,h:hero.x,dir:foe.face,hd:hero.face,y:hero.y,left:camera.left,width:camera.width};phase=n;geometry();superMove=null;beginScene(n===2?3.65:3.6);stop=shake=chain=combo=0;effects=[];queue=null;
  returns=[];volleys=[];speech=null;const old=hero;
  hero=fighter(0,span*(n===2?.3:.46),old.max,1);
  hero.hp=old.hp;hero.critical=old.critical;hero.guardCD=old.guardCD;hero.energy=old.energy;hero.partialEnergy=old.partialEnergy;hero.dashCD=old.dashCD;hero.skillCD=old.skillCD;
@@ -1421,9 +1465,12 @@ function cutIn(s){
 function fightScene(){
  if(sequence?.kind==='aurora'){drawAurora(sequence.t);return}
  if(mirrorFight&&mode==='result'&&won){winterScene(5.8);return}
- ctx.save();ctx.translate(0,ground);ctx.scale(unit,unit);drawDeck();ctx.restore();
+ ctx.save();worldCamera();
+ if(!intro||phase!==2||intro<sceneDuration*.59){
+  ctx.save();ctx.translate(0,ground);ctx.scale(unit,unit);drawDeck();ctx.restore()
+ }
  if(superMove?.voidCast)drawCosmos(superMove);
- if(intro>0){entrance();return}
+ if(intro>0){ctx.restore();entrance();return}
  ctx.save();ctx.translate(0,ground);ctx.scale(unit,unit);
  const showFoe=f=>visibleOpponent(f)&&(!superMove?.voidCast||superMove.f===f||voidProgress(superMove)<.9);
  for(let f of squad)if(showFoe(f)&&!(superMove?.f===f&&f.id===3&&superMove.t>=castStart))shadow(f.x,-f.floor,51);
@@ -1439,11 +1486,14 @@ function fightScene(){
    else if(s.str)label(s.str,clamp(s.x,39,span-39),-s.y,s.size,s.color);
    else{ctx.fillStyle=s.color;ctx.fillRect(round(s.x),round(-s.y),s.size,s.size)}
  }
- ctx.globalAlpha=1;
- if(combo>=2&&chain>0)label(combo+' 连击',span*.17,-ground/unit*.66,20,gold,5);
- if(mode==='ko')label('K.O.',span/2,-ground/unit*.59,52,gold,8);
  ctx.restore();
- if(sequence)drawSequence();else if(superMove)cutIn(superMove);
+ if(superMove&&superMove.t>=castTitle)cutIn(superMove);
+ ctx.restore();
+ ctx.save();ctx.translate(0,ground);ctx.scale(unit,unit);
+ if(combo>=2&&chain>0)label(combo+' 连击',W/unit*.17,-ground/unit*.66,20,gold,5);
+ if(mode==='ko')label('K.O.',W/unit/2,-ground/unit*.59,52,gold,8);
+ ctx.restore();
+ if(sequence)drawSequence();else if(superMove&&superMove.t<castTitle)cutIn(superMove);
  guardButton.classList.toggle('cooling',hero.guardCD>0);
  const dashText=hero.dashCD?(Math.ceil(hero.dashCD*10)/10).toFixed(1)+'s':'闪避';
  if(dodgeLabel.textContent!==dashText)dodgeLabel.textContent=dashText;
@@ -1469,7 +1519,7 @@ function loop(now){
  const stamp=still?mode+W+'x'+H:'';
  if(still&&stillFrame===stamp){last=now;requestAnimationFrame(loop);return}
  stillFrame=stamp;
- let dt=Math.min((now-last)*.001,.08);last=now;
+ const frameDt=clamp((now-last)*.001,0,.08);let dt=frameDt;last=now;
  let title=mode==='home'||mode==='help'&&!hero;
  if(mode==='play'||mode==='ko'||mode==='home')time+=dt;
  if(mode==='play'||mode==='ko'){
@@ -1477,6 +1527,7 @@ function loop(now){
  }
  ctx.save();
  if(shake>0)ctx.translate(round(rnd(-shake,shake)),round(rnd(-shake,shake)));
+ if(!title)trackSummit(frameDt);
  stageBackdrop(time,title);
  if(title)homeScene(time);else fightScene();
  ctx.restore();requestAnimationFrame(loop)
@@ -1485,15 +1536,25 @@ const orientationQuery=window.matchMedia?.('(orientation: portrait)');
 orientationQuery?.addEventListener?.('change',()=>{clearControls();if(mode==='play')pause()});
 window.addEventListener('resize',()=>{
  if(!hero)return;
- let old=span;geometry();for(let f of [hero,...squad]){f.x*=span/old;if(f.fall)f.fall.x*=span/old}
+ const old=span,oldLeft=camera.left,oldWidth=camera.width;
+ geometry();
+ if(wideSummit()){
+  camera.width=clamp(oldWidth*span/old,W/unit,span);
+  camera.left=clamp(oldLeft*span/old,0,span-camera.width)
+ }
+ for(let f of [hero,...squad]){f.x*=span/old;if(f.fall)f.fall.x*=span/old}
  for(const f of [hero,...squad])if(f.attack){f.attack.mark*=span/old;f.attack.source*=span/old;if(f.attack.pullFrom!=null)f.attack.pullFrom*=span/old;if(f.attack.origin!=null)f.attack.origin*=span/old;if(f.attack.destination!=null)f.attack.destination*=span/old;if(f.attack.ball)f.attack.ball.x*=span/old}
  for(const a of volleys)a.x*=span/old;
  for(const f of squad)if(f.leap){f.leap.from*=span/old;f.leap.to*=span/old}
  for(const r of returns){r.x*=span/old;r.to*=span/old}
- if(castFrom&&intro&&phase>1){castFrom.x*=span/old;castFrom.h*=span/old}
+ if(castFrom&&intro&&phase>1){
+  const ratio=phase===2?(W/unit)/castFrom.width:span/old;
+  for(const field of ['x','h','left','width'])castFrom[field]*=ratio
+ }
  if(superMove){
   superMove.zone.x*=span/old;
   if(superMove.voidCast){superMove.zone.radius=voidReach();superMove.edge=null}
+  if(superMove.zone.fullWidth)superMove.zone.radius=span
   for(const key of ['startX','launch','hitX','impact'])if(superMove[key]!=null)superMove[key]*=span/old
  }
 });

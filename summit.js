@@ -2,7 +2,7 @@
 // Paint the ridge and stone terrace once per viewport, at half resolution.
 let peakCache;
 function mountainPlate(){
- const w=Math.ceil(W/2),h=Math.ceil(H/2),floor=round(ground/2),sky=floor-13;
+ const w=Math.ceil(W/2),h=Math.ceil(H*.56),floor=round(ground/2),sky=floor-13;
  const c=surface(w,h),g=c.getContext('2d');
  let seed=338;
  const rand=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
@@ -114,13 +114,16 @@ function stageBackdrop(t,title){
  if(title||level!==3||phase<2){backdrop(t,title);return}
  const p=phase===2&&intro?1-intro/sceneDuration:1;
  if(p<.49)backdrop(t,false);
- if(!peakCache||peakCache.width!==Math.ceil(W/2)||peakCache.height!==Math.ceil(H/2))peakCache=mountainPlate();
+ if(!peakCache||peakCache.width!==Math.ceil(W/2)||peakCache.height!==Math.ceil(H*.56))peakCache=mountainPlate();
  const open=ease(sat((p-.32)/.17));
  ctx.save();
  if(open){
   ctx.globalAlpha=open;
-  const zoom=1+.16*(1-ease(sat((p-.43)/.37)));
-  ctx.drawImage(peakCache,round(W*(1-zoom)*.5),round(ground*(1-zoom)),round(W*zoom),round(H*zoom));
+  // Distant scenery pans more slowly than the fighters on the enlarged terrace.
+  const near=wideSummit()?sat((span-camera.width)/(span-W/unit)):0;
+  const pan=near?camera.left/(span-camera.width):.5;
+  const zoom=1+.16*(1-ease(sat((p-.43)/.37)))+.18*near;
+  ctx.drawImage(peakCache,round(W*(1-zoom)*pan),round(ground*(1-zoom))-summitLift(),round(W*zoom),round(peakCache.height*2*zoom));
   for(let [u,y,s,speed] of motes){
    ctx.globalAlpha=open*s*.9;ctx.fillStyle=s>.7?'#fff7d6':'#ffbb86';
    const x=round((u*W+t*speed*2)%W),yy=round(y*ground+Math.sin(t*2+u*27)*5);

@@ -388,11 +388,12 @@ for(const n of [0,3])for(const guard of ['early','late','never']){
  setup(n,160);
  if(n===3){nextPhase(3);intro=0}
  const z=n===3?reinforcements[0]:foe;
+ if(n===3)z.x=hero.x-160; // Keep the summon within the unchanged void radius on the wider summit.
  hero.face=Math.sign(z.x-hero.x);
  if(guard==='early')press(777,'guard');
  assert(beginSuper(z));const s=superMove;
  assert(s.voidCast&&s.name==='无量空处'&&voidProgress(s)===0);
- while(!s.count)tick(1);
+ while(superMove&&!s.count)tick(1);
  assert(s.caught.has(hero)&&voidProgress(s)===1);
  const x=hero.x,h=altitude(hero);
  if(guard==='late')press(777,'guard');
@@ -966,3 +967,36 @@ attack(foe,enemies[3][3][0],hero);assert.equal(foe.attack.dmg,14);
 beginSuper(foe);while(superMove)tick(1);assert.equal(hero.hp,180-36);
 setup(0);assert(!mirrorFight&&!finalStage()&&hero.hp===180);
 console.log('V9.5: 250 HP on entry and retry, 125 healing, no phase heal, all assists and boss forms, mirror isolation PASS');
+
+for(const [w,h] of [[844,390],[640,360],[1024,768],[390,844]]){
+ W=w;H=h;portraitMode=w<=h;scale=Math.min(w/500,h/360,1.24);
+ setup(3);const baseSpan=span,original=edgeX(span)-edgeX(0);
+ for(const form of [2,3]){
+  foe.hp=foe.max/(form===2?2:4);resolve();assert.equal(phase,form);
+  assert(Math.abs(edgeX(span)-edgeX(0)-original*1.5)<1e-7);
+  const expanded=span;
+  for(const p of [0,.15,.4,.8,1]){
+   intro=sceneDuration*(1-p);trackSummit(1/60);
+   assert(camera.width>=baseSpan-1e-6&&camera.width<=expanded+1e-6)
+  }
+  for(const side of [-1,1]){
+   hero.x=edgeX(side>0?span:0);foe.x=edgeX(side>0?0:span);
+   for(let j=0;j<120;j++)trackSummit(1/60);
+   const visible=f=>f.x>=camera.left&&f.x<=camera.left+camera.width;
+   assert(visible(hero)&&squad.every(visible));
+   for(const e of squad)e.x=hero.x-side*62;
+   for(let j=0;j<120;j++)trackSummit(1/60);
+   assert(visible(hero)&&squad.every(visible)&&camera.width<expanded*.93);
+   assert.equal(expanded,span)
+  }
+  hero.x=.48*span;hero.floor=0;hero.y=deckHeight+2;hero.vy=-330;
+  verticalStep(hero,.01);assert.equal(hero.floor,deckHeight);
+  dropFromDeck(hero);assert.equal(hero.floor,0);hero.y=0;
+  assert(!overDeck(.28*span)&&overDeck(.29*span)&&overDeck(.64*span)&&!overDeck(.65*span));
+  beginSuper(foe);assert(insideSuperZone(superMove,{x:edgeX(0),floor:0,y:0}));
+  assert(insideSuperZone(superMove,{x:edgeX(span),floor:0,y:0}));superMove=null
+ }
+ startMirror();assert.equal(span,baseSpan);assert(!wideSummit());
+ for(const n of [0,1,2,3]){start(n);assert.equal(span,baseSpan);assert(!wideSummit())}
+}
+console.log('V9.6: 1.5x playable width, both phases, camera framing, cloud collision, rush reach, retry and mirror isolation PASS');

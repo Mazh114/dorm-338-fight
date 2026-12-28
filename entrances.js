@@ -14,7 +14,7 @@ function flareRing(x,y,p,color,r=80){
 function entrance(){
  const sec=sceneDuration-intro,p=sat(sec/sceneDuration),u=ease(sat(sec/.71)),v=ease(sat((sec-.31)/.84));
  const f=foe,x=f.x,h=hero.x;
- ctx.save();ctx.translate(0,ground);ctx.scale(unit,unit);
+ ctx.save();worldCamera();ctx.translate(0,ground);ctx.scale(unit,unit);
  if(phase===1){
   const step=h-(1-u)*(h+55);
   shadow(step,0,48);
@@ -67,15 +67,16 @@ function entrance(){
    })
 
  }
+ ctx.restore();ctx.save();ctx.translate(W/2,ground);ctx.scale(unit,unit);
  const textY=-ground/unit*(phase>1?.59:portraitMode?.68:.72);
  if(phase===2&&p<.735){ctx.restore();return}
  if(intro>.34){
   const title=stageText;
   if(phase!==1||v>.08){
-   ctx.fillStyle='#17132de0';ctx.fillRect(span/2-126,textY-23,252,50);
-   label(title,span/2,textY-4,22,white,4);label(phaseText,span/2,textY+16,12,gold,2)
+   ctx.fillStyle='#17132de0';ctx.fillRect(-126,textY-23,252,50);
+   label(title,0,textY-4,22,white,4);label(phaseText,0,textY+16,12,gold,2)
   }
- }else label('开打！',span/2,-ground/unit*.53,31,gold,6);
+ }else label('开打！',0,-ground/unit*.53,31,gold,6);
  ctx.restore()
 }
 

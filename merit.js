@@ -111,8 +111,8 @@ function finishMirror(){
  }
 }
 function drawSequence(){
- const s=sequence,t=s.t,cx=span/2;
- ctx.save();ctx.translate(0,ground);ctx.scale(unit,unit);
+ const s=sequence,t=s.t,cx=W/unit/2;
+ ctx.save();if(s.kind==='slaps')worldCamera();ctx.translate(0,ground);ctx.scale(unit,unit);
  if(s.kind==='slaps'){
   const p=sat((t-(s.hit-1)*slapTime)/slapTime),dir=hero.face,b=s.target;
   const x=hero.x,y=-altitude(b);
