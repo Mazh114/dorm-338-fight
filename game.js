@@ -570,7 +570,7 @@ function beginSuper(f){
    if(standingPractice()){superMove.plans.set(t,'stay');continue}
    const r=Math.random(),chance=superDodgeChance[t.id]*(t.summoned?.65:1);
    const dodge=!t.ice&&!t.frozen&&!t.stun&&!t.dashCD&&!t.attack&&!t.y&&insideSuperZone(superMove,t)&&r<chance;
-   const counter=!t.ice&&!t.frozen&&!t.stun&&!counterChosen&&!dodge&&!t.attack&&!t.delay&&Math.abs(t.x-f.x)<97&&Math.abs(altitude(t)-altitude(f))<54&&r>=chance&&r<chance+.14;
+   const counter=!rainActive(t)&&!t.ice&&!t.frozen&&!t.stun&&!counterChosen&&!dodge&&!t.attack&&!t.delay&&Math.abs(t.x-f.x)<97&&Math.abs(altitude(t)-altitude(f))<54&&r>=chance&&r<chance+.14;
    if(counter)counterChosen=true;
    superMove.plans.set(t,dodge?'dash':counter?'attack':'stay')
  }
@@ -1221,7 +1221,7 @@ function ai(e,dt){
  }
  if(hero.down||e.brace||e.parry)return;
  const grouped=reinforcements.length>0&&squad.some(other=>other!==e&&other.hp);
- const busy=grouped&&(clock<groupReady||squad.some(o=>o!==e&&o.hp&&(o.warning||o.attack&&!o.attack.fired)));
+ const busy=rainActive(e)||grouped&&(clock<groupReady||squad.some(o=>o!==e&&o.hp&&(o.warning||o.attack&&!o.attack.fired)));
  if(!busy&&tryAntiAir(e,gap))return;
  if(changeFloor(e,dt))return;
  e.face=e.x>=hero.x?-1:1;

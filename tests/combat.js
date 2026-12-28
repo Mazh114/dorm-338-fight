@@ -1066,3 +1066,40 @@ console.log('V9.7: armed recovery, unchanged unarmed attacks, training exam owne
  assert(reinforcements.every(f=>f.hp===f.max));goHome()
 }
 console.log('V9.7: lethal enemy supers, live toggle during casts, hook and rain cancellation, fallen assist transfer PASS');
+{
+ // The rain starts at melee range: no same-frame follow-up, even with the hook available.
+ for(const practice of [false,true]){
+  start(2,false,practice);intro=0;if(practice)toggleTraining();
+  clock=6;hero.x=span*.46;foe.x=hero.x+75;foe.cool=8;foe.delay=0;foe.prismAt=7;
+  ai(foe,1/120);
+  assert(rainActive(foe)&&!foe.attack&&!foe.warning);
+  const x=foe.x;hero.x-=115;foe.energy=100;foe.readyAt=1;shield=5;
+  tick(16);assert(foe.x<x&&!foe.attack&&!foe.warning);
+  hero.floor=deckHeight;tick(18);assert(!foe.attack&&!foe.warning);
+  hero.floor=0;foe.y=foe.vy=0;foe.x=hero.x+75;
+  let frames=0;
+  while(rainActive(foe)&&frames++<600){
+   assert(!foe.attack&&!foe.warning&&!superMove&&!foe.prism);
+   tick(1)
+  }
+  assert(frames>200&&frames<600&&!rainActive(foe));
+  assert(foe.warning>0,'ready ultimate resumes after the last drop')
+ }
+ const rand=Math.random;
+ try{
+  setup(2,72);weapon=0;clock=4;foe.delay=foe.cool=0;
+  enemyTechnique(foe,72);assert.equal(foe.prism,2);assert.equal(foe.prismAt,18);
+  foe.prism=0;foe.rainAt=Infinity;clock=17.99;enemyTechnique(foe,72);assert(!foe.prism);
+  clock=18;enemyTechnique(foe,72);assert.equal(foe.prism,2);
+  rainText(foe);foe.pressure=1;Math.random=()=>0;assert(!canRiposte(foe,{}));
+  Math.random=()=>superDodgeChance[3]+.05;
+  beginSuper(hero);assert.equal(superMove.plans.get(foe),'stay');
+  superMove=null;volleys.length=0;assert(!rainActive(foe));
+  beginSuper(hero);assert.equal(superMove.plans.get(foe),'attack');
+  setup(2,72);foe.delay=0;clock=6;foe.prismAt=Infinity;ai(foe,1/120);
+  assert(!foe.attack&&rainActive(foe));volleys.splice(0,10);
+  assert(volleys[0].delay>0);ai(foe,1/120);assert(!foe.attack);
+  volleys.length=0;ai(foe,1/120);assert(foe.attack);
+ }finally{Math.random=rand}
+}
+console.log('V9.8: Ma rain movement, attack lock, defensive reactions, last-drop release and slower reflection PASS');

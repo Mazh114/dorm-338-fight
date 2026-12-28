@@ -59,7 +59,7 @@ function rivalWeapon(f,x,y){
 const dodgeChance=[0,.16,.24,.32,.40];
 const counterChance=[0,.03,.04,.05,.06];
 function canRiposte(e,a){
- if(standingPractice())return false;
+ if(standingPractice()||rainActive(e))return false;
  // One roll per incoming strike, after a recent clean hit. No escape from ice, a fall or an ultimate.
  if(!e.id||!e.pressure||e.counterCD||e.cool||e.parry||e.guard||e.ice||e.frozen||e.dizzy||e.y||e.attack&&!e.attack.chainStep||e.prep||armoredCast(e)||!facing(e,hero))return false;
  if(a.antiAir||a.fixed||a.air||a.up||Math.abs(e.x-hero.x)>116||Math.abs(altitude(e)-altitude(hero))>46)return false;

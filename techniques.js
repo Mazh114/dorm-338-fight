@@ -74,11 +74,11 @@ function enemyTechnique(e,gap){
  }
  if(e.id===3){
   if(clock>=e.prismAt){
-   e.prism=2;e.prismAt=clock+rnd(8,11);tone(365,1130,.29,'triangle',.09);
+   e.prism=2;e.prismAt=clock+rnd(12,16);tone(365,1130,.29,'triangle',.09);
    pop(e.x,altitude(e)+128,'彩虹反弹',gold,16)
   }
   if(clock>=e.rainAt){
-   e.rainAt=clock+rnd(7.6,9.6);rainText(e)
+   e.rainAt=clock+rnd(7.6,9.6);rainText(e);return true
   }
  }
  return false
@@ -93,6 +93,10 @@ function sendKeys(e){
   projectile(e,'keyBlock',e.x+e.face*(24-w/2),altitude(e)+[21,52,84][i],w,e.face*rnd(290,450)*flightRate,0,i*.115,6)
  }
  pop(e.x,altitude(e)+130,'键语',aqua,16);tone(580,1200,.16,'square',.03)
+}
+// Include delayed drops. A parried or cleared last drop ends the restriction immediately.
+function rainActive(e){
+ return e.id===3&&volleys.some(a=>a.owner===e&&a.fx==='rain')
 }
 function rainText(e){
  shake=5;tone(108,35,.37,'sawtooth',.07);
