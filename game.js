@@ -1,5 +1,17 @@
 'use strict';
-const playerMaxHP=180,finalStageHP=250;
+const normalStats={hp:180,power:1,speed:1,energy:.75,recovery:1,stagger:60,dodge:3,skill:1.5,guard:.25};
+const liangStats={hp:270,power:1.08,speed:1.05,energy:.81,recovery:.95,stagger:64,dodge:2.8,skill:1.4,guard:.23};
+function playerStats(){return finalStage()?liangStats:normalStats}
+function attackDamage(base){return round(playerDamage(base)*playerStats().power)}
+// Round once per cumulative total, so the six hits share the same boost on every target.
+const liangSupers=arts.map(([, ,hits])=>{
+ let total=0,paid=0;
+ return hits.map(hit=>{
+  total+=hit;
+  const next=round(total*liangStats.power),damage=next-paid;
+  paid=next;return damage
+ })
+});
 const finalRecovery=.15,finalSuperDamage=[4,5,4,5,4,10];
 function finalStage(){return level===3&&!mirrorFight}
 const maRecovery=.14,maClawDamage=[4,3,4,3,4,9];
@@ -102,7 +114,7 @@ function goHome(){training=null;trainingUI();root.classList.remove('cinema');seq
 $('#homeBtn').onclick=goHome;
 function help(){
  let paused=mode==='pause';setMode('help');
- panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 向面朝的方向闪避，冷却 3 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。下推摇杆或按住 S / ↓ 下蹲，松开站起。二段跳登上床铺或云台。下推摇杆再点起跳，或按 S ＋ W，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　装备不同武器会改变普通拳脚。饮料瓶普攻近身挥击，点特殊向前投瓶，命中首个敌人。拳脚可混接三段，三连拳或三连踢命中后可追击，不续招则击倒。可连点或混接，打空或受击会中断。<br><b>五连击</b>　拳拳拳踢踢，或踢踢踢拳拳。无需方向，可提前输入。第三击后 0.55 秒内接第四击，再于 0.46 秒内接第五击，最后一击击飞倒地。<br><b>下推＋踢</b> 扫堂腿　<b>下推＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。松开后 0.25 秒可再次格挡。离开锁定区域可以避开大招。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，仅在命中前 0.3 秒内点按格挡。近战震晕 0.8 秒，飞行物半伤反弹。招架后首次未被格挡的命中造成 1.5 倍伤害。敌人连续挨打时可能防反。提前按住仅减伤，大招不可招架。「无量空处」从赵逢奥向外扩散，逃出边界可避开。面朝赵逢奥按住格挡可减伤并免于倒地，无敌道具无效。「冰冰冰」无法格挡，锁定后可跑出范围，或在雪花命中前闪避穿过。雪花命中会冻结 2 秒，普通冰冻持续 0.4 秒。鱼钩命中后会强制追击两次。「轻松绷住」覆盖所有高度，需横向移开。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。普通攻击只扣血，敌方特殊攻击打断你的大招会返还 70 点能量。冰冻中的敌人无法闪避大招。敌方开大后仍会受伤，但不会被打断。大招不显示预警区。标题消失 0.3 秒后锁定位置，首击前移出范围即可避开。起身后玩家无敌 0.75 秒，敌人无敌 0.5 秒。<br><b>武器</b>　战前选择，开战后锁定。主键盘或小键盘 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。最终关以 250 点体力开战，转阶段不回血。Esc 暂停。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。能量不足时改为普通拳击。左右移动＋拳脚仍为普通攻击。<br><b>受击还击</b>　普通受击时按 I 或点「还击」，消耗 50 能量抢回先手，接拳脚连招。<br><b>优绩主义</b>　当前浏览器累计通关三次解锁。命中后无敌掌掴六次。大招撕碎试卷并进入镜像战，之后需四关全程无伤才能取回。</div>'+moveList()+'<div class="roster"></div>','退出说明',paused?pause:goHome);
+ panel('HOW TO PLAY','操作说明','<div class="help"><b>移动</b>　左摇杆或 A / D，点闪避键或按 Shift 向面朝的方向闪避，冷却 3 秒。贴身继续前进可换边，松开自动转身。W 起跳，空中再按一次可二段跳，落地重置。下推摇杆或按住 S / ↓ 下蹲，松开站起。二段跳登上床铺或云台。下推摇杆再点起跳，或按 S ＋ W，即可跳下平台。敌人会对空攻击，留意瞄准圈，及时移开。<br><b>拳打 J · 脚踢 K</b>　装备不同武器会改变普通拳脚。饮料瓶普攻近身挥击，点特殊向前投瓶，命中首个敌人。拳脚可混接三段，三连拳或三连踢命中后可追击，不续招则击倒。可连点或混接，打空或受击会中断。<br><b>五连击</b>　拳拳拳踢踢，或踢踢踢拳拳。无需方向，可提前输入。第三击后 0.55 秒内接第四击，再于 0.46 秒内接第五击，最后一击击飞倒地。<br><b>下推＋踢</b> 扫堂腿　<b>下推＋拳</b> 寒冰刺<br><b>上推或跳＋拳 / 踢</b> 同时按出升龙拳或上挑踢。<br><b>空中＋踢</b> 俯冲踢　<b>空中＋拳</b> 斜射激光<br><b>格挡 L</b>　大招命中后会连续受击，随时按住格挡可减免后续正面伤害，背后攻击无法格挡或招架。松开后 0.25 秒可再次格挡。离开锁定区域可以避开大招。大招命中前可按方向转身，按住格挡时可原地转向。<br><b>招架</b>　朝向敌人，仅在命中前 0.3 秒内点按格挡。近战震晕 0.8 秒，飞行物半伤反弹。招架后首次未被格挡的命中造成 1.5 倍伤害。敌人连续挨打时可能防反。提前按住仅减伤，大招不可招架。「无量空处」从赵逢奥向外扩散，逃出边界可避开。面朝赵逢奥按住格挡可减伤并免于倒地，无敌道具无效。「冰冰冰」无法格挡，锁定后可跑出范围，或在雪花命中前闪避穿过。雪花命中会冻结 2 秒，普通冰冻持续 0.4 秒。鱼钩命中后会强制追击两次。「轻松绷住」覆盖所有高度，需横向移开。<br><b>大招 U</b>　出招、受击、招架均可蓄能，满能量释放当前武器的必杀技。普通攻击只扣血，敌方特殊攻击打断你的大招会返还 70 点能量。冰冻中的敌人无法闪避大招。敌方开大后仍会受伤，但不会被打断。大招不显示预警区。标题消失 0.3 秒后锁定位置，首击前移出范围即可避开。起身后玩家无敌 0.75 秒，敌人无敌 0.5 秒。<br><b>武器</b>　战前选择，开战后锁定。主键盘或小键盘 1 / 2 / 3 分别使用赵逢奥的蛋（无敌 5 秒）、720bpm（加速 10 秒）、缓考成功（恢复一半体力）。Esc 暂停。<br><b>对战梁楚桐</b>　体力 270，转阶段不回血。伤害与蓄能提高约 8%，移速提高 5%，普通拳脚收招缩短 5%，更难被击倒。闪避、特殊技、格挡冷却分别为 2.8、1.4、0.23 秒。<br><b>特殊攻击</b>　点特殊键或按 I，消耗 30 能量，冷却 1.5 秒。摇杆上推、下推或按 ↑、↓ 可改变方向。能量不足时改为普通拳击。左右移动＋拳脚仍为普通攻击。<br><b>受击还击</b>　普通受击时按 I 或点「还击」，消耗 50 能量抢回先手，接拳脚连招。<br><b>优绩主义</b>　当前浏览器累计通关三次解锁。命中后无敌掌掴六次。大招撕碎试卷并进入镜像战，之后需四关全程无伤才能取回。</div>'+moveList()+'<div class="roster"></div>','退出说明',paused?pause:goHome);
  $('#box').scrollTop=$('#details').scrollTop=0;
  if(ready)enemies.forEach(([name],i)=>{let b=document.createElement('span'),c=surface(64,64);portrait(c,i+1,true);b.append(c,name);$('.roster').append(b)})
 }
@@ -132,7 +144,7 @@ window.addEventListener('blur',()=>{clearControls();if(mode==='play')pause()});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')pause()});
 const keyMap={ShiftLeft:'dash',ShiftRight:'dash',KeyI:'skill',KeyU:'ult',KeyA:'left',ArrowLeft:'left',KeyD:'right',ArrowRight:'right',KeyW:'jump',ArrowUp:'up',Space:'jump',KeyS:'duck',ArrowDown:'duck',KeyJ:'punch',KeyK:'kick',KeyL:'guard'};
 function has(a){for(const key of held.values())if(key===a)return true;return false}
-const parryWindow=.30,parryStun=.8,playerDashCooldown=3,guardRecovery=.25;
+const parryWindow=.30,parryStun=.8;
 function openStrike(e){
  return e.hp&&e.attack&&!e.attack.fired&&facing(hero,e)
 }
@@ -178,7 +190,7 @@ function startDodge(f,d){
  }
  if(cancelRecovery)f.attack=null;
  if(snowDodge)superMove.evadeUntil=superMove.t+.30;
- f.stepDir=d;f.evade=.24;f.dashCD=f===hero?playerDashCooldown:2.65-f.id*.18;
+ f.stepDir=d;f.evade=.24;f.dashCD=f===hero?playerStats().dodge:2.65-f.id*.18;
  f.guard=f.crouch=false;f.pass=f.brace=0;
  if(f===hero){clearCounter();queue=null;resetChain()}else f.delay=.29;
  tone(440,98,.13,'triangle',.065);return true
@@ -275,7 +287,7 @@ function release(id){
  const wasGuard=held.get(id)==='guard';
  if(held.delete(id))light();
  if(wasGuard&&hero&&!has('guard')){
-  hero.guardCD=guardRecovery;
+  hero.guardCD=playerStats().guard;
   if(!hero.parry&&!superMove)hero.guard=false
  }
 }
@@ -404,7 +416,7 @@ function start(n,mirror=false,practice=false){
  root.classList.remove('cinema');sequence=null;mirrorFight=mirror;completed=false;
  if(n===0){runHurt=false;readMerit()}
  if(weapon===exam&&!merit.owned)weapon=0;
- volleys=[];speech=null;bossLoss=0;unlock();level=n;phase=1;geometry();setMode('play');hero=fighter(0,span*.29,finalStage()?finalStageHP:playerMaxHP,1);foe=fighter(n+1,span*.71,enemies[n][1],-1);
+ volleys=[];speech=null;bossLoss=0;unlock();level=n;phase=1;geometry();setMode('play');hero=fighter(0,span*.29,playerStats().hp,1);foe=fighter(n+1,span*.71,enemies[n][1],-1);
  if(!training&&n===0&&weapon&&!inventory.includes(weapon))inventory.push(weapon);
  if(training||n===0)items=[false,false,false];
  itemStart=items.slice();shield=haste=0;itemUI();returns=[];
@@ -440,7 +452,7 @@ function hud(){
  ultButton.classList.toggle('full',hero.energy>=100);ultButton.title=arts[weapon][0]+' '+hero.energy+'%'
 }
 function charge(f,n){
- const gain=n*.75+(f.partialEnergy||0);
+ const gain=n*(f===hero?playerStats().energy:.75)+(f.partialEnergy||0);
  f.energy=Math.min(100,f.energy+Math.floor(gain));
  f.partialEnergy=f.energy===100?0:gain%1;
  if(f.id&&f.energy===100&&!f.readyAt)f.readyAt=clock+rnd(1.6,3.2)
@@ -652,7 +664,8 @@ function dodgeDuringSuper(s,t,dt){
    }
    if(!t.guard&&moving){
     t.running=false;
-    t.walk=moving;t.x+=moving*dt*(t.y?210:user?248*(haste?1.5:1):enemies[t.id-1][2])
+    const speed=t.y?210:user?248*(haste?1.5:1):enemies[t.id-1][2];
+    t.walk=moving;t.x+=moving*dt*speed*(user?playerStats().speed:1)
    }
    if(t.guard||moving||jumping){t.attack=null;t.crouch=false;t.parry=0}
    t.x=clamp(t.x,portraitMode?48:span*.187,portraitMode?span-48:span*.735)
@@ -795,7 +808,7 @@ function burst(dt){
    if(t===hero&&shield>0&&!s.voidCast)continue;
    if(s.gear===3&&!s.blocked.has(t))t.ice=.40;
    const blocked=s.blocked.has(t);
-   const full=f===hero?arts[s.gear][2][s.count-1]:
+   const full=f===hero?(finalStage()?liangSupers[s.gear]:arts[s.gear][2])[s.count-1]:
     f.id===4&&finalStage()?finalSuperDamage[s.count-1]:
     f.id===3?maClawDamage[s.count-1]:(s.count===6?7+f.id:3+Math.floor(f.id/2));
    const base=Math.max(1,round(full*(blocked?.2:1)*(f.summoned?.8:1)));
@@ -830,7 +843,7 @@ function burst(dt){
 function countHit(){combo=chain>0?combo+1:1;chain=1.12;record=Math.max(record,combo)}
 function attack(f,move,target){
  const [name,frame,dmg,reach,wind,type,dash,fx='',recovery=.38]=move;
- f.attack={name,frame,dmg:f===hero?playerDamage(dmg):f.id===3?round(dmg*.9):dmg,reach,wind,type,dash,fx,recovery,target,moved:0,t:0,fired:false,gear:f===hero?weapon:0,mark:target.x};
+ f.attack={name,frame,dmg:f===hero?attackDamage(dmg):f.id===3?round(dmg*.9):dmg,reach,wind,type,dash,fx,recovery,target,moved:0,t:0,fired:false,gear:f===hero?weapon:0,mark:target.x};
  if(f!==hero&&finalStage())f.attack.dmg=round(f.attack.dmg*.9);
  if(['redOrb','blueOrb','twins','treble','bassNote'].includes(fx))f.attack.wind/=flightRate;
  if(f.mirror)f.attack.mirrorHeavy=name==='宿舍长重击';
@@ -865,7 +878,7 @@ function playerAttack(kick,t){
   a.recovery+=.15;
   if(!weapon&&step===3){a.name='腾空重踢';a.reach+=14;a.dash+=8}
  }
- if(basic&&weapon)a.recovery*=.90;
+ if(basic)a.recovery*=(weapon?.90:1)*playerStats().recovery;
  a.step=basic?step:0;
  if(basic)a.pattern=(step>1?h.pattern:'')+(kick?'K':'P');
  if(!basic)resetChain();
@@ -998,7 +1011,7 @@ function strike(f,t,a){
    if(a.fx==='bolt')t.stun=Math.max(t.stun,.42);
    if(a.fx==='bass')t.stun=Math.max(t.stun,.4);
    if(a.fx==='returnFish'||a.fx==='echo')(a.followUps??=[]).push(t);
-   if(!t.down&&!t.pendingFall&&(!a.step||t!==a.target)&&t.stagger>=(t.id===4?76:t===hero?60:54))knock(t,direction)
+   if(!t.down&&!t.pendingFall&&(!a.step||t!==a.target)&&t.stagger>=(t.id===4?76:t===hero?playerStats().stagger:54))knock(t,direction)
  }
  loseHP(t,dmg);if(!t.hp&&!t.down)knock(t,direction);pop(t.x+direction*20,100+altitude(t),'−'+dmg,t===hero?'#ff8065':white,17);hud()
 }
@@ -1091,7 +1104,7 @@ function advance(f,dt){
     if(!t.hp||t.down||t.safe||t.evade||Math.abs(altitude(t)-altitude(f))>65||Math.abs(t.x-a.mark)>=47)continue;
     const defended=t.guard&&facing(t,f);
     if(!defended)interruptHit(t,Math.sign(t.x-f.x),.21);
-    loseHP(t,defended?1:playerDamage(5));t.flash=.07;countHit();
+    loseHP(t,defended?1:attackDamage(5));t.flash=.07;countHit();
     const side=Math.sign(t.x-f.x)||f.face;
     burstFX(t.x-side*15,altitude(t)+50,blue,side,.77,defended?'guard':'hit');
     contactPulse(side,.77,defended);sparks(t.x,altitude(t)+50,blue,7);hud();resolve();
@@ -1199,7 +1212,7 @@ function command(dt){
    if(!h.guard&&!h.parry&&!h.crouch&&!h.attack){
      h.walk=motion();
      if(h.walk)h.face=Math.sign(h.walk);
-     h.x+=h.walk*(h.y?210:248)*(haste?1.5:1)*dt
+     h.x+=h.walk*(h.y?210:248)*playerStats().speed*(haste?1.5:1)*dt
    }
  }
  if(queue&&(queue.ttl-=dt)<=0)queue=null

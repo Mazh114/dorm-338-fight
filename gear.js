@@ -71,7 +71,7 @@ function selectWeapon(){
   selection=id;
   all('#catalog button').forEach((b,i)=>b.setAttribute('aria-pressed',catalogGear[i]===id?'true':'false'));
   const [a,b]=moveset[id];
-  $('#preview').innerHTML='<strong>'+weapons[id][0]+'</strong> · '+weapons[id][1]+'<br>前 '+a[0]+'　↑ '+skyNames[id]+'　↓ '+b[0]+'<br>消耗 30 能量 · 冷却 1.5 秒 · 必杀技 '+arts[id][0]
+  $('#preview').innerHTML='<strong>'+weapons[id][0]+'</strong> · '+weapons[id][1]+'<br>前 '+a[0]+'　↑ '+skyNames[id]+'　↓ '+b[0]+'<br>消耗 30 能量 · 冷却 1.5 秒（梁楚桐战 1.4 秒） · 必杀技 '+arts[id][0]
  }
  readMerit();
  if(weapon===exam&&!merit.owned)weapon=0;

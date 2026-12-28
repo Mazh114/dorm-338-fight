@@ -278,7 +278,7 @@ function useSkill(t,aim){
  resetChain();h.crouch=false;
  attack(h,m,t);const a=h.attack;
  a.aim=aim;a.special=true;a.step=0;
- h.skillCD=1.5;h.energy-=specialCost;hud();
+ h.skillCD=playerStats().skill;h.energy-=specialCost;hud();
  tone(aim<0?180:380,aim<0?595:135,.16,'triangle',.06)
 }
 function directionalArt(f,a,x,y){
