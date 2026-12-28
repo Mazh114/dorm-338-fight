@@ -541,7 +541,7 @@ for(const summoned of [false,true])for(const side of [-1,1]){
  press(91,'guard');press(92,'left');tap('dash');tap('jump');tap('punch');useItem(0);useItem(2);
  assert(!shield&&items[0]&&items[2]&&!hero.guard&&!hero.evade&&!hero.attack&&!queue);
  tick(36);assert(a.follow===1&&isHooked()&&!hero.guard);assert(Math.abs(foe.x-hero.x)<61);
- tick(43);assert(a.follow===2&&!isHooked());assert.equal(hero.hp,hero.max-7-(summoned?14:18));
+ tick(43);assert(a.follow===2&&!isHooked());assert.equal(hero.hp,hero.max-6-(summoned?12:16));
  release(91);release(92);tick(24);assert(!hero.stun)
 }
 for(const defense of ['parry','guard','out']){
@@ -922,10 +922,21 @@ console.log('V9.3: forward roll, both walls, 30/60/90/120 Hz, snow grace, recove
 for(const n of [0,1,2,3]){
  setup(n,130);attack(foe,['测试',1,6,100,.2,'中',0],hero);
  foe.attack.fired=true;foe.attack.t=1;advance(foe,1/120);
- const expected=.255-(n+1)*.025+(n===1?.26:0);
+ const expected=.255-(n+1)*.025+(n===1?.26:n===2?.14:0);
  assert(Math.abs(foe.delay-expected)<1e-8);
 }
 setup(1,140);foe.delay=0;clock=3;assert(enemyTechnique(foe,140));
 assert(Math.abs(foe.keysAt-clock-6.45)<1e-8);
 attack(foe,enemies[1][3][0],hero);assert(Math.abs(foe.attack.wind-.49/1.12)<1e-8);
-console.log('V9.3: Jia-only attack interval, key cooldown and reduced projectile speed PASS');
+console.log('V9.3: attack intervals, key cooldown and reduced projectile speed PASS');
+setup(2,72);
+assert.equal(foe.max,860);
+for(const [i,dmg] of [11,14,15,6].entries()){
+ attack(foe,enemies[2][3][i],hero);assert.equal(foe.attack.dmg,dmg)
+}
+foe.attack=null;foe.delay=0;clock=6;enemyTechnique(foe,72);
+assert.equal(volleys.length,11);assert(volleys.every(v=>v.dmg===4));
+assert(Math.abs(foe.rainAt-clock-8.6)<1e-8);assert.equal(foe.prism,2);
+setup(2,72);beginSuper(foe);while(superMove)tick(1);
+assert.equal(hero.max-hero.hp,27);assert(Math.abs(foe.delay-.72)<1e-8);
+console.log('V9.4: Ma attack damage, rain strength and cooldown, full ultimate and recovery PASS');

@@ -44,7 +44,7 @@ function allyStep(e,dt){
   e.floor=0;e.y=k.start+(k.floor-k.start)*ease(p)+94*4*p*(1-p);
   e.face=hero.x>e.x?1:-1;
   if(p>=1){
-   e.leap=null;e.floor=k.floor;e.y=e.vy=0;e.nextLeap=clock+rnd(1.8,2.65)+(e.id===2?.45:0);
+   e.leap=null;e.floor=k.floor;e.y=e.vy=0;e.nextLeap=clock+rnd(1.8,2.65)+(e.id===2?.45:e.id===3?.25:0);
    const kick=e.id===3;
    attack(e,[[null,'闪身追拳','冰星突袭','飞扑追踢'][e.id],kick?2:1,6+e.id,135,.24,'中',28,'ambush',.32],hero);
    sparks(e.x,e.floor+6,hues[e.id],7)
@@ -78,7 +78,7 @@ function enemyTechnique(e,gap){
    pop(e.x,altitude(e)+128,'彩虹反弹',gold,16)
   }
   if(clock>=e.rainAt){
-   e.rainAt=clock+rnd(7,9);rainText(e)
+   e.rainAt=clock+rnd(7.6,9.6);rainText(e)
   }
  }
  return false
@@ -99,7 +99,7 @@ function rainText(e){
  const lo=edgeX(0),hi=edgeX(span);
  for(let i=0;i<11;i++){
   const x=i%4===0?clamp(hero.x+rnd(-21,21),lo,hi):lo+(hi-lo)*((i*.618+rnd(0,.18))%1);
-  projectile(e,'rain',x,Math.max(300,typeof ground==='number'?ground/unit+18:345),55,0,-rnd(280,380)*flightRate,.18*i,5)
+  projectile(e,'rain',x,Math.max(300,typeof ground==='number'?ground/unit+18:345),55,0,-rnd(280,380)*flightRate,.18*i,4)
  }
 }
 function updateVolleys(dt){

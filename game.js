@@ -1,5 +1,6 @@
 'use strict';
 const playerMaxHP=180;
+const maRecovery=.14,maClawDamage=[4,3,4,3,4,9];
 const enemies=[
  ['赵逢奥',605,258,[['疾风拳',1,8,92,.48,'高',17],['回旋踢',2,12,114,.56,'中',29]]],
  ['贾子傲',730,264,[['赤焰球',1,10,148,.49,'高',0,'redOrb'],['冰蓝球',1,12,174,.59,'低',0,'blueOrb'],['两仪回旋',1,7,248,.61,'中',0,'twins',.58]]],
@@ -673,7 +674,7 @@ function burst(dt){
    if(t===hero&&shield>0&&!s.voidCast)continue;
    if(s.gear===3&&!s.blocked.has(t))t.ice=.40;
    const blocked=s.blocked.has(t);
-   const full=f===hero?arts[s.gear][2][s.count-1]:(s.count===6?7+f.id:3+Math.floor(f.id/2));
+   const full=f===hero?arts[s.gear][2][s.count-1]:f.id===3?maClawDamage[s.count-1]:(s.count===6?7+f.id:3+Math.floor(f.id/2));
    const base=Math.max(1,round(full*(blocked?.2:1)*(f.summoned?.8:1)));
    const dmg=blocked?base:outgoing(f,t,base);
    if(!blocked)interruptHit(t,Math.sign(t.x-f.x),1,s.count===6?1.35:.84);
@@ -697,7 +698,7 @@ function burst(dt){
   if(s.voidCast&&s.caught.has(hero)&&(!s.blocked.has(hero)||!hero.hp)){
    knock(hero,Math.sign(hero.x-f.x));hero.fall.distance=.01
   }
-  f.delay=.58;if(reinforcements.length)groupReady=clock+.55;
+  f.delay=.58+(f.id===3?maRecovery:0);if(reinforcements.length)groupReady=clock+.55;
   for(const t of targets)if(s.blocked.has(t)){t.guard=false;t.brace=t.stun=0;f.stun=.32}
   queue=null;superMove=null;resolve()
  }
@@ -705,7 +706,7 @@ function burst(dt){
 function countHit(){combo=chain>0?combo+1:1;chain=1.12;record=Math.max(record,combo)}
 function attack(f,move,target){
  const [name,frame,dmg,reach,wind,type,dash,fx='',recovery=.38]=move;
- f.attack={name,frame,dmg:f===hero?playerDamage(dmg):dmg,reach,wind,type,dash,fx,recovery,target,moved:0,t:0,fired:false,gear:f===hero?weapon:0,mark:target.x};
+ f.attack={name,frame,dmg:f===hero?playerDamage(dmg):f.id===3?round(dmg*.9):dmg,reach,wind,type,dash,fx,recovery,target,moved:0,t:0,fired:false,gear:f===hero?weapon:0,mark:target.x};
  if(['redOrb','blueOrb','twins','treble','bassNote'].includes(fx))f.attack.wind/=flightRate;
  if(f.mirror)f.attack.mirrorHeavy=name==='宿舍长重击';
  if(f.mirror)f.attack.name=({'鹿角冲拳':'破阵拳','破阵扫腿':'扫堂腿','踏星飞踢':'腾空重踢','宿舍长重击':'重拳','全屏激光':'镜像激光','破云光矛':'升龙拳'})[name]||name;
@@ -979,7 +980,7 @@ function advance(f,dt){
   hero.vy=0;
   hero.guard=false;hero.v=0;queue=null;
   if(p>=(a.follow===0?.25:.49)){
-   const last=++a.follow===2,damage=round((last?10:8)*(f.summoned?.75:1));
+   const last=++a.follow===2,damage=round((last?9:7)*(f.summoned?.75:1));
    interruptHit(hero,f.face,last?.23:.28,last?1.3:1);
    loseHP(hero,damage);hero.flash=.07;charge(hero,6);
    const y=altitude(hero)+(last?38:68);
@@ -1004,7 +1005,8 @@ function advance(f,dt){
   if(f.id){
    f.delay=rnd(.16,.35)-f.id*.025+(f.summoned?.43:0);
    if(Math.random()<.24+f.id*.07)f.brace=f.delay+.12;
-   if(f.id===2)f.delay+=.26
+   if(f.id===2)f.delay+=.26;
+   if(f.id===3)f.delay+=maRecovery
   }
  }
 }
