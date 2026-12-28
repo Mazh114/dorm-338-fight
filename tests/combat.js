@@ -108,11 +108,11 @@ winBoss(true);assert.equal(honors.wins,beforeWins+1);
 setup(3);hero.face=1;hero.guard=true;strike(foe,hero,{fx:'jab',frame:1,dmg:10,type:'中',reach:110,dash:0});assert.equal(bossLoss,1);
 console.log('Boss medal: no damage / healing / assist / retry / chip PASS')
 for(const [n,hp] of [605,730,860,868].entries()){
- setup(n);assert.equal(hero.max,180);assert.equal(foe.max,hp);assert.equal(foe.hp,hp)
+ setup(n);assert.equal(hero.max,n===3?250:180);assert.equal(foe.max,hp);assert.equal(foe.hp,hp)
 }
 hero.hp=61;foe.hp=435;resolve();assert.equal(phase,1);foe.hp=434;resolve();assert.equal(phase,2);assert.equal(foe.hp,434);
 assert.equal(hero.hp,61);hero.hp=22;foe.hp=218;resolve();assert.equal(phase,2);foe.hp=217;resolve();
-assert.equal(phase,3);assert.equal(foe.hp,434);assert.equal(hero.hp,22);assert.deepEqual(reinforcements.map(e=>[e.id,e.hp]),[[1,170],[3,240],[2,205]]);assert.equal(hero.max,180);
+assert.equal(phase,3);assert.equal(foe.hp,434);assert.equal(hero.hp,22);assert.deepEqual(reinforcements.map(e=>[e.id,e.hp]),[[1,170],[3,240],[2,205]]);assert.equal(hero.max,250);
 console.log('Enemy health, phase thresholds and summon PASS')
 for(const mobile of [true,false])for(const face of [-1,1])for(const form of [1,2,3])for(const corner of [true,false])for(const turn of [true,false]){
  W=mobile?390:720;H=mobile?844:360;scale=1;portraitMode=mobile;setup(3);
@@ -134,7 +134,7 @@ for(const mobile of [true,false])for(const face of [-1,1])for(const form of [1,2
   if(turn){release(13);press(14,face===1?'right':'left')}
  }
  while(superMove)tick(1);
- assert.equal(hero.hp,hero.max-(turn||form===1?7:19));
+ assert.equal(hero.hp,hero.max-(turn||form===1?7:17));
  assert(foe.x>=lo-.001&&foe.x<=hi+.001);
  if(form===1)assert.equal(initial,foe.x);
  const finish=foe.x;tick(1);assert(Math.abs(foe.x-finish)<4)
@@ -155,7 +155,7 @@ assert.equal(inventory.length,6);
 for(const id of [2,3]){
  setup(3,175);attack(foe,pianoMoves[id],hero);foe.attack.t=foe.attack.wind-.05;
  press(101,'guard');release(101);tick(10);assert(returns.length&&hero.hp===hero.max&&!foe.stun);
- tick(74);assert.equal(foe.hp,868-Math.round(pianoMoves[id][2]/2))
+ tick(74);assert.equal(foe.hp,868-Math.round(Math.round(pianoMoves[id][2]*.9)/2))
 }
 setup(3);foe.hp=434;resolve();assert.equal(phase,2);tick(380);assert(intro>0&&clock===0);tick(65);assert.equal(intro,0);assert.equal(bossLoss,0);
 console.log('Piano exclusivity, note reflection and transition clock PASS')
@@ -282,7 +282,7 @@ for(const side of [1,-1]){
 setup(3,100);foe.delay=0;foe.cool=2;foe.energy=100;clock=999;foe.readyAt=990;
 assert(chooseSuper(foe,100)&&foe.warning===.425);tick(50);assert(!superMove);tick(2);assert(superMove);
 while(!superMove.count)tick(1);
-press(80,'guard');while(superMove)tick(1);assert(hero.hp===hero.max-11&&!hero.down);
+press(80,'guard');while(superMove)tick(1);assert(hero.hp===hero.max-10&&!hero.down);
 setup(0,85);weapon=0;attack(foe,enemies[0][3][1],hero);foe.attack.t=.54;
 strike(hero,foe,{type:'中',reach:110,dash:0,frame:1,dmg:6});assert(!foe.attack&&foe.impactTime);
 tick(70);assert.equal(hero.hp,hero.max);
@@ -634,7 +634,7 @@ beginSuper(hero);for(const t of squad)superMove.plans.set(t,'stay');
 while(!superMove.count)tick(1);
 assert(superMove.caught.has(foe)&&!superMove.caught.has(outside));
 const firstHP=foe.hp;attack(outside,enemies[0][3][0],hero);outside.attack.t=.47;tick(3);
-assert(superMove&&hero.hp===hero.max-8);tick(28);assert(foe.hp<firstHP);
+assert(superMove&&hero.hp===hero.max-7);tick(28);assert(foe.hp<firstHP);
 console.log('V8.9: enemy armor and player special-only interruption, projectile, miss, late interrupt, dodge thresholds and cooldown PASS')
 
 // Exact window, no impact grace and a single critical after a clean defense.
@@ -849,7 +849,7 @@ for(const [n,rate] of [.03,.04,.05,.06].entries()){
  }finally{Math.random=saved}
 }
 startMirror();assert(hero.hp===180&&hero.max===180&&foe.max===868);
-setup(3);hero.hp=117;items[2]=true;useItem(2);assert.equal(hero.hp,180);
+setup(3);hero.hp=117;items[2]=true;useItem(2);assert.equal(hero.hp,242);
 for(const side of [1,-1]){
  setup(0,side*92);hero.face=-side;press(101,'guard');beginSuper(foe);
  while(superMove)tick(1);assert(hero.hp===hero.max-23&&hero.down);
@@ -922,7 +922,7 @@ console.log('V9.3: forward roll, both walls, 30/60/90/120 Hz, snow grace, recove
 for(const n of [0,1,2,3]){
  setup(n,130);attack(foe,['测试',1,6,100,.2,'中',0],hero);
  foe.attack.fired=true;foe.attack.t=1;advance(foe,1/120);
- const expected=.255-(n+1)*.025+(n===1?.26:n===2?.14:0);
+ const expected=.255-(n+1)*.025+(n===1?.26:n===2?.14:n===3?.15:0);
  assert(Math.abs(foe.delay-expected)<1e-8);
 }
 setup(1,140);foe.delay=0;clock=3;assert(enemyTechnique(foe,140));
@@ -940,3 +940,29 @@ assert(Math.abs(foe.rainAt-clock-8.6)<1e-8);assert.equal(foe.prism,2);
 setup(2,72);beginSuper(foe);while(superMove)tick(1);
 assert.equal(hero.max-hero.hp,27);assert(Math.abs(foe.delay-.72)<1e-8);
 console.log('V9.4: Ma attack damage, rain strength and cooldown, full ultimate and recovery PASS');
+
+setup(2);hero.hp=9;start(3);assert(hero.max===250&&hero.hp===250&&finalStage());
+intro=0;loseHP(hero,31);foe.hp=434;resolve();
+assert(phase===2&&hero.hp===219&&hero.max===250&&bossLoss===31);
+foe.hp=217;resolve();assert(phase===3&&hero.hp===219&&hero.max===250&&bossLoss===31);
+intro=0;items[2]=true;useItem(2);assert.equal(hero.hp,250);assert.equal(bossLoss,31);
+for(const ally of reinforcements){
+ ally.delay=ally.nextLeap=groupReady=0;
+ ai(ally,1/120);assert(ally.leap);
+ for(let i=0;i<60&&!ally.attack;i++)ai(ally,1/120);
+ assert.equal(ally.attack.dmg,[0,6,7,7][ally.id]);
+ assert(ally.nextLeap-clock>=2.52);ally.attack=null
+}
+hero.hp=0;resolve();tick(160);assert(!won&&mode==='result');start(3);
+assert(hero.max===250&&hero.hp===250&&phase===1&&bossLoss===0);
+for(const form of [1,2,3]){
+ setup(3,70);phase=form;beginSuper(foe);
+ while(superMove)tick(1);
+ assert.equal(hero.hp,250-32);assert.equal(bossLoss,32);
+ assert(Math.abs(foe.delay-.73)<1e-8)
+}
+startMirror();tick(175);assert(!finalStage()&&hero.hp===180&&hero.max===180);
+attack(foe,enemies[3][3][0],hero);assert.equal(foe.attack.dmg,14);
+beginSuper(foe);while(superMove)tick(1);assert.equal(hero.hp,180-36);
+setup(0);assert(!mirrorFight&&!finalStage()&&hero.hp===180);
+console.log('V9.5: 250 HP on entry and retry, 125 healing, no phase heal, all assists and boss forms, mirror isolation PASS');

@@ -93,7 +93,7 @@ function tearPaper(){
  melody([440,554,659,880]);return true
 }
 function startMirror(){
- weapon=gearStart=0;start(3);intro=0;phase=3;mirrorFight=true;
+ weapon=gearStart=0;start(3,true);intro=0;phase=3;
  foe.mirror=true;stageText='另一个我';phaseText='山巅 · 镜像';
  sequence={kind:'arrival',t:0};portrait(bars[1].querySelector('canvas'),0,true);
  hud();melody([330,392,494,659])

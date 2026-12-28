@@ -44,7 +44,7 @@ function allyStep(e,dt){
   e.floor=0;e.y=k.start+(k.floor-k.start)*ease(p)+94*4*p*(1-p);
   e.face=hero.x>e.x?1:-1;
   if(p>=1){
-   e.leap=null;e.floor=k.floor;e.y=e.vy=0;e.nextLeap=clock+rnd(1.8,2.65)+(e.id===2?.45:e.id===3?.25:0);
+   e.leap=null;e.floor=k.floor;e.y=e.vy=0;e.nextLeap=clock+rnd(2.1,2.95)+(e.id===2?.45:e.id===3?.25:0);
    const kick=e.id===3;
    attack(e,[[null,'闪身追拳','冰星突袭','飞扑追踢'][e.id],kick?2:1,6+e.id,135,.24,'中',28,'ambush',.32],hero);
    sparks(e.x,e.floor+6,hues[e.id],7)
@@ -54,7 +54,7 @@ function allyStep(e,dt){
  if(e.brace||e.parry||e.delay||hero.down||hero.safe||hero.frozen||isHooked()||clock<e.nextLeap||clock<groupReady)return;
  if(squad.some(o=>o!==e&&o.hp&&(o.warning||o.leap||o.attack&&!o.attack.fired)))return;
  e.leap={from:e.x,start:altitude(e),to:behindHero(),floor:hero.floor,time:0};
- e.v=e.vy=0;groupReady=clock+.94;tone(210,470,.12,'triangle',.04)
+ e.v=e.vy=0;groupReady=clock+.94+finalRecovery;tone(210,470,.12,'triangle',.04)
 }
 function blinkCounter(e){
  warpPixels(e,e.x,altitude(e),false);e.x=behindHero();e.floor=hero.floor;e.y=e.vy=e.v=0;
